@@ -22,7 +22,7 @@ Rules for every role and model:
 - When the work is simple (docs edits, renames, boilerplate), say so and use a cheaper model.
 
 ### No AI runs git (binding for every model)
-The founder runs every git command. No model creates branches, commits, merges, tags, pushes, or runs any other git command, including read-only ones. Use plain file reads and searches. The orchestrator gives the founder the exact commands to run before and after each task. (The founder may relax this to read-only commands by editing this paragraph; no model may change it.)
+The founder runs every git command. No model creates branches, commits, merges, tags, pushes, or runs any other git command, except read-only commands (git status, git diff, git log, git show, git branch --show-current). Use plain file reads and searches. The orchestrator gives the founder the exact commands to run before and after each task. (The founder may relax this to read-only commands by editing this paragraph; no model may change it.)
 
 ## 3. Workflow
 1. The orchestrator writes a task brief (see `docs/ORCHESTRATOR.md`).
@@ -68,7 +68,7 @@ Plan numbers are sequential, four digits.
 - Never leave binaries or archives in the repository folders. The founder keeps `*.exe`, `*.msi`, and `*.zip` out of git.
 
 ## 7. Git (founder only)
-- The founder runs every git command. AI models never run git (see section 2).
+- The founder runs every git command. AI models may run read-only git commands only; all writes stay founder-only (see section 2).
 - Branch per plan: `plan-NNNN`, created by the founder from an up-to-date `main`. Never stack one plan branch on another.
 - Commit messages use `feat:`, `fix:`, `docs:`, `chore:`, `test:` and describe the real content. Plans say "commit:" per slice; the executor ignores those lines, prints `SLICE n DONE` with the intended message, and lists the files for each slice so the founder can commit once or per slice.
 - Merge to `main` only after the orchestrator has reviewed the Execution report and the founder has run the checks. Delete the branch after merging.
