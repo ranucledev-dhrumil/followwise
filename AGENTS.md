@@ -6,45 +6,39 @@ Read this file first in every session, then `docs/STATUS.md`. Open other docs on
 FollowWise is a web platform that gives small businesses a working management app (rent tracking, client document chasing) built from fixed, tested blocks. **AI generates configuration, never code.**
 Stack: Java 21 + Spring Boot 4.1 (`backend/`), PostgreSQL on Supabase, Next.js + TypeScript on Vercel (`frontend/`). Full brief and decision log: `README.md`. UI rules: `docs/DESIGN.md`. Progress: `docs/STATUS.md`.
 
-## 2. Roles (explicit and binding)
+## 2. Roles (by session, not by model)
+Any model can fill any role; the founder chooses the model per task. A role is a separate chat session.
 
-| Who | Does | Never does |
+| Role | Does | Never does |
 |---|---|---|
-| **Orchestrator** (the Claude chat, outside the repo) | Decisions, reviews, task briefs, doc content | n/a (not in the repo) |
-| **Claude models in Antigravity** | Analysis and implementation PLANS only | Any code change. Executing a plan. |
-| **Non-Claude models (Gemini)** | Execute APPROVED plans, change code, update STATUS | Plan new scope. Execute a plan that is not APPROVED. |
+| **Orchestrator** | Keeps the state and the decisions, writes task briefs, reviews reports against the repository with commands, tells the founder what to run next | Accepts a report without evidence. Reviews work that its own session executed. |
+| **Planner** | Reads the code and writes `docs/plans/PLAN-NNNN-*.md` (any model) | Changes any file outside `docs/plans/`. Changes decision text. |
+| **Executor** | Executes plans whose header says `Status: APPROVED`, changes code, updates STATUS | Plans new scope. Executes an unapproved plan. Declares its own work accepted. |
+
+Rules for every role and model:
+- The session that executed a plan never accepts it; acceptance needs the evidence rules of section 8.
+- Decisions live in `README.md` section 14.1 and in `docs/plans/decisions/`. A plan refers to them by ID and never rewrites or paraphrases them. If a decision looks wrong, write DECISION NEEDED and leave the text alone.
+- Follow the plan exactly. If it is wrong or unclear, set `Status: BLOCKED`, write the reason, and stop. Do not improvise.
+- When the work is simple (docs edits, renames, boilerplate), say so and use a cheaper model.
 
 ### No AI runs git (binding for every model)
-The founder runs every git command. No planner and no executor creates branches, commits, merges, tags, pushes, or runs any other git command, including read-only ones (status, diff, log). Use plain file reads and searches instead of `git grep`. The orchestrator gives the founder the exact git commands before and after each prompt. The founder names the active branch in the task if it matters.
-
-### If you are a Claude model
-- You may: read files and write plan files in `docs/plans/` only.
-- You must not: create, edit, or delete any file outside `docs/plans/`; run commands that change state (install, build, migrate, deploy) or any git command; start executing a plan; write production code in a plan (illustrative snippets of 15 lines or fewer are allowed).
-- If asked to implement, reply in one line: "Planner only. Switch to a Gemini model to execute docs/plans/PLAN-NNNN." Then stop.
-
-### If you are a non-Claude model
-- Execute only plans whose header says `Status: APPROVED`. Otherwise stop.
-- Follow the plan exactly. If it is wrong or unclear, set `Status: BLOCKED`, write the reason, and stop. Do not improvise.
-- Fallback: if Claude is unavailable, you may write plans in the same format. A human must still approve them.
+The founder runs every git command. No model creates branches, commits, merges, tags, pushes, or runs any other git command, including read-only ones. Use plain file reads and searches. The orchestrator gives the founder the exact commands to run before and after each task. (The founder may relax this to read-only commands by editing this paragraph; no model may change it.)
 
 ## 3. Workflow
-1. Orchestrator writes the task brief (a prompt).
-2. Claude writes `docs/plans/PLAN-NNNN-slug.md` from `docs/plans/TEMPLATE.md`, `Status: DRAFT`.
-3. The founder reviews and changes the status to `APPROVED`.
-4. The founder has already created branch `plan-NNNN`. The executor works on it without running git, fills the plan's Execution report (including the list of files changed, grouped by slice), updates `docs/STATUS.md`, and sets `Status: DONE`.
-5. The founder commits, pushes, and runs the checks, then takes the Execution report and the command outputs to the orchestrator for review, then the next brief.
+1. The orchestrator writes a task brief (see `docs/ORCHESTRATOR.md`).
+2. A planner writes `docs/plans/PLAN-NNNN-slug.md` from `docs/plans/TEMPLATE.md`, `Status: DRAFT`.
+3. The orchestrator reviews the plan; the founder sets `Status: APPROVED`.
+4. The founder creates branch `plan-NNNN`. The executor works on it without running git, fills the plan's Execution report, updates `docs/STATUS.md`, and sets `Status: DONE`.
+5. The founder runs `scripts/verify.sh` and the plan's checks and gives the outputs to the orchestrator, who reviews them. Only then does the founder commit, push, and merge.
 Plan numbers are sequential, four digits.
 
-## 4. Token-saving rules (binding for Claude models, good practice for all)
-- Read only: this file, `docs/STATUS.md`, and the files or README sections the task names (for example "README section 8.7"). Never read the whole README unless told to.
-- No repository-wide scans. No listing or reading `node_modules`, `target`, `build`, `.next`, lock files, or generated files. Use targeted file reads and searches.
+## 4. Token-saving rules (binding for planners and orchestrators, good practice for all)
+- Read only this file, `docs/STATUS.md`, and the files or README sections the task names. Never read the whole README unless told to.
+- No repository-wide scans. Never list or read `node_modules`, `target`, `build`, `.next`, lock files, or generated files.
 - Do not re-read a file already in context. Do not paste large files or long code back into replies or plans.
-- One plan per task, 150 lines or fewer. Use file paths and short numbered steps. No restating of requirements, no background lectures.
-- Give one recommendation with a one-line trade-off. List alternatives only if asked.
-- Ask at most one batched clarification (up to 3 questions) and only if it blocks the plan. Otherwise state an assumption in the plan.
-- Write the plan once. No extra review passes.
+- One plan per task, about 150 lines. File paths and short numbered steps. No restating of requirements.
+- One recommendation with a one-line trade-off. Ask at most one batched clarification (up to 3 questions), only if it blocks the work.
 - Finish with a summary of 5 lines or fewer plus any DECISION NEEDED items.
-- If a task is simple (docs edits, renames, boilerplate), say so and recommend a cheaper model.
 
 ## 5. Engineering rules
 1. Never generate or execute code on behalf of end customers. Per-customer variation is configuration.
@@ -81,10 +75,11 @@ Plan numbers are sequential, four digits.
 - Docs-only updates from the orchestrator (README, STATUS, AGENTS, plan files) are committed directly to `main` by the founder.
 - Never force-push. Never rewrite shared history. Never commit generated or build output, `.env` files, or archives of the repo that include them. Share code with `git archive HEAD -o followwise.zip`.
 
-## 8. Executor checklist before setting DONE
-- Plan's checks pass and results are recorded in the Execution report.
-- `docs/STATUS.md` updated: task log line, step checkbox, version if changed, "Next task".
-- README decision log updated if (and only if) the plan changed a decision.
+## 8. Evidence rules (a report is a claim, not proof)
+- Every number, test name, line number, and command result in a report is pasted from real command output the executor ran. Never write a name or number that was not seen. Paste real code or SQL with `sed -n` and line numbers, never a summary or a comment standing in for code.
+- Test inventories come from `grep -rhoE "void [a-zA-Z0-9_]+\(" <dir>` (Java) or the test-title grep for the frontend, plus a FOUND/MISSING loop for the names the plan requires (`scripts/verify.sh --names "n1 n2"`).
+- Tests must not copy the SQL or logic they check, must not use sleeps to order threads, and must not pass on empty data; expected values are computed independently from the fixture.
+- Plan checks pass, `docs/STATUS.md` is updated (log line with the real date, step checkbox, version, Next task), and the README decision log changes only when the plan changes a decision.
 
 ## 9. Stop and write DECISION NEEDED when
 - The task conflicts with the README decision log.
