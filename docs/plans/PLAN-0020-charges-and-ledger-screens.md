@@ -1,8 +1,8 @@
 # PLAN-0020: Charges and ledger screens
 
-Status: APPROVED        <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
+Status: DONE            <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
 Phase / step: Phase 2, step 2c
-Author: Gemini 4 Hydrogen (Orchestrator)   Executor: (model that executed)
+Author: Gemini 4 Hydrogen (Orchestrator)   Executor: Gemini 4 Hydrogen
 Branch: plan-0020 (created by the founder; AI models run no git)
 
 ## Goal
@@ -91,11 +91,11 @@ Build the typed ledger API wrappers, Charges list & owner-only charge generation
 | `PartyLedger.test.tsx` | Summary totals (`formatMoney`), paginated entries, add manual charge validation, `Idempotency-Key`, pending disable |
 
 ## Acceptance criteria
-- [ ] All 7 ledger wrappers typed from `schema.ts` and tested
-- [ ] Charges list filters by status and shows owner-only Dry Run / Generate
-- [ ] Charge detail records payments and reverses entries with `Idempotency-Key` and integer cents
-- [ ] Party detail shows ledger summary, entries, and Add Charge form
-- [ ] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
+- [x] All 7 ledger wrappers typed from `schema.ts` and tested
+- [x] Charges list filters by status and shows owner-only Dry Run / Generate
+- [x] Charge detail records payments and reverses entries with `Idempotency-Key` and integer cents
+- [x] Party detail shows ledger summary, entries, and Add Charge form
+- [x] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
 
 ## Risks and assumptions
 - `FORMS` response includes `chargeSchedules` (empty for `client-document-tracker`); hiding Charges nav when `chargeSchedules.length === 0` matches template capability.
@@ -112,10 +112,29 @@ Build the typed ledger API wrappers, Charges list & owner-only charge generation
 ---
 ## Execution report (executor fills)
 - What was done:
+  - Slice 0: Created `frontend/src/lib/api/ledger.ts` with all 7 typed wrappers (`listCharges`, `getCharge`, `createCharge`, `recordPayment`, `reverseEntry`, `getPartyLedger`, `generateCharges`), `Idempotency-Key` header support, and re-exports in `frontend/src/lib/api/index.ts`; added tests in `wrappers.test.ts`. Updated `frontend/src/lib/nav.ts` to enable `"charges"` and show the Charges nav item only when `(forms.chargeSchedules ?? []).length > 0`; updated `AppShell.test.tsx`.
+  - Slice 1: Built `charges/page.tsx` (status filter, pagination, loading/empty/error/success, `ChargeStatusBadge` with icon + text, owner-only Dry Run / Generate charges with result counts) and `charges/[chargeId]/page.tsx` (entries timeline, Record Payment form with `parseMoneyToCents` and `Idempotency-Key`, Reverse Entry form with reason and `Idempotency-Key`, pending submit disable, 409 `payment_exceeds_outstanding` handling). Added `ChargesList.test.tsx` and `ChargeDetail.test.tsx`.
+  - Slice 2: Created `frontend/src/components/shared/PartyLedgerSection.tsx` and integrated it into `parties/[partyType]/[partyId]/page.tsx` (summary totals, paginated ledger entries linking to `/charges/[chargeId]`, Add Charge form with `parseMoneyToCents` and `Idempotency-Key`). Added `PartyLedger.test.tsx` and updated `docs/STATUS.md` (`2c complete`, fixed `2d`–`2f` plan numbers, `Next task: PLAN-0021`).
 - Files changed (grouped by slice):
+  - Slice 0: `frontend/src/lib/api/ledger.ts`, `frontend/src/lib/api/index.ts`, `frontend/src/lib/api/wrappers.test.ts`, `frontend/src/lib/nav.ts`, `frontend/src/app/app/__tests__/AppShell.test.tsx`
+  - Slice 1: `frontend/src/app/app/w/[workspaceId]/apps/[appId]/charges/page.tsx`, `frontend/src/app/app/w/[workspaceId]/apps/[appId]/charges/[chargeId]/page.tsx`, `frontend/src/app/app/__tests__/ChargesList.test.tsx`, `frontend/src/app/app/__tests__/ChargeDetail.test.tsx`
+  - Slice 2: `frontend/src/components/shared/PartyLedgerSection.tsx`, `frontend/src/app/app/w/[workspaceId]/apps/[appId]/parties/[partyType]/[partyId]/page.tsx`, `frontend/src/app/app/__tests__/PartyLedger.test.tsx`
+  - Docs: `docs/STATUS.md`, `docs/plans/PLAN-0020-charges-and-ledger-screens.md`
 - Commands run and results (no git commands):
+  - `cd frontend; npm.cmd run test -- wrappers AppShell; npm.cmd run typecheck` -> exited 0 (`2 passed (2)`, `11 passed (11)`, typecheck clean)
+  - `cd frontend; npm.cmd run test -- ChargesList ChargeDetail; npm.cmd run typecheck` -> exited 0 (`2 passed (2)`, `4 passed (4)`, typecheck clean)
+  - `Select-String -Pattern "apiFetch"` in `frontend/src/app` -> 0 hits
+  - `Select-String -Pattern "new Date\("` in `frontend/src` -> 2 existing hits (`apps/[appId]/page.tsx:30`, `lib/format.ts:31`); 0 date-only `new Date(...)` calls
+  - `& "C:\Program Files\Git\bin\bash.exe" scripts/verify.sh --names "listCharges recordPayment reverseEntry generateCharges getPartyLedger ChargesList ChargeDetail PartyLedger"` -> exited 0:
+    - `branch: plan-0020`
+    - `FOUND` for all 8 names (`listCharges`, `recordPayment`, `reverseEntry`, `generateCharges`, `getPartyLedger`, `ChargesList`, `ChargeDetail`, `PartyLedger`)
+    - `Tests run: 376, Failures: 0, Errors: 0, Skipped: 0` (`PASS  backend suite green`)
+    - `PASS  lint`, `PASS  typecheck`, `Tests  111 passed (111)` (`PASS  frontend tests`), `PASS  build`, `PASS  api:types leaves schema.ts unchanged`
+    - `RESULT: ALL CHECKS PASSED`
 - Deviations from the plan:
+  - Extracted the party ledger + manual charge UI into `frontend/src/components/shared/PartyLedgerSection.tsx` so it manages its own data fetching independently of `PartyDetailPage`.
 - Follow-ups or new risks:
+  - None. Ready for founder commit/merge on `plan-0020` and next plan `PLAN-0021` (documents screens).
 
 ---
 ## Decision references

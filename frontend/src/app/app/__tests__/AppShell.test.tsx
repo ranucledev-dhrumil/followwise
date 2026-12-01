@@ -73,10 +73,39 @@ describe("AppShell and auth restoration", () => {
       "href",
       "/app/w/ws-1/apps/app-1/parties/tenant"
     );
-    // Unimplemented screens (records, checklists, chargeSchedules) must not render links
+    // Unimplemented screens (records, checklists) must not render links
     expect(screen.queryByRole("link", { name: "Units" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Onboarding" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Monthly Rent" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Charges" })).toHaveAttribute(
+      "href",
+      "/app/w/ws-1/apps/app-1/charges"
+    );
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
+  });
+
+  it("omits Charges nav item when chargeSchedules is empty", async () => {
+    vi.spyOn(api, "getForms").mockResolvedValue({
+      definitionVersion: 1,
+      appName: "Tracker",
+      timezone: "America/New_York",
+      currency: "USD",
+      partyTypes: [{ id: "client", label: "Clients" }],
+      recordTypes: [],
+      checklists: [],
+      chargeSchedules: [],
+    });
+    vi.spyOn(api, "listApps").mockResolvedValue([]);
+
+    render(
+      <AppShell>
+        <div>Body</div>
+      </AppShell>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("link", { name: "Clients" })).toBeInTheDocument();
+    });
+    expect(screen.queryByRole("link", { name: "Charges" })).not.toBeInTheDocument();
     expect(consoleErrorSpy).not.toHaveBeenCalled();
   });
 
