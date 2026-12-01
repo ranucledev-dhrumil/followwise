@@ -36,3 +36,27 @@ export function formatDate(iso: string): string {
     day: "numeric",
   }).format(utcDate);
 }
+
+export function parseMoneyToCents(input: string): number | null {
+  const trimmed = input.trim();
+  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(trimmed);
+  if (!match) {
+    return null;
+  }
+  const whole = Number.parseInt(match[1], 10);
+  const fracStr = (match[2] ?? "").padEnd(2, "0");
+  const frac = Number.parseInt(fracStr, 10);
+  const total = whole * 100 + frac;
+  if (!Number.isSafeInteger(total) || total < 0) {
+    return null;
+  }
+  return total;
+}
+
+export function formatCentsForInput(cents: number): string {
+  const safe = Number.isFinite(cents) ? Math.trunc(cents) : 0;
+  const abs = Math.abs(safe);
+  const whole = Math.floor(abs / 100);
+  const frac = String(abs % 100).padStart(2, "0");
+  return safe < 0 ? `-${whole}.${frac}` : `${whole}.${frac}`;
+}

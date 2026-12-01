@@ -1,7 +1,7 @@
 # STATUS (single status log)
 
 Update this file at the end of every task. It is the first thing every model and the founder reads.
-Last updated: 2026-12-01 by Gemini 4 Hydrogen (PLAN-0018)
+Last updated: 2026-12-01 by Gemini 4 Hydrogen (PLAN-0019)
 
 ## Current
 | Item | Value |
@@ -9,8 +9,8 @@ Last updated: 2026-12-01 by Gemini 4 Hydrogen (PLAN-0018)
 | Product version | **0.2.0** (Phase 1 complete; Phase 2 in progress; tag v0.2.0 to be created on main) |
 | Docs baseline | README v1.2 (decision log D-01 to D-121) |
 | Current phase | **Phase 2: The two templates** |
-| Current step | 2a complete |
-| Next task | PLAN-0019: people screens (Phase 2, step 2b) |
+| Current step | 2b complete |
+| Next task | PLAN-0020: charges and ledger screens (Phase 2, step 2c) |
 
 ## Version scheme
 - 0.x while building: 0.1.0 = Phase 0 done, 0.2.0 = Phase 1 done, 0.3.0 = Phase 2 done.
@@ -50,7 +50,7 @@ Last updated: 2026-12-01 by Gemini 4 Hydrogen (PLAN-0018)
 
 ## Phase 2 steps
 - [x] 2a. Frontend foundation (PLAN-0017)
-- [ ] 2b. People screens (PLAN-0018)
+- [x] 2b. People screens (PLAN-0019)
 - [ ] 2c. Charges and ledger screens (PLAN-0019)
 - [ ] 2d. Documents screens (PLAN-0020)
 - [ ] 2e. Reminders: per-app opt-in and screens (PLAN-0021)
@@ -91,6 +91,7 @@ Last updated: 2026-12-01 by Gemini 4 Hydrogen (PLAN-0018)
 ## Task log
 | Date | Task | Done by | Result |
 |---|---|---|---|
+| 2026-12-01 | PLAN-0019: people screens (Phase 2, step 2b) | Gemini 4 Hydrogen | Done |
 | 2026-12-01 | PLAN-0018: Next.js 16.4.6 patch, verify.sh fixes, Phase 1 closing docs | Gemini 4 Hydrogen | Done |
 | 2026-11-26 | PLAN-0017: frontend foundation (Phase 2, step 2a) | Gemini 4 Hydrogen | Done |
 | 2026-11-23 | PLAN-0015: forms and dashboard generation + Addenda 1-2 (Phase 1, step 1g) | Gemini 3.8 Flash | Done |

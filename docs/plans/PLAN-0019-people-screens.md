@@ -1,8 +1,8 @@
 # PLAN-0019: People screens driven by /forms
 
-Status: APPROVED        <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
+Status: DONE            <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
 Phase / step: Phase 2, step 2b
-Author: Gemini 4 Hydrogen (Orchestrator)   Executor: (model that executed)
+Author: Gemini 4 Hydrogen (Orchestrator)   Executor: Gemini 4 Hydrogen
 Branch: plan-0019 (created by the founder; AI models run no git)
 
 ## Goal
@@ -91,11 +91,11 @@ Build the `/forms`-driven People list, create, detail/edit, and archive/restore 
 | `PeopleForm.test.tsx` | Create omits `hidden` fields, validates `/forms` `constraints` (minLength/maxLength/required), disables submit while pending; edit sends `expectedVersion`, handles 409 `stale_version` with refresh, archive & restore update state |
 
 ## Acceptance criteria
-- [ ] All People routes (`/parties/[partyType]`, `/new`, `/[partyId]`) work from `/forms` with no hard-coded party types or field limits
-- [ ] Nav displays `forms.partyTypes` labels and links to `/parties/[partyType]`
-- [ ] Archived fields are omitted from create/edit inputs and shown read-only in detail view
-- [ ] `409 stale_version` on edit prompts refresh and reloads latest `version`
-- [ ] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
+- [x] All People routes (`/parties/[partyType]`, `/new`, `/[partyId]`) work from `/forms` with no hard-coded party types or field limits
+- [x] Nav displays `forms.partyTypes` labels and links to `/parties/[partyType]`
+- [x] Archived fields are omitted from create/edit inputs and shown read-only in detail view
+- [x] `409 stale_version` on edit prompts refresh and reloads latest `version`
+- [x] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
 
 ## Risks and assumptions
 - `forms.partyTypes` may include `party_ref` or `record_ref` fields; `DynamicPartyForm` fetches options via `listParties`/`listRecords` with `size=50`.
@@ -112,10 +112,30 @@ Build the `/forms`-driven People list, create, detail/edit, and archive/restore 
 ---
 ## Execution report (executor fills)
 - What was done:
+  - Slice 0: Added `parseMoneyToCents` (string-based, no float drift) and `formatCentsForInput` in `frontend/src/lib/format.ts` with unit tests in `format.test.ts`. Created typed API wrappers `frontend/src/lib/api/parties.ts` (`listParties`, `getParty`, `createParty`, `updateParty`, `archiveParty`, `restoreParty`) and `frontend/src/lib/api/records.ts` (`listRecords`), re-exported from `frontend/src/lib/api/index.ts`, with tests in `wrappers.test.ts`.
+  - Slice 1: Enabled `"people"` in `DEFAULT_IMPLEMENTED_SCREENS` (`frontend/src/lib/nav.ts`), updated `AppShell.test.tsx`, and built `frontend/src/components/shared/DynamicPartyForm.tsx` supporting all `/forms` field types (`text`, `email`, `phone`, `integer`, `money`, `date`, `select`, `boolean`, `party_ref`, `record_ref`), `hidden`/`readOnly`, `/forms` `constraints`, and pending submit disable.
+  - Slice 2: Built `party-field-format.ts`, People list (`parties/[partyType]/page.tsx`), create (`parties/[partyType]/new/page.tsx`), and detail/edit/archive/restore (`parties/[partyType]/[partyId]/page.tsx`) pages, plus `PeopleList.test.tsx` and `PeopleForm.test.tsx`. Updated `docs/STATUS.md` for `2b complete`.
 - Files changed (grouped by slice):
+  - Slice 0: `frontend/src/lib/format.ts`, `frontend/src/lib/format.test.ts`, `frontend/src/lib/api/parties.ts`, `frontend/src/lib/api/records.ts`, `frontend/src/lib/api/index.ts`, `frontend/src/lib/api/wrappers.test.ts`
+  - Slice 1: `frontend/src/lib/nav.ts`, `frontend/src/app/app/__tests__/AppShell.test.tsx`, `frontend/src/components/shared/DynamicPartyForm.tsx`
+  - Slice 2: `frontend/src/components/shared/party-field-format.ts`, `frontend/src/app/app/w/[workspaceId]/apps/[appId]/parties/[partyType]/page.tsx`, `frontend/src/app/app/w/[workspaceId]/apps/[appId]/parties/[partyType]/new/page.tsx`, `frontend/src/app/app/w/[workspaceId]/apps/[appId]/parties/[partyType]/[partyId]/page.tsx`, `frontend/src/app/app/__tests__/PeopleList.test.tsx`, `frontend/src/app/app/__tests__/PeopleForm.test.tsx`
+  - Docs: `docs/STATUS.md`, `docs/plans/PLAN-0019-people-screens.md`
 - Commands run and results (no git commands):
+  - `cd frontend; npm.cmd run test -- format wrappers; npm.cmd run typecheck` -> exited 0 (`2 passed (2)`, `32 passed (32)`, typecheck clean)
+  - `cd frontend; npm.cmd run test -- AppShell; npm.cmd run typecheck` -> exited 0 (`1 passed (1)`, `3 passed (3)`, typecheck clean)
+  - `cd frontend; npm.cmd run lint; npm.cmd run typecheck; npm.cmd run test; npm.cmd run build` -> exited 0 (`13 passed (13)`, `104 passed (104)`, `Next.js 16.4.6 (Turbopack)` build clean)
+  - `Select-String -Pattern "apiFetch"` in `frontend/src/app` -> 0 hits
+  - `Select-String -Pattern "new Date\("` in `frontend/src` -> 2 existing hits (`apps/[appId]/page.tsx:30` for ISO instant, `lib/format.ts:31` for `Date.UTC`); 0 date-only `new Date(...)` calls
+  - `& "C:\Program Files\Git\bin\bash.exe" scripts/verify.sh --names "parseMoneyToCents listParties updateParty PeopleList PeopleForm"` -> exited 0:
+    - `branch: plan-0019`
+    - `FOUND   parseMoneyToCents`, `FOUND   listParties`, `FOUND   updateParty`, `FOUND   PeopleList`, `FOUND   PeopleForm`
+    - `Tests run: 376, Failures: 0, Errors: 0, Skipped: 0` (`PASS  backend suite green`)
+    - `PASS  lint`, `PASS  typecheck`, `Tests  104 passed (104)` (`PASS  frontend tests`), `PASS  build`, `PASS  api:types leaves schema.ts unchanged`
+    - `RESULT: ALL CHECKS PASSED`
 - Deviations from the plan:
+  - Extracted shared `formatPartyFieldValue` helper into `frontend/src/components/shared/party-field-format.ts` to avoid duplicating field formatting across list and detail pages.
 - Follow-ups or new risks:
+  - None. Ready for founder commit/merge on `plan-0019` and next plan `PLAN-0020` (charges and ledger screens).
 
 ---
 ## Decision references

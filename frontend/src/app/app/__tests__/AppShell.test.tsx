@@ -27,16 +27,19 @@ describe("AppShell and auth restoration", () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it("shows only Dashboard with production registry (no dead links)", async () => {
+  it("shows Dashboard and partyTypes links with production registry (no dead links for unimplemented screens)", async () => {
     vi.spyOn(api, "getForms").mockResolvedValue({
       definitionVersion: 1,
       appName: "Tracker",
       timezone: "America/New_York",
       currency: "USD",
-      partyTypes: [{ id: "client", label: "Clients" }],
-      recordTypes: [],
-      checklists: [],
-      chargeSchedules: [],
+      partyTypes: [
+        { id: "client", label: "Clients" },
+        { id: "tenant", label: "Tenants" },
+      ],
+      recordTypes: [{ id: "unit", label: "Units" }],
+      checklists: [{ id: "onboarding", label: "Onboarding" }],
+      chargeSchedules: [{ id: "rent", label: "Monthly Rent" }],
     });
     vi.spyOn(api, "listApps").mockResolvedValue([
       {
@@ -62,7 +65,18 @@ describe("AppShell and auth restoration", () => {
       "href",
       "/app/w/ws-1/apps/app-1"
     );
-    expect(screen.queryByRole("link", { name: "Clients" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Clients" })).toHaveAttribute(
+      "href",
+      "/app/w/ws-1/apps/app-1/parties/client"
+    );
+    expect(screen.getByRole("link", { name: "Tenants" })).toHaveAttribute(
+      "href",
+      "/app/w/ws-1/apps/app-1/parties/tenant"
+    );
+    // Unimplemented screens (records, checklists, chargeSchedules) must not render links
+    expect(screen.queryByRole("link", { name: "Units" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Onboarding" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Monthly Rent" })).not.toBeInTheDocument();
     expect(consoleErrorSpy).not.toHaveBeenCalled();
   });
 
