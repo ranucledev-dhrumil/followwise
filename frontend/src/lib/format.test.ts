@@ -1,5 +1,11 @@
 import { describe, it, expect, afterEach } from "vitest";
-import { formatMoney, parseIsoDate, formatDate } from "./format";
+import {
+  formatMoney,
+  parseIsoDate,
+  formatDate,
+  parseMoneyToCents,
+  formatCentsForInput,
+} from "./format";
 
 describe("formatMoney", () => {
   it.each([
@@ -41,5 +47,36 @@ describe("parseIsoDate and formatDate", () => {
         expect(formatDate(iso)).toBe(expectedFormatted);
       }
     }
+  });
+});
+
+describe("parseMoneyToCents", () => {
+  it.each([
+    ["0", 0],
+    ["0.00", 0],
+    ["12.34", 1234],
+    ["12.3", 1230],
+    ["100", 10000],
+    ["0.05", 5],
+    ["19.99", 1999],
+  ])("parseMoneyToCents(%j) -> %i", (input, expected) => {
+    expect(parseMoneyToCents(input)).toBe(expected);
+  });
+
+  it.each(["", " ", "-5", "-0.01", "abc", "12.345", "12.", ".50", "1,000"])(
+    "parseMoneyToCents(%j) -> null",
+    (input) => {
+      expect(parseMoneyToCents(input)).toBeNull();
+    }
+  );
+});
+
+describe("formatCentsForInput", () => {
+  it.each([
+    [0, "0.00"],
+    [5, "0.05"],
+    [1234, "12.34"],
+  ])("formatCentsForInput(%i) -> %j", (cents, expected) => {
+    expect(formatCentsForInput(cents)).toBe(expected);
   });
 });

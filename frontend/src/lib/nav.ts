@@ -9,6 +9,7 @@ export interface AppNavItem {
 
 export const DEFAULT_IMPLEMENTED_SCREENS: ReadonlySet<string> = new Set([
   "dashboard",
+  "people",
 ]);
 
 export function buildAppNavItems(
