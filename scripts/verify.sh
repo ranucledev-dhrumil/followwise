@@ -25,7 +25,7 @@ n=$(git ls-files --others --exclude-standard | grep -E '\.(exe|msi|zip|dump|jar)
 git diff --ignore-cr-at-eol --quiet -- AGENTS.md && pass "AGENTS.md unchanged" || fail "AGENTS.md was modified"
 n=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$' | wc -l)
 [ "$n" -eq 0 ] && pass "no .env file tracked" || fail ".env file tracked"
-n=$(git ls-files | xargs grep -l -E 'BEGIN (RSA |EC )?PRIVATE KEY|xkeysib-|AKIA[0-9A-Z]{16}' 2>/dev/null | wc -l)
+n=$(git ls-files | grep -v '^scripts/verify\.sh$' | xargs grep -l -E 'BEGIN (RSA |EC )?PRIVATE KEY|xkeysib-|AKIA[0-9A-Z]{16}' 2>/dev/null | wc -l)
 [ "$n" -eq 0 ] && pass "no obvious secrets in tracked files" || fail "possible secrets in tracked files"
 n=$(grep -rln "@Transactional" backend/src/main/java --include='*Controller.java' | wc -l)
 [ "$n" -eq 0 ] && pass "no @Transactional in controllers" || fail "@Transactional in a controller"

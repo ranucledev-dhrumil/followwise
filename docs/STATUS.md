@@ -1,16 +1,16 @@
 # STATUS (single status log)
 
 Update this file at the end of every task. It is the first thing every model and the founder reads.
-Last updated: 2026-11-26 by Gemini 4 Hydrogen (PLAN-0017)
+Last updated: 2026-12-01 by Gemini 4 Hydrogen (PLAN-0018)
 
 ## Current
 | Item | Value |
 |---|---|
-| Product version | **0.1.0 pending** (Phase 0 built; tag v0.1.0 to be re-created on the final main commit after acceptance) |
+| Product version | **0.2.0** (Phase 1 complete; Phase 2 in progress; tag v0.2.0 to be created on main) |
 | Docs baseline | README v1.2 (decision log D-01 to D-121) |
 | Current phase | **Phase 2: The two templates** |
 | Current step | 2a complete |
-| Next task | PLAN-0018: people screens (Phase 2, step 2b) |
+| Next task | PLAN-0019: people screens (Phase 2, step 2b) |
 
 ## Version scheme
 - 0.x while building: 0.1.0 = Phase 0 done, 0.2.0 = Phase 1 done, 0.3.0 = Phase 2 done.
@@ -20,8 +20,8 @@ Last updated: 2026-11-26 by Gemini 4 Hydrogen (PLAN-0017)
 ## Phase tracker
 | Phase | Target version | Status | Notes |
 |---|---|---|---|
-| 0. Foundations | 0.1.0 | BUILT, ACCEPTANCE PENDING | All 5 steps built; live on Render, Supabase, Vercel |
-| 1. Engine core | 0.2.0 | BUILT, ACCEPTANCE PENDING | All 7 steps (1a through 1g) built; deploy rehearsal next |
+| 0. Foundations | 0.1.0 | DONE | All 5 steps built; live on Render, Supabase, Vercel |
+| 1. Engine core | 0.2.0 | DONE | All 7 steps (1a through 1g) built; deploy rehearsal next |
 | 2. The two templates | 0.3.0 | IN PROGRESS | Rental Property Manager, Client Document Tracker |
 | 3. Private beta | 1.0.0 | NOT STARTED | Needs paid upgrades before charging (README 8.8) |
 | 4. Third template + billing | 1.x | NOT STARTED | Tutor / Class Manager |
@@ -91,6 +91,7 @@ Last updated: 2026-11-26 by Gemini 4 Hydrogen (PLAN-0017)
 ## Task log
 | Date | Task | Done by | Result |
 |---|---|---|---|
+| 2026-12-01 | PLAN-0018: Next.js 16.4.6 patch, verify.sh fixes, Phase 1 closing docs | Gemini 4 Hydrogen | Done |
 | 2026-11-26 | PLAN-0017: frontend foundation (Phase 2, step 2a) | Gemini 4 Hydrogen | Done |
 | 2026-11-23 | PLAN-0015: forms and dashboard generation + Addenda 1-2 (Phase 1, step 1g) | Gemini 3.8 Flash | Done |
 | 2026-11-18 | PLAN-0014: reminder engine + Addenda 1-4 (Phase 1, step 1f) | Gemini 3.8 Flash | Done |
