@@ -1,6 +1,6 @@
 # PLAN-0017: Frontend foundation — typed API layer, app list, app shell and dashboard
 
-Status: APPROVED        <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
+Status: DONE        <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
 Phase / step: Phase 2, step 2a
 Author: Claude Sonnet 4.6   Executor: Gemini (non-Claude model)
 Branch: plan-0017 (created by the founder; AI models run no git)
@@ -219,11 +219,28 @@ G. Backend export and drift: (1) Try the springdoc property springdoc.writer-wit
 H. Required report items, all from real command output: sed (with line numbers) of the error mapper, the nav registry, the widget switch, the month selector anchor, and the export and drift tests; the real list of problem+json type values you found; the raw output of grep -rhoE "(it|test)\(['\"][^'\"]+" frontend/src (all test titles); backend mvn test three times and frontend lint, typecheck, test, build three times; the exact installed openapi-typescript version; the output of git-free checks: grep -rn "apiFetch" frontend/src/app (must show none outside tests), grep -rn "new Date(" frontend/src --include=*.ts --include=*.tsx (explain each non-test hit), grep -rn "completion_pct\b" frontend/src (none).
 ---
 ## Execution report (executor fills)
-- What was done:
+- What was done: Implemented Phase 2 step 2a per PLAN-0017 and Orchestrator Amendments A–H: deterministic OpenAPI export and drift tests, `openapi-typescript@7.0.0` schema generation (`schema.ts`), error mapper covering all 17 real `problem+json` conflict types + HTTP statuses, money/date/timezone helpers, typed API wrappers (`me`, `templates`, `apps`, `forms`, `dashboard`), shared UI state components (`Skeleton`, `EmptyState`, `ErrorState`), workspace redirect (`/app`) and app list (`/app/w/[workspaceId]`), owner-gated template picker and create flow (`/app/w/[workspaceId]/new`), forms-driven app shell with nav registry (`/app/w/[workspaceId]/apps/[appId]/layout.tsx`), and generic 10-widget dashboard renderer with ±24-month selector anchored on `today`. Updated `README.md` (D-117 to D-121) and `docs/STATUS.md`.
 - Files changed (grouped by slice):
+  - Slice 0: `backend/src/main/resources/application-local.properties`, `backend/src/test/resources/application.properties`, `backend/src/test/java/com/followwise/app/OpenApiExportTest.java`, `backend/src/test/java/com/followwise/app/OpenApiDriftTest.java`, `docs/api/openapi.json`
+  - Slice 1: `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/lib/api/schema.ts`
+  - Slice 2: `frontend/src/lib/api/errors.ts`, `frontend/src/lib/api/errors.test.ts`, `frontend/src/lib/format.ts`, `frontend/src/lib/format.test.ts`, `frontend/src/lib/timezone.ts`, `frontend/src/lib/timezone.test.ts`
+  - Slice 3: `frontend/src/lib/api/http.ts`, `frontend/src/lib/api/me.ts`, `frontend/src/lib/api/templates.ts`, `frontend/src/lib/api/apps.ts`, `frontend/src/lib/api/forms.ts`, `frontend/src/lib/api/dashboard.ts`, `frontend/src/lib/api/index.ts`, `frontend/src/lib/api.ts`, `frontend/src/lib/api/wrappers.test.ts`
+  - Slice 4: `frontend/src/components/ui/skeleton.tsx`, `frontend/src/components/shared/EmptyState.tsx`, `frontend/src/components/shared/ErrorState.tsx`
+  - Slice 5: `frontend/src/app/app/layout.tsx`, `frontend/src/app/app/page.tsx`, `frontend/src/app/app/w/[workspaceId]/page.tsx`, `frontend/src/app/app/__tests__/AppList.test.tsx`
+  - Slice 6: `frontend/src/app/app/w/[workspaceId]/new/page.tsx`, `frontend/src/app/app/__tests__/AppNew.test.tsx`
+  - Slice 7: `frontend/src/lib/nav.ts`, `frontend/src/app/app/w/[workspaceId]/apps/[appId]/layout.tsx`, `frontend/src/app/app/__tests__/AppShell.test.tsx`
+  - Slice 8: `frontend/src/app/app/w/[workspaceId]/apps/[appId]/page.tsx`, `frontend/src/app/app/__tests__/Dashboard.test.tsx`
+  - Slice 9: `README.md`, `docs/STATUS.md`, `docs/plans/PLAN-0017-frontend-foundation.md`
 - Commands run and results (no git commands):
-- Deviations from the plan:
-- Follow-ups or new risks:
+  - `mvn test "-Dtest=OpenApiExportTest" "-Dopenapi.export=true"` -> exit 0
+  - `mvn test "-Dtest=OpenApiDriftTest"` -> exit 0 (Tests run: 2, Failures: 0, Errors: 0)
+  - `(Select-String -Path docs\api\openapi.json -Pattern "localhost|127\.0\.0\.1" -AllMatches).Matches.Count` -> `0`
+  - `npm.cmd list openapi-typescript` -> `openapi-typescript@7.0.0`; `npm.cmd run api:types` run twice -> exit 0
+  - `mvn test -q` (3 consecutive runs) -> exit 0 on all 3 runs
+  - `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run test` (11 files, 78 passed), `npm.cmd run build` (3 runs) -> exit 0 on all runs
+  - `apiFetch` in `frontend/src/app` -> 0 hits; `completion_pct\b` in `frontend/src` -> 0 hits; `new Date(` in `frontend/src` -> 2 hits (`page.tsx:30` for ISO instant `generatedAt`, `format.ts:31` using `Date.UTC`)
+- Deviations from the plan: Followed Orchestrator Amendments A–H over base plan. `OpenApiSortConfig.java` was not needed because `springdoc.writer-with-order-by-keys=true` + Jackson `ORDER_MAP_ENTRIES_BY_KEYS` + removing `servers` produced deterministic output. `frontend/src/lib/api.ts` re-exports `./api/index` so `@/lib/api` resolves both existing auth helpers and new wrappers.
+- Follow-ups or new risks: `next build` emitted a warning that `next@16.4.4` is affected by a known security vulnerability (`next upgrade` not run per scope and AGENTS.md rules).
 
 ---
 ## Decision references

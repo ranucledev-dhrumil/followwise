@@ -1,16 +1,16 @@
 # STATUS (single status log)
 
 Update this file at the end of every task. It is the first thing every model and the founder reads.
-Last updated: 2026-11-23 by Gemini (PLAN-0015 Addendum 2)
+Last updated: 2026-11-26 by Gemini 4 Hydrogen (PLAN-0017)
 
 ## Current
 | Item | Value |
 |---|---|
 | Product version | **0.1.0 pending** (Phase 0 built; tag v0.1.0 to be re-created on the final main commit after acceptance) |
-| Docs baseline | README v1.2 (decision log D-01 to D-115) |
-| Current phase | **Phase 1: Engine core** |
-| Current step | Phase 1 complete (acceptance pending) |
-| Next task | PLAN-0016: Phase 1 deploy rehearsal and acceptance |
+| Docs baseline | README v1.2 (decision log D-01 to D-121) |
+| Current phase | **Phase 2: The two templates** |
+| Current step | 2a complete |
+| Next task | PLAN-0018: people screens (Phase 2, step 2b) |
 
 ## Version scheme
 - 0.x while building: 0.1.0 = Phase 0 done, 0.2.0 = Phase 1 done, 0.3.0 = Phase 2 done.
@@ -22,7 +22,7 @@ Last updated: 2026-11-23 by Gemini (PLAN-0015 Addendum 2)
 |---|---|---|---|
 | 0. Foundations | 0.1.0 | BUILT, ACCEPTANCE PENDING | All 5 steps built; live on Render, Supabase, Vercel |
 | 1. Engine core | 0.2.0 | BUILT, ACCEPTANCE PENDING | All 7 steps (1a through 1g) built; deploy rehearsal next |
-| 2. The two templates | 0.3.0 | NOT STARTED | Rental Property Manager, Client Document Tracker |
+| 2. The two templates | 0.3.0 | IN PROGRESS | Rental Property Manager, Client Document Tracker |
 | 3. Private beta | 1.0.0 | NOT STARTED | Needs paid upgrades before charging (README 8.8) |
 | 4. Third template + billing | 1.x | NOT STARTED | Tutor / Class Manager |
 | 5. AI interview | 1.x | NOT STARTED | Provider chosen by benchmark (README 10.5) |
@@ -47,6 +47,14 @@ Last updated: 2026-11-23 by Gemini (PLAN-0015 Addendum 2)
 - [x] 1e-ii. Document workflow (PLAN-0013)
 - [x] 1f. Reminder engine (PLAN-0014)
 - [x] 1g. Forms and dashboard generation (PLAN-0015)
+
+## Phase 2 steps
+- [x] 2a. Frontend foundation (PLAN-0017)
+- [ ] 2b. People screens (PLAN-0018)
+- [ ] 2c. Charges and ledger screens (PLAN-0019)
+- [ ] 2d. Documents screens (PLAN-0020)
+- [ ] 2e. Reminders: per-app opt-in and screens (PLAN-0021)
+- [ ] 2f. Onboarding, polish, legal pages (PLAN-0022)
 
 ## Founder manual tasks (Phase 0)
 - [x] Private GitHub repository `followwise` with the bootstrap files
@@ -83,6 +91,7 @@ Last updated: 2026-11-23 by Gemini (PLAN-0015 Addendum 2)
 ## Task log
 | Date | Task | Done by | Result |
 |---|---|---|---|
+| 2026-11-26 | PLAN-0017: frontend foundation (Phase 2, step 2a) | Gemini 4 Hydrogen | Done |
 | 2026-11-23 | PLAN-0015: forms and dashboard generation + Addenda 1-2 (Phase 1, step 1g) | Gemini 3.8 Flash | Done |
 | 2026-11-18 | PLAN-0014: reminder engine + Addenda 1-4 (Phase 1, step 1f) | Gemini 3.8 Flash | Done |
 | 2026-11-13 | PLAN-0013: document workflow (Phase 1, step 1e-ii) | Gemini 3.8 Flash | Done |

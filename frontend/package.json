@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "api:types": "openapi-typescript ../docs/api/openapi.json -o src/lib/api/schema.ts"
   },
   "engines": {
     "node": ">=22"
@@ -35,6 +36,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.4",
     "jsdom": "^29.1.1",
+    "openapi-typescript": "^7.0.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vite-tsconfig-paths": "^5.1.4",
