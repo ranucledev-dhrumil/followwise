@@ -23,6 +23,17 @@ import {
   reverseEntry,
   getPartyLedger,
   generateCharges,
+  assignChecklist,
+  listPartyDocumentRequests,
+  listDocumentRequests,
+  getDocumentRequest,
+  uploadDocument,
+  downloadDocument,
+  approveDocumentRequest,
+  rejectDocumentRequest,
+  updateDocumentDueDate,
+  cancelDocumentRequest,
+  purgeDocumentVersion,
   AppError,
 } from "./index";
 
@@ -586,5 +597,200 @@ describe("typed API wrappers", () => {
       { method: "POST" }
     );
     expect(gen.created).toBe(2);
+  });
+
+  it("all 11 document wrappers send expected methods, URL-encoded X-Filename, raw body, blob download, and expectedVersion", async () => {
+    const fileBlob = new Blob(["pdf-bytes"], { type: "application/pdf" });
+    const spy = vi
+      .spyOn(apiModule, "apiFetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ created: [], skippedExisting: 1 }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify([{ id: "dr1", label: "ID Card" }]), {
+          status: 200,
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            items: [{ id: "dr1", label: "ID Card" }],
+            page: 0,
+            size: 20,
+            total: 1,
+          }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ id: "dr1", label: "ID Card", version: 1 }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ id: "dv1", versionNo: 1, originalFilename: "my id.pdf" }),
+          { status: 201 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response("downloaded-bytes", {
+          status: 200,
+          headers: { "Content-Type": "application/pdf" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ id: "dr1", status: "APPROVED", version: 2 }), {
+          status: 200,
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ id: "dr1", status: "REJECTED", version: 3 }), {
+          status: 200,
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ id: "dr1", dueDate: "2026-12-15", version: 4 }), {
+          status: 200,
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ id: "dr1", status: "CANCELLED", version: 5 }), {
+          status: 200,
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ id: "dv1", purgedAt: "2026-12-01T00:00:00Z" }), {
+          status: 200,
+        })
+      );
+
+    const assigned = await assignChecklist("w1", "a1", "p1", "onboarding");
+    expect(spy).toHaveBeenNthCalledWith(
+      1,
+      "/api/workspaces/w1/apps/a1/parties/p1/document-requests",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ checklistId: "onboarding" }),
+      }
+    );
+    expect(assigned.skippedExisting).toBe(1);
+
+    const partyReqs = await listPartyDocumentRequests("w1", "a1", "p1");
+    expect(spy).toHaveBeenNthCalledWith(
+      2,
+      "/api/workspaces/w1/apps/a1/parties/p1/document-requests",
+      undefined
+    );
+    expect(partyReqs[0].id).toBe("dr1");
+
+    await listDocumentRequests("w1", "a1", {
+      status: "PENDING",
+      overdue: true,
+      expiringWithinDays: 30,
+      page: 0,
+      size: 20,
+    });
+    expect(spy).toHaveBeenNthCalledWith(
+      3,
+      "/api/workspaces/w1/apps/a1/document-requests?status=PENDING&overdue=true&expiringWithinDays=30&page=0&size=20",
+      undefined
+    );
+
+    await getDocumentRequest("w1", "a1", "dr1");
+    expect(spy).toHaveBeenNthCalledWith(
+      4,
+      "/api/workspaces/w1/apps/a1/document-requests/dr1",
+      undefined
+    );
+
+    await uploadDocument("w1", "a1", "dr1", fileBlob, "my id (final).pdf");
+    expect(spy).toHaveBeenNthCalledWith(
+      5,
+      "/api/workspaces/w1/apps/a1/document-requests/dr1/documents",
+      {
+        method: "POST",
+        headers: {
+          "X-Filename": "my%20id%20(final).pdf",
+          "Content-Type": "application/pdf",
+        },
+        body: fileBlob,
+      }
+    );
+
+    const downloaded = await downloadDocument("w1", "a1", "dv1");
+    expect(spy).toHaveBeenNthCalledWith(
+      6,
+      "/api/workspaces/w1/apps/a1/documents/dv1/download",
+      undefined
+    );
+    expect(downloaded.size).toBe(16);
+    expect(downloaded.type).toBe("application/pdf");
+
+    await approveDocumentRequest("w1", "a1", "dr1", {
+      expectedVersion: 1,
+      expiresOn: "2027-01-01",
+    });
+    expect(spy).toHaveBeenNthCalledWith(
+      7,
+      "/api/workspaces/w1/apps/a1/document-requests/dr1/approve",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ expectedVersion: 1, expiresOn: "2027-01-01" }),
+      }
+    );
+
+    await rejectDocumentRequest("w1", "a1", "dr1", {
+      expectedVersion: 2,
+      reason: "Blurry scan",
+    });
+    expect(spy).toHaveBeenNthCalledWith(
+      8,
+      "/api/workspaces/w1/apps/a1/document-requests/dr1/reject",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ expectedVersion: 2, reason: "Blurry scan" }),
+      }
+    );
+
+    await updateDocumentDueDate("w1", "a1", "dr1", {
+      expectedVersion: 3,
+      dueDate: "2026-12-15",
+    });
+    expect(spy).toHaveBeenNthCalledWith(
+      9,
+      "/api/workspaces/w1/apps/a1/document-requests/dr1/due-date",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ expectedVersion: 3, dueDate: "2026-12-15" }),
+      }
+    );
+
+    await cancelDocumentRequest("w1", "a1", "dr1", { expectedVersion: 4 });
+    expect(spy).toHaveBeenNthCalledWith(
+      10,
+      "/api/workspaces/w1/apps/a1/document-requests/dr1/cancel",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ expectedVersion: 4 }),
+      }
+    );
+
+    const purged = await purgeDocumentVersion("w1", "a1", "dv1");
+    expect(spy).toHaveBeenNthCalledWith(
+      11,
+      "/api/workspaces/w1/apps/a1/documents/dv1/purge",
+      { method: "POST" }
+    );
+    expect(purged.purgedAt).toBe("2026-12-01T00:00:00Z");
   });
 });
