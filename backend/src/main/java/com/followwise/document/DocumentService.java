@@ -23,6 +23,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
 
@@ -223,7 +224,7 @@ public class DocumentService {
 
         // Validate status
         if (status != null && !status.isBlank()) {
-            String s = status.trim().toLowerCase();
+            String s = status.trim().toLowerCase(Locale.ROOT);
             if (!s.equals("pending") && !s.equals("received") && !s.equals("approved")
                     && !s.equals("rejected") && !s.equals("expired") && !s.equals("cancelled")) {
                 throw new DocumentBadRequestException("Invalid status filter: " + status);
