@@ -15,6 +15,7 @@ import {
   type PartyRecord,
 } from "@/lib/api";
 import { DynamicPartyForm } from "@/components/shared/DynamicPartyForm";
+import { PartyDocumentsSection } from "@/components/shared/PartyDocumentsSection";
 import { PartyLedgerSection } from "@/components/shared/PartyLedgerSection";
 import { formatPartyFieldValue } from "@/components/shared/party-field-format";
 import { ErrorState } from "@/components/shared/ErrorState";
@@ -336,6 +337,14 @@ export default function PartyDetailPage() {
         appId={appId}
         partyId={partyId}
         currency={forms.currency}
+      />
+
+      <PartyDocumentsSection
+        workspaceId={workspaceId}
+        appId={appId}
+        partyId={partyId}
+        partyType={party.type}
+        checklists={forms.checklists}
       />
     </div>
   );

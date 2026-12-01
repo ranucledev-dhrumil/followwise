@@ -11,11 +11,13 @@ export const DEFAULT_IMPLEMENTED_SCREENS: ReadonlySet<string> = new Set([
   "dashboard",
   "people",
   "charges",
+  "documents",
 ]);
 
 export function buildAppNavItems(
   forms: Pick<FormsResponse, "partyTypes"> & {
     chargeSchedules?: FormsResponse["chargeSchedules"];
+    checklists?: FormsResponse["checklists"];
   },
   workspaceId: string,
   appId: string,
@@ -41,6 +43,16 @@ export function buildAppNavItems(
             screen: "charges",
             label: "Charges",
             href: `/app/w/${workspaceId}/apps/${appId}/charges`,
+          },
+        ]
+      : []),
+    ...((forms.checklists ?? []).length > 0
+      ? [
+          {
+            id: "documents",
+            screen: "documents",
+            label: "Documents",
+            href: `/app/w/${workspaceId}/apps/${appId}/documents`,
           },
         ]
       : []),

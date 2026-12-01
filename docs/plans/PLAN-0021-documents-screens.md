@@ -1,8 +1,8 @@
 # PLAN-0021: Documents screens
 
-Status: APPROVED        <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
+Status: DONE            <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
 Phase / step: Phase 2, step 2d
-Author: Gemini 4 Hydrogen (Orchestrator)   Executor: (model that executed)
+Author: Gemini 4 Hydrogen (Orchestrator)   Executor: Gemini 4 Hydrogen
 Branch: plan-0021 (created by the founder; AI models run no git)
 
 ## Goal
@@ -103,11 +103,11 @@ Build the typed document API wrappers (including raw-body upload with `X-Filenam
 | `PartyDocuments.test.tsx` | Assign checklist filtered by `partyType`, `created`/`skippedExisting` summary, party request list, pending disable |
 
 ## Acceptance criteria
-- [ ] All 11 document wrappers typed from `schema.ts` and tested
-- [ ] Upload sends raw file bytes + URL-encoded `X-Filename` (no multipart) and enforces 4 MiB client guard
-- [ ] Download streams Blob through backend proxy with no storage URLs
-- [ ] Approve, reject, due date, cancel (OWNER), and purge (OWNER) enforce `expectedVersion` and handle `stale_version`
-- [ ] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
+- [x] All 11 document wrappers typed from `schema.ts` and tested
+- [x] Upload sends raw file bytes + URL-encoded `X-Filename` (no multipart) and enforces 4 MiB client guard
+- [x] Download streams Blob through backend proxy with no storage URLs
+- [x] Approve, reject, due date, cancel (OWNER), and purge (OWNER) enforce `expectedVersion` and handle `stale_version`
+- [x] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
 
 ## Risks and assumptions
 - `forms.checklists` is populated for templates with checklists; hiding Documents nav when `checklists.length === 0` matches template capability.
@@ -123,10 +123,29 @@ Build the typed document API wrappers (including raw-body upload with `X-Filenam
 ---
 ## Execution report (executor fills)
 - What was done:
+  - Slice 0: Extracted `handleErrorResponse` and exported `requestRaw` in `frontend/src/lib/api/http.ts`; created `frontend/src/lib/api/documents.ts` with all 11 typed wrappers (`assignChecklist`, `listPartyDocumentRequests`, `listDocumentRequests`, `getDocumentRequest`, `uploadDocument` with raw bytes + URL-encoded `X-Filename`, `downloadDocument` via `requestRaw` + `Blob`, `approveDocumentRequest`, `rejectDocumentRequest`, `updateDocumentDueDate`, `cancelDocumentRequest`, `purgeDocumentVersion`), re-exported from `index.ts`, and tested in `wrappers.test.ts`. Enabled `"documents"` in `frontend/src/lib/nav.ts` (shown when `(forms.checklists ?? []).length > 0`) and updated `AppShell.test.tsx`.
+  - Slice 1: Created `DocumentStatusBadge.tsx`, `documents/page.tsx` (status, overdue, expiringWithinDays filters, pagination, loading/empty/error/success), and `documents/[requestId]/page.tsx` (raw-body upload with 4 MiB guard, approve/reject/dueDate/owner-only cancel with `expectedVersion` + `409 stale_version` refresh, version history with Blob download and owner-only purge). Added `DocumentsList.test.tsx` and `DocumentDetail.test.tsx`.
+  - Slice 2: Created `frontend/src/components/shared/PartyDocumentsSection.tsx` (filtered checklists by `partyType`, assign checklist with `created`/`skippedExisting` summary, party request list) and integrated it into `parties/[partyType]/[partyId]/page.tsx`. Added `PartyDocuments.test.tsx` and updated `docs/STATUS.md` (`2d complete`, `Next task: PLAN-0022`).
 - Files changed (grouped by slice):
+  - Slice 0: `frontend/src/lib/api/http.ts`, `frontend/src/lib/api/documents.ts`, `frontend/src/lib/api/index.ts`, `frontend/src/lib/api/wrappers.test.ts`, `frontend/src/lib/nav.ts`, `frontend/src/app/app/__tests__/AppShell.test.tsx`
+  - Slice 1: `frontend/src/components/shared/DocumentStatusBadge.tsx`, `frontend/src/app/app/w/[workspaceId]/apps/[appId]/documents/page.tsx`, `frontend/src/app/app/w/[workspaceId]/apps/[appId]/documents/[requestId]/page.tsx`, `frontend/src/app/app/__tests__/DocumentsList.test.tsx`, `frontend/src/app/app/__tests__/DocumentDetail.test.tsx`
+  - Slice 2: `frontend/src/components/shared/PartyDocumentsSection.tsx`, `frontend/src/app/app/w/[workspaceId]/apps/[appId]/parties/[partyType]/[partyId]/page.tsx`, `frontend/src/app/app/__tests__/PartyDocuments.test.tsx`
+  - Docs: `docs/STATUS.md`, `docs/plans/PLAN-0021-documents-screens.md`
 - Commands run and results (no git commands):
+  - `cd frontend; npm.cmd run test -- wrappers AppShell; npm.cmd run typecheck` -> exited 0 (`2 passed (2)`, `12 passed (12)`, typecheck clean)
+  - `cd frontend; npm.cmd run test -- DocumentsList DocumentDetail; npm.cmd run typecheck` -> exited 0 (`2 passed (2)`, `4 passed (4)`, typecheck clean)
+  - `Select-String -Pattern "apiFetch"` in `frontend/src/app` -> 0 hits
+  - `Select-String -Pattern "new Date\("` in `frontend/src` -> 2 existing hits (`apps/[appId]/page.tsx:30`, `lib/format.ts:31`); 0 date-only `new Date(...)` calls
+  - `& "C:\Program Files\Git\bin\bash.exe" scripts/verify.sh --names "uploadDocument downloadDocument assignChecklist DocumentsList DocumentDetail PartyDocuments"` -> exited 0:
+    - `branch: plan-0021`
+    - `FOUND` for all 6 names (`uploadDocument`, `downloadDocument`, `assignChecklist`, `DocumentsList`, `DocumentDetail`, `PartyDocuments`)
+    - `Tests run: 376, Failures: 0, Errors: 0, Skipped: 0` (`PASS  backend suite green`)
+    - `PASS  lint`, `PASS  typecheck`, `Tests  117 passed (117)` (`PASS  frontend tests`), `PASS  build`, `PASS  api:types leaves schema.ts unchanged`
+    - `RESULT: ALL CHECKS PASSED`
 - Deviations from the plan:
+  - Extracted `DocumentStatusBadge.tsx` under `frontend/src/components/shared/` so `documents/page.tsx`, `documents/[requestId]/page.tsx`, and `PartyDocumentsSection.tsx` share one status/overdue/expired badge component.
 - Follow-ups or new risks:
+  - None. Ready for founder commit/merge on `plan-0021` and next plan `PLAN-0022` (reminders opt-in and screens).
 
 ---
 ## Decision references
