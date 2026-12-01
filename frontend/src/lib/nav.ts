@@ -1,0 +1,36 @@
+import type { FormsResponse } from "@/lib/api";
+
+export interface AppNavItem {
+  id: string;
+  screen: string;
+  label: string;
+  href: string;
+}
+
+export const DEFAULT_IMPLEMENTED_SCREENS: ReadonlySet<string> = new Set([
+  "dashboard",
+]);
+
+export function buildAppNavItems(
+  forms: Pick<FormsResponse, "partyTypes">,
+  workspaceId: string,
+  appId: string,
+  implementedScreens: ReadonlySet<string> = DEFAULT_IMPLEMENTED_SCREENS
+): AppNavItem[] {
+  const candidates: AppNavItem[] = [
+    {
+      id: "dashboard",
+      screen: "dashboard",
+      label: "Dashboard",
+      href: `/app/w/${workspaceId}/apps/${appId}`,
+    },
+    ...(forms.partyTypes ?? []).map((pt) => ({
+      id: `people:${pt.id}`,
+      screen: "people",
+      label: pt.label ?? pt.id ?? "",
+      href: `/app/w/${workspaceId}/apps/${appId}/parties/${pt.id}`,
+    })),
+  ];
+
+  return candidates.filter((item) => implementedScreens.has(item.screen));
+}
