@@ -16,6 +16,13 @@ import {
   archiveParty,
   restoreParty,
   listRecords,
+  listCharges,
+  getCharge,
+  createCharge,
+  recordPayment,
+  reverseEntry,
+  getPartyLedger,
+  generateCharges,
   AppError,
 } from "./index";
 
@@ -376,5 +383,208 @@ describe("typed API wrappers", () => {
       type: "stale_version",
       message: "Record was modified by another request. Please refresh.",
     });
+  });
+
+  it("listCharges, getCharge, createCharge, recordPayment, reverseEntry, getPartyLedger, and generateCharges work with Idempotency-Key", async () => {
+    const spy = vi
+      .spyOn(apiModule, "apiFetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            items: [
+              {
+                id: "c1",
+                label: "Nov Rent",
+                amountCents: 120000,
+                outstandingCents: 120000,
+                currency: "USD",
+                dueDate: "2026-11-01",
+                status: "OPEN",
+              },
+            ],
+            page: 0,
+            size: 20,
+            total: 1,
+          }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            id: "c1",
+            label: "Nov Rent",
+            amountCents: 120000,
+            outstandingCents: 120000,
+            currency: "USD",
+            dueDate: "2026-11-01",
+            status: "OPEN",
+            entries: [],
+          }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            id: "e1",
+            entryType: "CHARGE",
+            amountCents: 5000,
+            currency: "USD",
+            label: "Late Fee",
+          }),
+          { status: 201 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            id: "e2",
+            entryType: "PAYMENT",
+            amountCents: 5000,
+            currency: "USD",
+          }),
+          { status: 201 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            id: "e3",
+            entryType: "REVERSAL",
+            amountCents: 5000,
+            currency: "USD",
+            reversesEntryId: "e2",
+          }),
+          { status: 201 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            items: [],
+            summary: {
+              totalChargedCents: 125000,
+              totalPaidCents: 0,
+              balanceCents: 125000,
+            },
+            page: 0,
+            size: 20,
+            total: 0,
+          }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            dryRun: true,
+            created: 2,
+            skippedExisting: 1,
+            skippedInvalid: 0,
+            skippedLocked: 0,
+            failed: 0,
+          }),
+          { status: 200 }
+        )
+      );
+
+    const charges = await listCharges("w1", "a1", {
+      status: "open",
+      page: 0,
+      size: 20,
+    });
+    expect(spy).toHaveBeenNthCalledWith(
+      1,
+      "/api/workspaces/w1/apps/a1/charges?status=open&page=0&size=20",
+      undefined
+    );
+    expect(charges.items[0].id).toBe("c1");
+
+    const charge = await getCharge("w1", "a1", "c1");
+    expect(spy).toHaveBeenNthCalledWith(
+      2,
+      "/api/workspaces/w1/apps/a1/charges/c1",
+      undefined
+    );
+    expect(charge.label).toBe("Nov Rent");
+
+    await createCharge(
+      "w1",
+      "a1",
+      "p1",
+      { label: "Late Fee", amountCents: 5000, dueDate: "2026-11-05" },
+      "idem-1"
+    );
+    expect(spy).toHaveBeenNthCalledWith(
+      3,
+      "/api/workspaces/w1/apps/a1/parties/p1/charges",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "idem-1",
+        },
+        body: JSON.stringify({
+          label: "Late Fee",
+          amountCents: 5000,
+          dueDate: "2026-11-05",
+        }),
+      }
+    );
+
+    await recordPayment(
+      "w1",
+      "a1",
+      "c1",
+      { amountCents: 5000, paidOn: "2026-11-06", note: "Cash" },
+      "idem-2"
+    );
+    expect(spy).toHaveBeenNthCalledWith(
+      4,
+      "/api/workspaces/w1/apps/a1/charges/c1/payments",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "idem-2",
+        },
+        body: JSON.stringify({
+          amountCents: 5000,
+          paidOn: "2026-11-06",
+          note: "Cash",
+        }),
+      }
+    );
+
+    await reverseEntry("w1", "a1", "e2", { reason: "Duplicate" }, "idem-3");
+    expect(spy).toHaveBeenNthCalledWith(
+      5,
+      "/api/workspaces/w1/apps/a1/ledger/e2/reverse",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "idem-3",
+        },
+        body: JSON.stringify({ reason: "Duplicate" }),
+      }
+    );
+
+    const ledger = await getPartyLedger("w1", "a1", "p1", { page: 0, size: 20 });
+    expect(spy).toHaveBeenNthCalledWith(
+      6,
+      "/api/workspaces/w1/apps/a1/parties/p1/ledger?page=0&size=20",
+      undefined
+    );
+    expect(ledger.summary.balanceCents).toBe(125000);
+
+    const gen = await generateCharges("w1", "a1", true);
+    expect(spy).toHaveBeenNthCalledWith(
+      7,
+      "/api/workspaces/w1/apps/a1/charges/generate?dryRun=true",
+      { method: "POST" }
+    );
+    expect(gen.created).toBe(2);
   });
 });

@@ -10,10 +10,13 @@ export interface AppNavItem {
 export const DEFAULT_IMPLEMENTED_SCREENS: ReadonlySet<string> = new Set([
   "dashboard",
   "people",
+  "charges",
 ]);
 
 export function buildAppNavItems(
-  forms: Pick<FormsResponse, "partyTypes">,
+  forms: Pick<FormsResponse, "partyTypes"> & {
+    chargeSchedules?: FormsResponse["chargeSchedules"];
+  },
   workspaceId: string,
   appId: string,
   implementedScreens: ReadonlySet<string> = DEFAULT_IMPLEMENTED_SCREENS
@@ -31,6 +34,16 @@ export function buildAppNavItems(
       label: pt.label ?? pt.id ?? "",
       href: `/app/w/${workspaceId}/apps/${appId}/parties/${pt.id}`,
     })),
+    ...((forms.chargeSchedules ?? []).length > 0
+      ? [
+          {
+            id: "charges",
+            screen: "charges",
+            label: "Charges",
+            href: `/app/w/${workspaceId}/apps/${appId}/charges`,
+          },
+        ]
+      : []),
   ];
 
   return candidates.filter((item) => implementedScreens.has(item.screen));
