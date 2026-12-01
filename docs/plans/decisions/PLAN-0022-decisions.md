@@ -1,0 +1,4 @@
+# Decisions for PLAN-0022 (authored by the orchestrator; the planner must not copy or change this text)
+Executor step: append the row below to README section 14.1 verbatim after D-121.
+
+| D-122 | Per-app reminder opt-in (Flyway V12): `apps.reminders_enabled boolean not null default false` gates reminder scheduling and live processing per app in addition to the global `REMINDERS_ENABLED` switch (`D-104`). `ReminderEngineService.processApp` skips non-dry-run processing when `app.remindersEnabled` is false. Owner-only endpoints `POST /api/workspaces/{wid}/apps/{aid}/reminders/enable` and `.../disable` (permission `MANAGE_APP` / `OWNER`; `STAFF` and `PORTAL_USER` 403, non-member 404, archived app 409 `app_archived`) toggle the flag and return `{remindersEnabled}`. | Per-app owner opt-in required before reminders are queued for an app. |
