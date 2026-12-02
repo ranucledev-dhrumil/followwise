@@ -772,6 +772,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspaces/{workspaceId}/apps/{appId}/reminders/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["disableReminders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{workspaceId}/apps/{appId}/reminders/enable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["enableReminders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workspaces/{workspaceId}/apps/{appId}/reminders/preview": {
         parameters: {
             query?: never;
@@ -851,6 +883,7 @@ export interface components {
             /** Format: uuid */
             id?: string;
             name?: string;
+            remindersEnabled?: boolean;
             templateKey?: string;
             /** Format: date-time */
             updatedAt?: string;
@@ -867,6 +900,7 @@ export interface components {
             /** Format: uuid */
             id?: string;
             name?: string;
+            remindersEnabled?: boolean;
             templateKey?: string;
             /** Format: date-time */
             updatedAt?: string;
@@ -1279,6 +1313,9 @@ export interface components {
             subjectId?: string;
             /** Format: uuid */
             workspaceId?: string;
+        };
+        ReminderOptInResponse: {
+            remindersEnabled?: boolean;
         };
         ReminderPreviewItem: {
             messageKey?: string;
@@ -2717,6 +2754,52 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ReminderEventResponse"][];
+                };
+            };
+        };
+    };
+    disableReminders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+                appId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReminderOptInResponse"];
+                };
+            };
+        };
+    };
+    enableReminders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+                appId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReminderOptInResponse"];
                 };
             };
         };

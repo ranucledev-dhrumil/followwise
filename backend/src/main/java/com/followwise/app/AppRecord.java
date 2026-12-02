@@ -11,7 +11,8 @@ public record AppRecord(
         int currentVersion,
         Instant createdAt,
         Instant updatedAt,
-        Instant archivedAt
+        Instant archivedAt,
+        boolean remindersEnabled
 ) {
     public boolean isArchived() {
         return archivedAt != null;

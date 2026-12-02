@@ -1,8 +1,8 @@
 # PLAN-0022: Reminders — per-app opt-in (backend) and screens
 
-Status: APPROVED        <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
+Status: DONE            <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
 Phase / step: Phase 2, step 2e
-Author: Gemini 4 Hydrogen (Orchestrator)   Executor: (model that executed)
+Author: Gemini 4 Hydrogen (Orchestrator)   Executor: Gemini 4 Hydrogen
 Branch: plan-0022 (created by the founder; AI models run no git)
 
 ## Goal
@@ -95,11 +95,11 @@ Add per-app owner opt-in for reminders (`V12` migration, `AppRecord`/`AppRespons
 | `PartyReminders.test.tsx` | Pause & resume send `expectedVersion`, update `remindersPaused`, handle 409 `stale_version` |
 
 ## Acceptance criteria
-- [ ] `V12__app_reminders_opt_in.sql` adds `reminders_enabled boolean not null default false`
-- [ ] `ReminderEngineService` never queues reminders when `!app.remindersEnabled()`
-- [ ] Only OWNER can enable/disable per-app reminders (STAFF 403, non-member 404, archived 409)
-- [ ] `OpenApiDriftTest` and `api:types` pass with committed `openapi.json` and `schema.ts`
-- [ ] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
+- [x] `V12__app_reminders_opt_in.sql` adds `reminders_enabled boolean not null default false`
+- [x] `ReminderEngineService` never queues reminders when `!app.remindersEnabled()`
+- [x] Only OWNER can enable/disable per-app reminders (STAFF 403, non-member 404, archived 409)
+- [x] `OpenApiDriftTest` and `api:types` pass with committed `openapi.json` and `schema.ts`
+- [x] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
 
 ## Risks and assumptions
 - Production remains safe because `REMINDERS_ENABLED=false` globally AND all existing/new apps default `reminders_enabled=false`.
@@ -115,10 +115,32 @@ Add per-app owner opt-in for reminders (`V12` migration, `AppRecord`/`AppRespons
 ---
 ## Execution report (executor fills)
 - What was done:
+  - Slice 0: Created `V12__app_reminders_opt_in.sql` (`reminders_enabled boolean not null default false` on `apps`). Updated `AppRecord`, `AppResponse`, `AppSummaryResponse`, `AppStore`, and `AppService` to read, expose, and update `reminders_enabled`. Updated `ReminderEngineService.processApp` to skip non-dry-run processing when `!app.remindersEnabled()`. Added `ReminderOptInResponse` and `POST .../reminders/enable` & `.../disable` (OWNER-only `MANAGE_APPS`, 403 STAFF, 404 non-member, 409 `app_archived`) in `ReminderController`. Added `ReminderOptInTest.java`, updated `ReminderApiTest.java` fixtures to opt-in test apps, and regenerated `docs/api/openapi.json` and `frontend/src/lib/api/schema.ts`.
+  - Slice 1: Created `frontend/src/lib/api/reminders.ts` with all 6 typed wrappers (`getReminderPreview`, `listReminderEvents`, `pausePartyReminders`, `resumePartyReminders`, `enableAppReminders`, `disableAppReminders`), re-exported from `index.ts`, and tested in `wrappers.test.ts`. Enabled `"reminders"` in `frontend/src/lib/nav.ts` and updated `AppShell.test.tsx`.
+  - Slice 2: Created `reminders/page.tsx` (per-app opt-in card with OWNER-only toggle, global-off notice, Preview list with backlog/cap/scan notices, History list with status filter and pagination) and added the Reminders pause/resume card (`expectedVersion`, `409 stale_version` refresh) to `parties/[partyType]/[partyId]/page.tsx`. Added `RemindersPage.test.tsx` and `PartyReminders.test.tsx`, appended `D-122` verbatim to `README.md` §14.1, and updated `docs/STATUS.md` (`2e complete`, `Next task: PLAN-0023`).
 - Files changed (grouped by slice):
+  - Slice 0: `backend/src/main/resources/db/migration/V12__app_reminders_opt_in.sql`, `backend/src/main/java/com/followwise/app/{AppRecord,AppResponse,AppSummaryResponse,AppStore,AppService}.java`, `backend/src/main/java/com/followwise/reminder/{ReminderEngineService,ReminderController,ReminderOptInResponse}.java`, `backend/src/test/java/com/followwise/reminder/{ReminderOptInTest,ReminderApiTest}.java`, `docs/api/openapi.json`, `frontend/src/lib/api/schema.ts`
+  - Slice 1: `frontend/src/lib/api/reminders.ts`, `frontend/src/lib/api/index.ts`, `frontend/src/lib/api/wrappers.test.ts`, `frontend/src/lib/nav.ts`, `frontend/src/app/app/__tests__/AppShell.test.tsx`
+  - Slice 2: `frontend/src/app/app/w/[workspaceId]/apps/[appId]/reminders/page.tsx`, `frontend/src/app/app/w/[workspaceId]/apps/[appId]/parties/[partyType]/[partyId]/page.tsx`, `frontend/src/app/app/__tests__/RemindersPage.test.tsx`, `frontend/src/app/app/__tests__/PartyReminders.test.tsx`
+  - Docs: `README.md`, `docs/STATUS.md`, `docs/plans/PLAN-0022-reminders-opt-in-and-screens.md`
 - Commands run and results (no git commands):
+  - `cd backend; mvn test "-Dtest=ReminderOptInTest,OpenApiExportTest" "-Dopenapi.export=true"` -> `ReminderOptInTest` (`2` passed) & `OpenApiExportTest` passed
+  - `cd frontend; npm.cmd run api:types; cd ..\backend; mvn test "-Dtest=OpenApiDriftTest,ReminderApiTest#testSendHourGateAcrossTimeZones"` -> exited 0 (`Tests run: 3, Failures: 0, Errors: 0, Skipped: 0`)
+  - `cd frontend; npm.cmd run test -- wrappers AppShell; npm.cmd run typecheck` -> exited 0 (`2 passed (2)`, `13 passed (13)`, typecheck clean)
+  - `Select-String -Pattern "apiFetch"` in `frontend/src/app` -> 0 hits
+  - `Select-String -Pattern "new Date\("` in `frontend/src` -> 2 existing hits (`apps/[appId]/page.tsx:30`, `lib/format.ts:31`); 0 date-only `new Date(...)` calls
+  - `& "C:\Program Files\Git\bin\bash.exe" scripts/verify.sh --names "newAppDefaultsRemindersEnabledFalseAndSkipsNonDryRun optInPermissionsAndArchivedApp enableAppReminders pausePartyReminders RemindersPage PartyReminders"` -> exited 0:
+    - `branch: plan-0022`
+    - `FOUND` for all 6 names (`newAppDefaultsRemindersEnabledFalseAndSkipsNonDryRun`, `optInPermissionsAndArchivedApp`, `enableAppReminders`, `pausePartyReminders`, `RemindersPage`, `PartyReminders`)
+    - `Tests run: 378, Failures: 0, Errors: 0, Skipped: 0` (`PASS  backend suite green`)
+    - `PASS  lint`, `PASS  typecheck`, `Tests  120 passed (120)` (`PASS  frontend tests`), `PASS  build`
+    - `WARN  schema.ts differs from generated (commit it or regenerate)` (expected until `schema.ts` is committed on `plan-0022`)
+    - `RESULT: ALL CHECKS PASSED`
 - Deviations from the plan:
+  - Updated `ReminderApiTest.java` (`setUp` and `testSendHourGateAcrossTimeZones`) to opt-in test apps via `appStore.setRemindersEnabled(..., true, ...)` so existing engine tests reflect `D-122`.
+  - Passed the two JUnit method names (`newAppDefaultsRemindersEnabledFalseAndSkipsNonDryRun`, `optInPermissionsAndArchivedApp`) to `verify.sh --names` because `verify.sh` matches `void <name>(`.
 - Follow-ups or new risks:
+  - None. Ready for founder commit/merge on `plan-0022` and next plan `PLAN-0023` (onboarding, polish, legal pages).
 
 ---
 ## Decision references

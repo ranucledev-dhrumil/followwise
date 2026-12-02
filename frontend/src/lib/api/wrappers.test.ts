@@ -34,6 +34,12 @@ import {
   updateDocumentDueDate,
   cancelDocumentRequest,
   purgeDocumentVersion,
+  getReminderPreview,
+  listReminderEvents,
+  pausePartyReminders,
+  resumePartyReminders,
+  enableAppReminders,
+  disableAppReminders,
   AppError,
 } from "./index";
 
@@ -792,5 +798,107 @@ describe("typed API wrappers", () => {
       { method: "POST" }
     );
     expect(purged.purgedAt).toBe("2026-12-01T00:00:00Z");
+  });
+
+  it("all 6 reminder wrappers send expected methods, paths, and bodies", async () => {
+    const spy = vi
+      .spyOn(apiModule, "apiFetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            remindersEnabled: false,
+            blockedByBacklog: false,
+            capReached: false,
+            scanLimitReached: false,
+            items: [],
+          }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify([{ id: "re1", status: "QUEUED" }]), {
+          status: 200,
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ id: "p1", remindersPaused: true, version: 2 }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ id: "p1", remindersPaused: false, version: 3 }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ remindersEnabled: true }), { status: 200 })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ remindersEnabled: false }), {
+          status: 200,
+        })
+      );
+
+    const preview = await getReminderPreview("w1", "a1");
+    expect(spy).toHaveBeenNthCalledWith(
+      1,
+      "/api/workspaces/w1/apps/a1/reminders/preview",
+      undefined
+    );
+    expect(preview.remindersEnabled).toBe(false);
+
+    const events = await listReminderEvents("w1", "a1", {
+      status: "QUEUED",
+      page: 0,
+      size: 20,
+    });
+    expect(spy).toHaveBeenNthCalledWith(
+      2,
+      "/api/workspaces/w1/apps/a1/reminder-events?status=QUEUED&page=0&size=20",
+      undefined
+    );
+    expect(events[0].id).toBe("re1");
+
+    const paused = await pausePartyReminders("w1", "a1", "p1", 1);
+    expect(spy).toHaveBeenNthCalledWith(
+      3,
+      "/api/workspaces/w1/apps/a1/parties/p1/reminders/pause",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ expectedVersion: 1 }),
+      }
+    );
+    expect(paused.remindersPaused).toBe(true);
+
+    const resumed = await resumePartyReminders("w1", "a1", "p1", 2);
+    expect(spy).toHaveBeenNthCalledWith(
+      4,
+      "/api/workspaces/w1/apps/a1/parties/p1/reminders/resume",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ expectedVersion: 2 }),
+      }
+    );
+    expect(resumed.remindersPaused).toBe(false);
+
+    const enabled = await enableAppReminders("w1", "a1");
+    expect(spy).toHaveBeenNthCalledWith(
+      5,
+      "/api/workspaces/w1/apps/a1/reminders/enable",
+      { method: "POST" }
+    );
+    expect(enabled.remindersEnabled).toBe(true);
+
+    const disabled = await disableAppReminders("w1", "a1");
+    expect(spy).toHaveBeenNthCalledWith(
+      6,
+      "/api/workspaces/w1/apps/a1/reminders/disable",
+      { method: "POST" }
+    );
+    expect(disabled.remindersEnabled).toBe(false);
   });
 });
