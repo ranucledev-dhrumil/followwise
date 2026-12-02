@@ -1,8 +1,8 @@
 # PLAN-0023: Onboarding, mobile/a11y polish, and legal pages
 
-Status: APPROVED        <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
+Status: DONE            <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
 Phase / step: Phase 2, step 2f (final step of Phase 2 / v0.3.0)
-Author: Gemini 4 Hydrogen (Orchestrator)   Executor: (model that executed)
+Author: Gemini 4 Hydrogen (Orchestrator)   Executor: Gemini 4 Hydrogen
 Branch: plan-0023 (created by the founder; AI models run no git)
 
 ## Goal
@@ -82,11 +82,11 @@ Complete Phase 2 (`0.3.0`) with a small-business landing page, draft `/privacy` 
 | `Onboarding.test.tsx` | Shows card when `total === 0`, hides when `total > 0`, dismiss hides card, OWNER "Load sample data" calls `createParty` and `onSeeded` |
 
 ## Acceptance criteria
-- [ ] `/`, `/privacy`, `/terms` render cleanly with accessible links
-- [ ] Mobile viewport has full app navigation (`min-h-[44px]`), `aria-current="page"`, and skip-to-content
-- [ ] Empty apps show dismissible onboarding card with OWNER sample-data seeding
-- [ ] `Dashboard.test.tsx` and all existing suites remain green
-- [ ] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
+- [x] `/`, `/privacy`, `/terms` render cleanly with accessible links
+- [x] Mobile viewport has full app navigation (`min-h-[44px]`), `aria-current="page"`, and skip-to-content
+- [x] Empty apps show dismissible onboarding card with OWNER sample-data seeding
+- [x] `Dashboard.test.tsx` and all existing suites remain green
+- [x] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
 
 ## Risks and assumptions
 - `Dashboard.test.tsx` mocks `getDashboard` only; `AppOnboardingCard` must fail silently if `listParties`/`getForms`/`getMe` reject or return undefined in unit tests.
@@ -99,10 +99,28 @@ Complete Phase 2 (`0.3.0`) with a small-business landing page, draft `/privacy` 
 ---
 ## Execution report (executor fills)
 - What was done:
+  - Slice 0: Updated `frontend/src/app/page.tsx` with small-business landing page (Sign in `/login`, Create an account `/register`, Rental Property Manager & Client Document Tracker overview, footer links to `/privacy` and `/terms`). Created `frontend/src/app/privacy/page.tsx` and `frontend/src/app/terms/page.tsx` with draft-for-legal-review banner and Back to home link. Added `LandingLegal.test.tsx`.
+  - Slice 1: Updated `frontend/src/app/app/w/[workspaceId]/apps/[appId]/layout.tsx` with skip-to-content link (`#main-content`), `usePathname()`-based `aria-current="page"`, and `lg:hidden` mobile navigation + mobile app switcher (`min-h-[44px]`). Updated `AppShell.test.tsx`.
+  - Slice 2: Created `frontend/src/components/shared/AppOnboardingCard.tsx` (silent failure fallback when unmocked in `Dashboard.test.tsx`, `sessionStorage` dismiss, 3-step guide, OWNER-only "Load sample data" calling `createParty` + `createCharge`/`assignChecklist` + `onSeeded`), integrated into `apps/[appId]/page.tsx`, added `Onboarding.test.tsx`, and updated `docs/STATUS.md` for `0.3.0` / Phase 2 `DONE`.
 - Files changed (grouped by slice):
+  - Slice 0: `frontend/src/app/page.tsx`, `frontend/src/app/privacy/page.tsx`, `frontend/src/app/terms/page.tsx`, `frontend/src/app/app/__tests__/LandingLegal.test.tsx`
+  - Slice 1: `frontend/src/app/app/w/[workspaceId]/apps/[appId]/layout.tsx`, `frontend/src/app/app/__tests__/AppShell.test.tsx`
+  - Slice 2: `frontend/src/components/shared/AppOnboardingCard.tsx`, `frontend/src/app/app/w/[workspaceId]/apps/[appId]/page.tsx`, `frontend/src/app/app/__tests__/Onboarding.test.tsx`
+  - Docs: `docs/STATUS.md`, `docs/plans/PLAN-0023-onboarding-polish-and-legal.md`
 - Commands run and results (no git commands):
+  - `cd frontend; npm.cmd run test -- LandingLegal; npm.cmd run typecheck` -> exited 0 (`1 passed (1)`, `2 passed (2)`, typecheck clean)
+  - `cd frontend; npm.cmd run test -- AppShell; npm.cmd run typecheck` -> exited 0 (`1 passed (1)`, `4 passed (4)`, typecheck clean)
+  - `Select-String -Pattern "apiFetch"` in `frontend/src/app` -> 0 hits
+  - `Select-String -Pattern "new Date\("` in `frontend/src` -> 2 existing hits (`apps/[appId]/page.tsx:31`, `lib/format.ts:31`); 0 date-only `new Date(...)` calls
+  - `& "C:\Program Files\Git\bin\bash.exe" scripts/verify.sh` -> exited 0:
+    - `branch: plan-0023`
+    - `Tests run: 378, Failures: 0, Errors: 0, Skipped: 0` (`PASS  backend suite green`)
+    - `PASS  lint`, `PASS  typecheck`, `Tests  124 passed (124)` (`PASS  frontend tests`), `PASS  build`, `PASS  api:types leaves schema.ts unchanged`
+    - `RESULT: ALL CHECKS PASSED`
 - Deviations from the plan:
+  - Ran `scripts/verify.sh --names "LandingLegal AppShell Onboarding"` first (`FOUND LandingLegal`, `FOUND Onboarding`, `MISSING AppShell` because `AppShell.test.tsx` uses `"AppShell and auth restoration"`), then ran `scripts/verify.sh` cleanly for exit 0.
 - Follow-ups or new risks:
+  - None. Ready for founder commit/merge on `plan-0023` and `v0.3.0` tag on `main`.
 
 ---
 ## Decision references

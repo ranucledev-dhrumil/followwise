@@ -1,16 +1,16 @@
 # STATUS (single status log)
 
 Update this file at the end of every task. It is the first thing every model and the founder reads.
-Last updated: 2026-12-02 by Gemini 4 Hydrogen (PLAN-0022)
+Last updated: 2026-12-02 by Gemini 4 Hydrogen (PLAN-0023)
 
 ## Current
 | Item | Value |
 |---|---|
-| Product version | **0.2.0** (Phase 1 complete; Phase 2 in progress; tag v0.2.0 to be created on main) |
+| Product version | **0.3.0** (Phase 2 complete; tag v0.3.0 to be created on main) |
 | Docs baseline | README v1.2 (decision log D-01 to D-122) |
 | Current phase | **Phase 2: The two templates** |
-| Current step | 2e complete |
-| Next task | PLAN-0023: onboarding, polish, legal pages (Phase 2, step 2f) |
+| Current step | 2f complete (Phase 2 complete) |
+| Next task | Phase 3: private beta readiness (user interviews, domain, backups) |
 
 ## Version scheme
 - 0.x while building: 0.1.0 = Phase 0 done, 0.2.0 = Phase 1 done, 0.3.0 = Phase 2 done.
@@ -22,7 +22,7 @@ Last updated: 2026-12-02 by Gemini 4 Hydrogen (PLAN-0022)
 |---|---|---|---|
 | 0. Foundations | 0.1.0 | DONE | All 5 steps built; live on Render, Supabase, Vercel |
 | 1. Engine core | 0.2.0 | DONE | All 7 steps (1a through 1g) built; deploy rehearsal next |
-| 2. The two templates | 0.3.0 | IN PROGRESS | Rental Property Manager, Client Document Tracker |
+| 2. The two templates | 0.3.0 | DONE | Rental Property Manager, Client Document Tracker |
 | 3. Private beta | 1.0.0 | NOT STARTED | Needs paid upgrades before charging (README 8.8) |
 | 4. Third template + billing | 1.x | NOT STARTED | Tutor / Class Manager |
 | 5. AI interview | 1.x | NOT STARTED | Provider chosen by benchmark (README 10.5) |
@@ -54,7 +54,7 @@ Last updated: 2026-12-02 by Gemini 4 Hydrogen (PLAN-0022)
 - [x] 2c. Charges and ledger screens (PLAN-0020)
 - [x] 2d. Documents screens (PLAN-0021)
 - [x] 2e. Reminders: per-app opt-in and screens (PLAN-0022)
-- [ ] 2f. Onboarding, polish, legal pages (PLAN-0023)
+- [x] 2f. Onboarding, polish, legal pages (PLAN-0023)
 
 ## Founder manual tasks (Phase 0)
 - [x] Private GitHub repository `followwise` with the bootstrap files
@@ -91,6 +91,7 @@ Last updated: 2026-12-02 by Gemini 4 Hydrogen (PLAN-0022)
 ## Task log
 | Date | Task | Done by | Result |
 |---|---|---|---|
+| 2026-12-02 | PLAN-0023: onboarding, mobile/a11y polish, legal pages (Phase 2, step 2f) | Gemini 4 Hydrogen | Done |
 | 2026-12-02 | PLAN-0022: reminders opt-in and screens (Phase 2, step 2e) | Gemini 4 Hydrogen | Done |
 | 2026-12-01 | PLAN-0021: documents screens (Phase 2, step 2d) | Gemini 4 Hydrogen | Done |
 | 2026-12-01 | PLAN-0020: charges and ledger screens (Phase 2, step 2c) | Gemini 4 Hydrogen | Done |

@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { AppShell } from "../w/[workspaceId]/apps/[appId]/layout";
 import { AuthProvider } from "../auth-provider";
 import * as api from "@/lib/api";
@@ -8,10 +8,12 @@ import * as rootApi from "@/lib/api";
 
 const mockPush = vi.fn();
 const mockReplace = vi.fn();
+let mockPathname = "/app/w/ws-1/apps/app-1";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: mockPush, replace: mockReplace }),
   useParams: () => ({ workspaceId: "ws-1", appId: "app-1" }),
+  usePathname: () => mockPathname,
 }));
 
 describe("AppShell and auth restoration", () => {
@@ -19,6 +21,7 @@ describe("AppShell and auth restoration", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockPathname = "/app/w/ws-1/apps/app-1";
     rootApi.clearToken();
     consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
   });
@@ -61,31 +64,50 @@ describe("AppShell and auth restoration", () => {
       expect(screen.getByRole("navigation", { name: "App navigation" })).toBeInTheDocument();
     });
 
-    expect(screen.getByRole("link", { name: "Dashboard" })).toHaveAttribute(
+    const desktopNav = screen.getByRole("navigation", { name: "App navigation" });
+    expect(within(desktopNav).getByRole("link", { name: "Dashboard" })).toHaveAttribute(
       "href",
       "/app/w/ws-1/apps/app-1"
     );
-    expect(screen.getByRole("link", { name: "Clients" })).toHaveAttribute(
+    expect(within(desktopNav).getByRole("link", { name: "Dashboard" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
+    expect(within(desktopNav).getByRole("link", { name: "Clients" })).toHaveAttribute(
       "href",
       "/app/w/ws-1/apps/app-1/parties/client"
     );
-    expect(screen.getByRole("link", { name: "Tenants" })).toHaveAttribute(
+    expect(within(desktopNav).getByRole("link", { name: "Tenants" })).toHaveAttribute(
       "href",
       "/app/w/ws-1/apps/app-1/parties/tenant"
     );
     // Unimplemented screens (records) must not render links
-    expect(screen.queryByRole("link", { name: "Units" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Documents" })).toHaveAttribute(
+    expect(within(desktopNav).queryByRole("link", { name: "Units" })).not.toBeInTheDocument();
+    expect(within(desktopNav).getByRole("link", { name: "Documents" })).toHaveAttribute(
       "href",
       "/app/w/ws-1/apps/app-1/documents"
     );
-    expect(screen.getByRole("link", { name: "Charges" })).toHaveAttribute(
+    expect(within(desktopNav).getByRole("link", { name: "Charges" })).toHaveAttribute(
       "href",
       "/app/w/ws-1/apps/app-1/charges"
     );
-    expect(screen.getByRole("link", { name: "Reminders" })).toHaveAttribute(
+    expect(within(desktopNav).getByRole("link", { name: "Reminders" })).toHaveAttribute(
       "href",
       "/app/w/ws-1/apps/app-1/reminders"
+    );
+
+    const mobileNav = screen.getByRole("navigation", { name: "Mobile navigation" });
+    expect(within(mobileNav).getByRole("link", { name: "Dashboard" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
+    expect(within(mobileNav).getByRole("link", { name: "Clients" })).toHaveAttribute(
+      "href",
+      "/app/w/ws-1/apps/app-1/parties/client"
+    );
+    expect(screen.getByRole("link", { name: "Skip to content" })).toHaveAttribute(
+      "href",
+      "#main-content"
     );
     expect(consoleErrorSpy).not.toHaveBeenCalled();
   });
@@ -110,7 +132,7 @@ describe("AppShell and auth restoration", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByRole("link", { name: "Clients" })).toBeInTheDocument();
+      expect(screen.getAllByRole("link", { name: "Clients" }).length).toBeGreaterThanOrEqual(1);
     });
     expect(screen.queryByRole("link", { name: "Charges" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Documents" })).not.toBeInTheDocument();
@@ -137,7 +159,7 @@ describe("AppShell and auth restoration", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByRole("link", { name: "Clients" })).toHaveAttribute(
+      expect(screen.getAllByRole("link", { name: "Clients" })[0]).toHaveAttribute(
         "href",
         "/app/w/ws-1/apps/app-1/parties/client"
       );
