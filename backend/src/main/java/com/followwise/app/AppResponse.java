@@ -14,6 +14,7 @@ public record AppResponse(
         Instant createdAt,
         Instant updatedAt,
         Instant archivedAt,
+        boolean remindersEnabled,
         JsonNode definition
 ) {
 }

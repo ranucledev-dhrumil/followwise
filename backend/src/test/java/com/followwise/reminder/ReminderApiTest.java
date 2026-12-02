@@ -212,6 +212,7 @@ class ReminderApiTest extends AbstractIntegrationTest {
         AppResponse rentalApp = appService.createApp(workspace1Id, ownerId,
                 new AppPayloadParser.ParsedCreateAppRequest("rental-property-manager", "Rental App", "UTC"));
         appRentalId = rentalApp.id();
+        appStore.setRemindersEnabled(workspace1Id, appRentalId, true, now);
 
         // Create tenant party with default lease_end far in future (2026-12-31)
         PartyResponse t1 = partyService.createParty(workspace1Id, appRentalId, ownerId, "tenant",
@@ -231,6 +232,7 @@ class ReminderApiTest extends AbstractIntegrationTest {
         AppResponse docApp = appService.createApp(workspace1Id, ownerId,
                 new AppPayloadParser.ParsedCreateAppRequest("client-document-tracker", "Doc App", "UTC"));
         appDocId = docApp.id();
+        appStore.setRemindersEnabled(workspace1Id, appDocId, true, now);
 
         // Create client party
         PartyResponse c1 = partyService.createParty(workspace1Id, appDocId, ownerId, "client",
@@ -770,6 +772,7 @@ class ReminderApiTest extends AbstractIntegrationTest {
         // App in America/New_York (UTC-4 in summer)
         AppResponse nyApp = appService.createApp(workspace1Id, ownerId,
                 new AppPayloadParser.ParsedCreateAppRequest("rental-property-manager", "NY App", "America/New_York"));
+        appStore.setRemindersEnabled(workspace1Id, nyApp.id(), true, Instant.now());
         PartyResponse nyTenant = partyService.createParty(workspace1Id, nyApp.id(), ownerId, "tenant",
                 jsonMapper.readTree("""
                         {"name": "NY Tenant", "email": "ny@tenant.com", "monthly_rent": 100000, "due_day": 1, "lease_start": "2026-01-01", "lease_end": "2026-12-31"}
@@ -779,6 +782,7 @@ class ReminderApiTest extends AbstractIntegrationTest {
         // App in Asia/Tokyo (UTC+9)
         AppResponse tokyoApp = appService.createApp(workspace1Id, ownerId,
                 new AppPayloadParser.ParsedCreateAppRequest("rental-property-manager", "Tokyo App", "Asia/Tokyo"));
+        appStore.setRemindersEnabled(workspace1Id, tokyoApp.id(), true, Instant.now());
         PartyResponse tokyoTenant = partyService.createParty(workspace1Id, tokyoApp.id(), ownerId, "tenant",
                 jsonMapper.readTree("""
                         {"name": "Tokyo Tenant", "email": "tokyo@tenant.com", "monthly_rent": 100000, "due_day": 1, "lease_start": "2026-01-01", "lease_end": "2026-12-31"}

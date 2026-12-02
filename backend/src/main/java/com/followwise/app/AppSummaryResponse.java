@@ -11,6 +11,7 @@ public record AppSummaryResponse(
         int currentVersion,
         Instant createdAt,
         Instant updatedAt,
-        Instant archivedAt
+        Instant archivedAt,
+        boolean remindersEnabled
 ) {
 }

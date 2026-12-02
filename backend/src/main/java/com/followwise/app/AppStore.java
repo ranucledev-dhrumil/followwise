@@ -23,7 +23,8 @@ public class AppStore {
             rs.getInt("current_version"),
             toInstant(rs.getTimestamp("created_at")),
             toInstant(rs.getTimestamp("updated_at")),
-            toInstant(rs.getTimestamp("archived_at"))
+            toInstant(rs.getTimestamp("archived_at")),
+            rs.getBoolean("reminders_enabled")
     );
 
     private static final RowMapper<AppDefinitionVersionRecord> VERSION_ROW_MAPPER = (rs, rowNum) -> new AppDefinitionVersionRecord(
@@ -106,7 +107,7 @@ public class AppStore {
 
     public Optional<AppRecord> findAppByIdAndWorkspaceId(UUID appId, UUID workspaceId) {
         return jdbcClient.sql("""
-                SELECT id, workspace_id, name, template_key, current_version, created_at, updated_at, archived_at
+                SELECT id, workspace_id, name, template_key, current_version, created_at, updated_at, archived_at, reminders_enabled
                 FROM apps
                 WHERE id = :aid AND workspace_id = :wid
                 """)
@@ -118,8 +119,8 @@ public class AppStore {
 
     public List<AppRecord> findAppsByWorkspaceId(UUID workspaceId, boolean includeArchived) {
         String sql = includeArchived
-                ? "SELECT id, workspace_id, name, template_key, current_version, created_at, updated_at, archived_at FROM apps WHERE workspace_id = :wid ORDER BY created_at ASC"
-                : "SELECT id, workspace_id, name, template_key, current_version, created_at, updated_at, archived_at FROM apps WHERE workspace_id = :wid AND archived_at IS NULL ORDER BY created_at ASC";
+                ? "SELECT id, workspace_id, name, template_key, current_version, created_at, updated_at, archived_at, reminders_enabled FROM apps WHERE workspace_id = :wid ORDER BY created_at ASC"
+                : "SELECT id, workspace_id, name, template_key, current_version, created_at, updated_at, archived_at, reminders_enabled FROM apps WHERE workspace_id = :wid AND archived_at IS NULL ORDER BY created_at ASC";
 
         return jdbcClient.sql(sql)
                 .param("wid", workspaceId)
@@ -180,6 +181,19 @@ public class AppStore {
                 WHERE id = :aid AND workspace_id = :wid AND archived_at IS NULL
                 """)
                 .param("archivedAt", Timestamp.from(now))
+                .param("updatedAt", Timestamp.from(now))
+                .param("aid", appId)
+                .param("wid", workspaceId)
+                .update();
+    }
+
+    public int setRemindersEnabled(UUID workspaceId, UUID appId, boolean enabled, Instant now) {
+        return jdbcClient.sql("""
+                UPDATE apps
+                SET reminders_enabled = :enabled, updated_at = :updatedAt
+                WHERE id = :aid AND workspace_id = :wid AND archived_at IS NULL
+                """)
+                .param("enabled", enabled)
                 .param("updatedAt", Timestamp.from(now))
                 .param("aid", appId)
                 .param("wid", workspaceId)

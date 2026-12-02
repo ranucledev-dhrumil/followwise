@@ -137,6 +137,10 @@ public class ReminderEngineService {
             throw new ReminderConflictException("app_archived", "App is archived");
         }
 
+        if (!dryRun && !app.remindersEnabled()) {
+            return new ReminderProcessResult(false, false, blockedByBacklog, false, false, 0, 0, 0, 0, 0, 0, 0, 0, List.of());
+        }
+
         AppDefinitionVersionRecord ver = appStore.findVersion(appId, app.currentVersion())
                 .orElseThrow(() -> new ReminderNotFoundException("Current version not found"));
 

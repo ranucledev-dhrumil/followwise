@@ -99,7 +99,7 @@ public class AppService {
         UUID versionId = UUID.randomUUID();
         appStore.insertVersion(versionId, appId, 1, defJson, null, userId, now);
 
-        return new AppResponse(appId, workspaceId, req.name(), req.templateKey(), 1, now, now, null, copy);
+        return new AppResponse(appId, workspaceId, req.name(), req.templateKey(), 1, now, now, null, false, copy);
     }
 
     @Transactional(readOnly = true)
@@ -115,7 +115,8 @@ public class AppService {
                         app.currentVersion(),
                         app.createdAt(),
                         app.updatedAt(),
-                        app.archivedAt()
+                        app.archivedAt(),
+                        app.remindersEnabled()
                 ))
                 .toList();
     }
@@ -146,6 +147,7 @@ public class AppService {
                 app.createdAt(),
                 app.updatedAt(),
                 app.archivedAt(),
+                app.remindersEnabled(),
                 defNode
         );
     }
@@ -234,6 +236,7 @@ public class AppService {
                     app.createdAt(),
                     app.updatedAt(),
                     app.archivedAt(),
+                    app.remindersEnabled(),
                     currentDefNode
             );
         }
@@ -286,6 +289,7 @@ public class AppService {
                 app.createdAt(),
                 now,
                 null,
+                app.remindersEnabled(),
                 newDefNode
         );
     }

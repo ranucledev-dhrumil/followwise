@@ -83,6 +83,10 @@ describe("AppShell and auth restoration", () => {
       "href",
       "/app/w/ws-1/apps/app-1/charges"
     );
+    expect(screen.getByRole("link", { name: "Reminders" })).toHaveAttribute(
+      "href",
+      "/app/w/ws-1/apps/app-1/reminders"
+    );
     expect(consoleErrorSpy).not.toHaveBeenCalled();
   });
 

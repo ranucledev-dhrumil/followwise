@@ -3,12 +3,23 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Archive, ArrowLeft, CheckCircle2, Pencil, RefreshCw, RotateCcw } from "lucide-react";
+import {
+  Archive,
+  ArrowLeft,
+  Bell,
+  BellOff,
+  CheckCircle2,
+  Pencil,
+  RefreshCw,
+  RotateCcw,
+} from "lucide-react";
 import {
   archiveParty,
   getForms,
   getParty,
+  pausePartyReminders,
   restoreParty,
+  resumePartyReminders,
   toAppError,
   updateParty,
   type FormsResponse,
@@ -46,7 +57,9 @@ export default function PartyDetailPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [staleConflict, setStaleConflict] = useState(false);
   const [archiving, setArchiving] = useState(false);
+  const [togglingReminders, setTogglingReminders] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [actionStaleConflict, setActionStaleConflict] = useState(false);
 
   const loadDetail = useCallback(async () => {
     if (!workspaceId || !appId || !partyType || !partyId) return;
@@ -123,6 +136,7 @@ export default function PartyDetailPage() {
 
   const handleRefreshAfterConflict = async () => {
     setActionError(null);
+    setActionStaleConflict(false);
     try {
       const fresh = await getParty(workspaceId, appId, partyId);
       setParty(fresh);
@@ -130,6 +144,27 @@ export default function PartyDetailPage() {
       setSubmitError(null);
     } catch (err) {
       setActionError(toAppError(err).message);
+    }
+  };
+
+  const handleRemindersToggle = async () => {
+    if (!party) return;
+    setTogglingReminders(true);
+    setActionError(null);
+    setActionStaleConflict(false);
+    try {
+      const updated = party.remindersPaused
+        ? await resumePartyReminders(workspaceId, appId, partyId, party.version)
+        : await pausePartyReminders(workspaceId, appId, partyId, party.version);
+      setParty(updated);
+    } catch (err) {
+      const appErr = toAppError(err);
+      setActionError(appErr.message);
+      if (appErr.status === 409 && appErr.type === "stale_version") {
+        setActionStaleConflict(true);
+      }
+    } finally {
+      setTogglingReminders(false);
     }
   };
 
@@ -248,7 +283,21 @@ export default function PartyDetailPage() {
 
       {actionError && (
         <Alert variant="destructive" role="alert">
-          <AlertDescription>{actionError}</AlertDescription>
+          <AlertDescription className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <span>{actionError}</span>
+            {actionStaleConflict && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void handleRefreshAfterConflict()}
+                className="min-h-[44px] h-11 shrink-0 bg-white text-[#1B1F27]"
+              >
+                <RefreshCw className="h-4 w-4 mr-1.5" />
+                Refresh
+              </Button>
+            )}
+          </AlertDescription>
         </Alert>
       )}
 
@@ -346,6 +395,50 @@ export default function PartyDetailPage() {
         partyType={party.type}
         checklists={forms.checklists}
       />
+
+      <section className="bg-white rounded-lg border border-[#E2E5EA] p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-semibold text-[#1B1F27]">Reminders</h2>
+            {party.remindersPaused ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#F6F7F9] border border-[#E2E5EA] px-2.5 py-0.5 text-xs font-medium text-[#5B6472]">
+                <BellOff className="h-3.5 w-3.5" />
+                Paused
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46]">
+                <Bell className="h-3.5 w-3.5" />
+                Active
+              </span>
+            )}
+          </div>
+          <p className="text-sm text-[#5B6472]">
+            {party.remindersPaused
+              ? "Reminders are paused for this person."
+              : "Reminders will be sent according to app rules."}
+          </p>
+        </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          disabled={togglingReminders}
+          onClick={() => void handleRemindersToggle()}
+          className="min-h-[44px] h-11"
+        >
+          {party.remindersPaused ? (
+            <>
+              <Bell className="h-4 w-4 mr-1.5" />
+              {togglingReminders ? "Resuming..." : "Resume reminders"}
+            </>
+          ) : (
+            <>
+              <BellOff className="h-4 w-4 mr-1.5" />
+              {togglingReminders ? "Pausing..." : "Pause reminders"}
+            </>
+          )}
+        </Button>
+      </section>
     </div>
   );
 }
