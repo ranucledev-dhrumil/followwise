@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, LogOut, ArrowLeft } from "lucide-react";
 import {
   getForms,
@@ -14,6 +14,7 @@ import {
 import {
   buildAppNavItems,
   DEFAULT_IMPLEMENTED_SCREENS,
+  type AppNavItem,
 } from "@/lib/nav";
 import { useAuth } from "@/app/app/auth-provider";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ export function AppShell({
   const params = useParams<{ workspaceId: string; appId: string }>();
   const workspaceId = params?.workspaceId ?? "";
   const appId = params?.appId ?? "";
+  const pathname = usePathname();
   const router = useRouter();
   const { signOut } = useAuth();
 
@@ -129,9 +131,22 @@ export function AppShell({
     appId,
     implementedScreens
   );
+  const appHomeHref = `/app/w/${workspaceId}/apps/${appId}`;
+  const isItemActive = (item: AppNavItem) => {
+    if (!pathname) return false;
+    if (item.href === appHomeHref) return pathname === appHomeHref;
+    return pathname === item.href || pathname.startsWith(`${item.href}/`);
+  };
 
   return (
     <div className="min-h-screen bg-[#F6F7F9] flex flex-col lg:flex-row">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-2 focus:left-2 focus:px-4 focus:py-2 focus:rounded-md focus:bg-[#2F4BC0] focus:text-white focus:text-sm focus:font-medium"
+      >
+        Skip to content
+      </a>
+
       <aside className="hidden lg:flex w-64 bg-white border-r border-[#E2E5EA] flex-col shrink-0">
         <div className="p-6 border-b border-[#E2E5EA] space-y-3">
           <Link
@@ -163,16 +178,24 @@ export function AppShell({
         </div>
 
         <nav aria-label="App navigation" className="flex-1 p-4 space-y-1">
-          {navItems.map((item) => (
-            <Link
-              key={item.id}
-              href={item.href}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium bg-[#F6F7F9] text-[#2F4BC0] border border-[#E2E5EA]"
-            >
-              <LayoutDashboard className="h-4 w-4" />
-              {item.label}
-            </Link>
-          ))}
+          {navItems.map((item) => {
+            const active = isItemActive(item);
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={
+                  active
+                    ? "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium bg-[#F6F7F9] text-[#2F4BC0] border border-[#E2E5EA]"
+                    : "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-[#1B1F27] hover:bg-[#F6F7F9]"
+                }
+              >
+                <LayoutDashboard className="h-4 w-4" />
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="p-4 border-t border-[#E2E5EA]">
@@ -188,24 +211,67 @@ export function AppShell({
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col min-w-0 pb-16 lg:pb-0">
-        <header className="lg:hidden bg-white border-b border-[#E2E5EA] px-4 py-3 flex items-center justify-between gap-2">
-          <div className="font-semibold text-base text-[#1B1F27] truncate">
-            {forms.appName}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="lg:hidden bg-white border-b border-[#E2E5EA] px-4 py-3 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="font-semibold text-base text-[#1B1F27] truncate">
+              {forms.appName}
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => void signOut()}
+              className="text-[#5B6472] hover:text-[#B42318] min-h-[44px] h-11"
+            >
+              <LogOut className="h-4 w-4 mr-1" />
+              Sign out
+            </Button>
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => void signOut()}
-            className="text-[#5B6472] hover:text-[#B42318] min-h-[44px] h-11"
+          {apps.length > 0 && (
+            <select
+              aria-label="Mobile app switcher"
+              value={appId}
+              onChange={(e) =>
+                router.push(`/app/w/${workspaceId}/apps/${e.target.value}`)
+              }
+              className="w-full min-h-[44px] h-11 rounded-md border border-[#E2E5EA] bg-white px-2.5 text-sm text-[#1B1F27]"
+            >
+              {apps.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </select>
+          )}
+          <nav
+            aria-label="Mobile navigation"
+            className="flex items-center gap-2 overflow-x-auto pb-1"
           >
-            <LogOut className="h-4 w-4 mr-1" />
-            Sign out
-          </Button>
+            {navItems.map((item) => {
+              const active = isItemActive(item);
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={
+                    active
+                      ? "inline-flex items-center shrink-0 min-h-[44px] px-3 rounded-md text-sm font-medium bg-[#F6F7F9] text-[#2F4BC0] border border-[#E2E5EA]"
+                      : "inline-flex items-center shrink-0 min-h-[44px] px-3 rounded-md text-sm font-medium text-[#1B1F27] hover:bg-[#F6F7F9]"
+                  }
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
         </header>
 
-        <main className="flex-1 w-full max-w-[1120px] mx-auto p-4 sm:p-6 lg:p-8">
+        <main
+          id="main-content"
+          className="flex-1 w-full max-w-[1120px] mx-auto p-4 sm:p-6 lg:p-8"
+        >
           {children}
         </main>
       </div>

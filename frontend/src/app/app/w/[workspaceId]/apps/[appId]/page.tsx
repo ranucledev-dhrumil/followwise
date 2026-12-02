@@ -10,6 +10,7 @@ import {
 } from "@/lib/api";
 import { formatDate, formatMoney, parseIsoDate } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AppOnboardingCard } from "@/components/shared/AppOnboardingCard";
 import { ErrorState } from "@/components/shared/ErrorState";
 
 export function buildMonthOptions(todayIso: string): string[] {
@@ -381,7 +382,13 @@ export default function AppDashboardPage() {
           <Skeleton className="h-8 w-40" />
           <Skeleton className="h-10 w-36" />
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <AppOnboardingCard
+        workspaceId={workspaceId}
+        appId={appId}
+        onSeeded={loadDashboard}
+      />
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-28 w-full" />
         </div>
@@ -428,6 +435,12 @@ export default function AppDashboardPage() {
           </select>
         </label>
       </div>
+
+      <AppOnboardingCard
+        workspaceId={workspaceId}
+        appId={appId}
+        onSeeded={loadDashboard}
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {dashboard.widgets.map((widget) => (
