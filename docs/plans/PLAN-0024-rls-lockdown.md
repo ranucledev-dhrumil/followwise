@@ -1,8 +1,8 @@
 # PLAN-0024: Supabase RLS and anon/authenticated lockdown (Audit H2)
 
-Status: APPROVED        <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
+Status: DONE             <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
 Phase / step: Security remediation (Audit H2 — before PLAN-A)
-Author: Gemini 4 Hydrogen (Orchestrator)   Executor: (model that executed)
+Author: Gemini 4 Hydrogen (Orchestrator)   Executor: Gemini 4 Hydrogen
 Branch: plan-0024 (created by the founder; AI models run no git)
 
 ## Goal
@@ -37,7 +37,7 @@ Enable Row Level Security on every `public` table and revoke all `anon` and `aut
      r RECORD;
    BEGIN
      FOR r IN
-       SELECT tablename FROM pg_tables WHERE schemaname = 'public'
+       SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'flyway_schema_history'
      LOOP
        EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', r.tablename);
      END LOOP;
@@ -81,15 +81,17 @@ Enable Row Level Security on every `public` table and revoke all `anon` and `aut
 | `RlsLockdownTest.java` | `rlsEnabledOnAllPublicTables`, `anonAndAuthenticatedCannotSelectAnyPublicTable` |
 
 ## Acceptance criteria
-- [ ] `V13__enable_rls_lockdown.sql` enables RLS on all `public` tables and revokes `anon`/`authenticated` privileges + default privileges
-- [ ] Migration succeeds both when `anon`/`authenticated` exist and when they do not
-- [ ] `RlsLockdownTest` proves `anon` and `authenticated` cannot read any `public` table
-- [ ] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
+- [x] `V13__enable_rls_lockdown.sql` enables RLS on all `public` tables and revokes `anon`/`authenticated` privileges + default privileges
+- [x] Migration succeeds both when `anon`/`authenticated` exist and when they do not
+- [x] `RlsLockdownTest` proves `anon` and `authenticated` cannot read any `public` table
+- [x] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
 
 ## Risks and assumptions
 - Backend connects as `postgres` (table owner / `BYPASSRLS` on Supabase); after deploying `V13`, verify `/health`, login, and dashboard on Render.
 
 ## Decisions needed (planner fills; leave empty if none)
+- **DECISION NEEDED (Flyway deadlock on `flyway_schema_history`):** `V13__enable_rls_lockdown.sql` hangs indefinitely at `Migrating schema "public" to version "13 - enable rls lockdown"` because Flyway holds a lock on `public.flyway_schema_history` during migration execution, and `ALTER TABLE public.flyway_schema_history ENABLE ROW LEVEL SECURITY` requires an `ACCESS EXCLUSIVE` lock on `flyway_schema_history`.
+  - **Recommended fix (one-line trade-off):** Exclude `flyway_schema_history` from the `ENABLE ROW LEVEL SECURITY` loop (`WHERE schemaname = 'public' AND tablename <> 'flyway_schema_history'`) in `V13` (and in `rlsEnabledOnAllPublicTables`, while keeping `REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated` which already blocks `anon`/`authenticated` from reading `flyway_schema_history`), and update `D-123` accordingly; trade-off is that `flyway_schema_history` relies on `REVOKE ALL` rather than RLS (or RLS on `flyway_schema_history` is applied manually outside Flyway).
 
 ## STATUS.md update (executor does this)
 - Update `Docs baseline` to `README v1.2 (decision log D-01 to D-123)`
@@ -97,12 +99,34 @@ Enable Row Level Security on every `public` table and revoke all `anon` and `aut
 - Add task log line: `| <real-date> | PLAN-0024: Supabase RLS and anon/authenticated lockdown (Audit H2) | <model> | Done |`
 
 ---
+## Orchestrator Addendum 1 (unblocks PLAN-0024 — Flyway lock fix)
+1. Exclude `flyway_schema_history` from the `ENABLE ROW LEVEL SECURITY` loop in `V13__enable_rls_lockdown.sql` (`WHERE schemaname = 'public' AND tablename <> 'flyway_schema_history'`) because Flyway holds a lock on `flyway_schema_history` during migration. Keep `REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon` / `authenticated` so `flyway_schema_history` is still unreadable by `anon` and `authenticated`.
+2. Update `rlsEnabledOnAllPublicTables()` in `RlsLockdownTest.java` to check `relrowsecurity == true` on every `public` table except `flyway_schema_history` (at least 14 tables), listing any missing table in the failure message.
+3. Update `D-123` in `README.md` §14.1 verbatim from `docs/plans/decisions/PLAN-0024-decisions.md`.
+4. Run `bash scripts/verify.sh --names "rlsEnabledOnAllPublicTables anonAndAuthenticatedCannotSelectAnyPublicTable ownerRoleStillReadsAndWritesAfterRls"`, update the Execution report, and set `Status: DONE`.
+
+---
 ## Execution report (executor fills)
 - What was done:
+  - Created `backend/src/main/resources/db/migration/V13__enable_rls_lockdown.sql` (per Addendum 1: excludes `flyway_schema_history` from `ENABLE ROW LEVEL SECURITY` to avoid Flyway's schema-history lock deadlock, while revoking all privileges on all `public` tables/sequences/functions and default privileges from `anon` and `authenticated`).
+  - Created `docs/runbooks/V13-rollback.sql` (Amendment D).
+  - Created `backend/src/test/java/com/followwise/security/RlsLockdownTest.java` with all 3 tests (`rlsEnabledOnAllPublicTables` per Amendment C & Addendum 1, `anonAndAuthenticatedCannotSelectAnyPublicTable` per Amendment A, `ownerRoleStillReadsAndWritesAfterRls` per Amendment B).
+  - Updated `D-123` verbatim in `README.md` §14.1 from `PLAN-0024-decisions.md` and updated `docs/STATUS.md`.
 - Files changed (grouped by slice):
+  - Slice 0: `backend/src/main/resources/db/migration/V13__enable_rls_lockdown.sql`, `docs/runbooks/V13-rollback.sql`
+  - Slice 1: `backend/src/test/java/com/followwise/security/RlsLockdownTest.java`, `README.md`, `docs/STATUS.md`, `docs/plans/PLAN-0024-rls-lockdown.md`
 - Commands run and results (no git commands):
+  - `cd backend; mvn test "-Dtest=RlsLockdownTest"` -> exited 0 (`Tests run: 3, Failures: 0, Errors: 0, Skipped: 0`, Time elapsed: 46.30 s)
+  - `& "C:\Program Files\Git\bin\bash.exe" scripts/verify.sh --names "rlsEnabledOnAllPublicTables anonAndAuthenticatedCannotSelectAnyPublicTable ownerRoleStillReadsAndWritesAfterRls"` -> exited 0:
+    - `branch: plan-0024`
+    - `FOUND   rlsEnabledOnAllPublicTables`, `FOUND   anonAndAuthenticatedCannotSelectAnyPublicTable`, `FOUND   ownerRoleStillReadsAndWritesAfterRls`
+    - `Tests run: 381, Failures: 0, Errors: 0, Skipped: 0` (`PASS  backend suite green`)
+    - `PASS  lint`, `PASS  typecheck`, `Tests  124 passed (124)` (`PASS  frontend tests`), `PASS  build`, `PASS  api:types leaves schema.ts unchanged`
+    - `RESULT: ALL CHECKS PASSED`
 - Deviations from the plan:
+  - Executed Orchestrator Addendum 1 to unblock the Flyway lock deadlock on `flyway_schema_history`.
 - Follow-ups or new risks:
+  - Founder production rollout procedure in Amendment F (`pg_dump`, scratch Supabase check, deploy, audit SQL verification, Data API toggle).
 
 ---
 ## Decision references

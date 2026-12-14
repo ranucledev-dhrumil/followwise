@@ -1,16 +1,16 @@
 # STATUS (single status log)
 
 Update this file at the end of every task. It is the first thing every model and the founder reads.
-Last updated: 2026-12-02 by Gemini 4 Hydrogen (PLAN-0023)
+Last updated: 2026-12-14 by Gemini 4 Hydrogen (PLAN-0024)
 
 ## Current
 | Item | Value |
 |---|---|
 | Product version | **0.3.0** (Phase 2 complete; tag v0.3.0 to be created on main) |
-| Docs baseline | README v1.2 (decision log D-01 to D-122) |
+| Docs baseline | README v1.2 (decision log D-01 to D-123) |
 | Current phase | **Phase 2: The two templates** |
 | Current step | 2f complete (Phase 2 complete) |
-| Next task | Phase 3: private beta readiness (user interviews, domain, backups) |
+| Next task | PLAN-0025: Audit PLAN-A (H1, M1, M2, M3) |
 
 ## Version scheme
 - 0.x while building: 0.1.0 = Phase 0 done, 0.2.0 = Phase 1 done, 0.3.0 = Phase 2 done.
@@ -91,6 +91,7 @@ Last updated: 2026-12-02 by Gemini 4 Hydrogen (PLAN-0023)
 ## Task log
 | Date | Task | Done by | Result |
 |---|---|---|---|
+| 2026-12-14 | PLAN-0024: Supabase RLS and anon/authenticated lockdown (Audit H2) | Gemini 4 Hydrogen | Done |
 | 2026-12-02 | PLAN-0023: onboarding, mobile/a11y polish, legal pages (Phase 2, step 2f) | Gemini 4 Hydrogen | Done |
 | 2026-12-02 | PLAN-0022: reminders opt-in and screens (Phase 2, step 2e) | Gemini 4 Hydrogen | Done |
 | 2026-12-01 | PLAN-0021: documents screens (Phase 2, step 2d) | Gemini 4 Hydrogen | Done |
