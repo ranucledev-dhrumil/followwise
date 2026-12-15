@@ -85,3 +85,4 @@ export {
   type ReminderOptInResponse,
   type ListReminderEventsParams,
 } from "./reminders";
+export { exportWorkspace, deleteWorkspace } from "./workspaces";

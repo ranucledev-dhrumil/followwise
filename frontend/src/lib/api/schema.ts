@@ -206,6 +206,22 @@ export interface paths {
         get: operations["getWorkspace"];
         put?: never;
         post?: never;
+        delete: operations["deleteWorkspace"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces/{id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportWorkspace"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -872,6 +888,21 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AppExport: {
+            /** Format: date-time */
+            archivedAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: int32 */
+            currentVersion?: number;
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            remindersEnabled?: boolean;
+            templateKey?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
         AppResponse: {
             /** Format: date-time */
             archivedAt?: string;
@@ -1021,6 +1052,59 @@ export interface components {
             today?: string;
             widgets?: components["schemas"]["WidgetResult"][];
         };
+        DocumentExport: {
+            /** Format: uuid */
+            appId?: string;
+            contentType?: string;
+            /** Format: uuid */
+            id?: string;
+            originalFilename?: string;
+            /** Format: uuid */
+            partyId?: string;
+            /** Format: date-time */
+            purgedAt?: string;
+            /** Format: uuid */
+            requestId?: string;
+            sha256?: string;
+            /** Format: int64 */
+            sizeBytes?: number;
+            /** Format: date-time */
+            uploadedAt?: string;
+            /** Format: int32 */
+            versionNo?: number;
+        };
+        DocumentRequestExport: {
+            /** Format: uuid */
+            appId?: string;
+            /** Format: date-time */
+            approvedAt?: string;
+            /** Format: date-time */
+            cancelledAt?: string;
+            checklistId?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: uuid */
+            currentDocumentId?: string;
+            /** Format: date */
+            dueDate?: string;
+            /** Format: date */
+            expiresOn?: string;
+            /** Format: int32 */
+            expiryDays?: number;
+            /** Format: uuid */
+            id?: string;
+            itemId?: string;
+            label?: string;
+            /** Format: uuid */
+            partyId?: string;
+            required?: boolean;
+            status?: string;
+            statusReason?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: int32 */
+            version?: number;
+        };
         DocumentRequestResponse: {
             /** Format: uuid */
             appId?: string;
@@ -1161,6 +1245,33 @@ export interface components {
             textual?: boolean;
             valueNode?: boolean;
         };
+        LedgerEntryExport: {
+            /** Format: int64 */
+            amountCents?: number;
+            /** Format: uuid */
+            appId?: string;
+            /** Format: uuid */
+            chargeId?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            currency?: string;
+            /** Format: date */
+            dueDate?: string;
+            entryType?: string;
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            label?: string;
+            note?: string;
+            /** Format: date */
+            paidOn?: string;
+            /** Format: uuid */
+            partyId?: string;
+            periodKey?: string;
+            /** Format: uuid */
+            reversesEntryId?: string;
+            scheduleId?: string;
+        };
         LedgerSummaryResponse: {
             /** Format: int64 */
             balanceCents?: number;
@@ -1226,6 +1337,27 @@ export interface components {
             /** Format: int64 */
             total?: number;
         };
+        PartyExport: {
+            /** Format: uuid */
+            appId?: string;
+            /** Format: date-time */
+            archivedAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            data?: components["schemas"]["JsonNode"];
+            /** Format: int32 */
+            definitionVersion?: number;
+            displayName?: string;
+            /** Format: uuid */
+            id?: string;
+            partyType?: string;
+            /** Format: date-time */
+            remindersPausedAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: int32 */
+            version?: number;
+        };
         PartyLedgerResponse: {
             items?: components["schemas"]["EntryResponse"][];
             /** Format: int32 */
@@ -1259,6 +1391,25 @@ export interface components {
             id?: string;
             label?: string;
             listColumns?: string[];
+        };
+        RecordExport: {
+            /** Format: uuid */
+            appId?: string;
+            /** Format: date-time */
+            archivedAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            data?: components["schemas"]["JsonNode"];
+            /** Format: int32 */
+            definitionVersion?: number;
+            displayName?: string;
+            /** Format: uuid */
+            id?: string;
+            recordType?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: int32 */
+            version?: number;
         };
         RecordResponse: {
             archived?: boolean;
@@ -1367,12 +1518,30 @@ export interface components {
             status?: string;
             type?: string;
         };
+        WorkspaceExportResponse: {
+            apps?: components["schemas"]["AppExport"][];
+            documentRequests?: components["schemas"]["DocumentRequestExport"][];
+            documents?: components["schemas"]["DocumentExport"][];
+            /** Format: date-time */
+            exportedAt?: string;
+            ledgerEntries?: components["schemas"]["LedgerEntryExport"][];
+            parties?: components["schemas"]["PartyExport"][];
+            records?: components["schemas"]["RecordExport"][];
+            workspace?: components["schemas"]["WorkspaceMetadata"];
+        };
         WorkspaceMembershipDto: {
             /** @enum {string} */
             role?: "OWNER" | "STAFF" | "PORTAL_USER";
             /** Format: uuid */
             workspaceId?: string;
             workspaceName?: string;
+        };
+        WorkspaceMetadata: {
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: uuid */
+            id?: string;
+            name?: string;
         };
         WorkspaceResponse: {
             /** Format: date-time */
@@ -1662,6 +1831,48 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["WorkspaceResponse"];
+                };
+            };
+        };
+    };
+    deleteWorkspace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    exportWorkspace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WorkspaceExportResponse"];
                 };
             };
         };

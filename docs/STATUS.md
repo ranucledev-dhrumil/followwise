@@ -1,16 +1,16 @@
 # STATUS (single status log)
 
 Update this file at the end of every task. It is the first thing every model and the founder reads.
-Last updated: 2026-12-15 by Gemini 4 Hydrogen (PLAN-0027)
+Last updated: 2026-12-15 by Gemini 4 Hydrogen (PLAN-0028)
 
 ## Current
 | Item | Value |
 |---|---|
 | Product version | **0.3.0** (Phase 2 complete; tag v0.3.0 to be created on main) |
-| Docs baseline | README v1.2 (decision log D-01 to D-125) |
+| Docs baseline | README v1.2 (decision log D-01 to D-126) |
 | Current phase | **Phase 2: The two templates** |
 | Current step | 2f complete (Phase 2 complete) |
-| Next task | PLAN-0028: Audit PLAN-D (M7) |
+| Next task | Phase 3: private beta readiness (domain sender, legal review, deploy) |
 
 ## Version scheme
 - 0.x while building: 0.1.0 = Phase 0 done, 0.2.0 = Phase 1 done, 0.3.0 = Phase 2 done.
@@ -75,6 +75,7 @@ Phase 0 (`PLAN-0006`) and Phase 1 (`PLAN-0016`) live checks passed on Render, Su
 ## Task log
 | Date | Task | Done by | Result |
 |---|---|---|---|
+| 2026-12-15 | PLAN-0028: Audit PLAN-D workspace export/deletion and Privacy/Terms (M7) | Gemini 4 Hydrogen | Done |
 | 2026-12-15 | PLAN-0027: Audit PLAN-C GitHub Actions CI, Dependabot fixes, STATUS cleanup (M4, L5) | Gemini 4 Hydrogen | Done |
 | 2026-12-15 | PLAN-0026: Audit PLAN-B audit events, Brevo defaults, backup runbook (M5, L3, M6) | Gemini 4 Hydrogen | Done |
 | 2026-12-14 | PLAN-0024: Supabase RLS and anon/authenticated lockdown (Audit H2) | Gemini 4 Hydrogen | Done |

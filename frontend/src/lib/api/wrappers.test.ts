@@ -40,6 +40,8 @@ import {
   resumePartyReminders,
   enableAppReminders,
   disableAppReminders,
+  exportWorkspace,
+  deleteWorkspace,
   AppError,
 } from "./index";
 
@@ -900,5 +902,26 @@ describe("typed API wrappers", () => {
       { method: "POST" }
     );
     expect(disabled.remindersEnabled).toBe(false);
+  });
+
+  it("exportWorkspace and deleteWorkspace call the expected endpoints", async () => {
+    const spy = vi
+      .spyOn(apiModule, "apiFetch")
+      .mockResolvedValueOnce(
+        new Response('{"workspace":{"id":"w1"}}', {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+    const blob = await exportWorkspace("w1");
+    expect(spy).toHaveBeenNthCalledWith(1, "/api/workspaces/w1/export", undefined);
+    expect(await blob.text()).toBe('{"workspace":{"id":"w1"}}');
+
+    await deleteWorkspace("w1");
+    expect(spy).toHaveBeenNthCalledWith(2, "/api/workspaces/w1", {
+      method: "DELETE",
+    });
   });
 });

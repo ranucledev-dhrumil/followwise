@@ -1,8 +1,8 @@
 # PLAN-0028: Audit PLAN-D — Workspace export, deletion, and Privacy/Terms completion (M7)
 
-Status: APPROVED        <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
+Status: DONE        <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
 Phase / step: Privacy & compliance remediation (Audit PLAN-D: M7)
-Author: Gemini 4 Hydrogen (Orchestrator)   Executor: (model that executed)
+Author: Gemini 4 Hydrogen (Orchestrator)   Executor: Gemini 4 Hydrogen
 Branch: plan-0028 (created by the founder; AI models run no git)
 
 ## Goal
@@ -74,11 +74,11 @@ Close Audit finding `M7` by adding owner-only workspace data export (`GET /api/w
 | `LandingLegal.test.tsx` | `/privacy` lists Supabase, Render, Vercel, Brevo, retention, US region, cookie note, and deletion path |
 
 ## Acceptance criteria
-- [ ] `GET /api/workspaces/{id}/export` returns complete workspace JSON (no `storage_key`, hashes, or other workspaces)
-- [ ] `DELETE /api/workspaces/{id}` removes every DB row and `DocumentStorage` object for that workspace
-- [ ] Direct `DELETE` without `app.workspace_deletion = 'on'` is still blocked by immutability triggers
-- [ ] `/privacy` and `/terms` cover all `M7` disclosures
-- [ ] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
+- [x] `GET /api/workspaces/{id}/export` returns complete workspace JSON (no `storage_key`, hashes, or other workspaces)
+- [x] `DELETE /api/workspaces/{id}` removes every DB row and `DocumentStorage` object for that workspace
+- [x] Direct `DELETE` without `app.workspace_deletion = 'on'` is still blocked by immutability triggers
+- [x] `/privacy` and `/terms` cover all `M7` disclosures
+- [x] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
 
 ## Risks and assumptions
 - `WorkspaceLifecycleService.deleteWorkspace` calls DB deletion in a `@Transactional` helper (or `TransactionTemplate`) and deletes `DocumentStorage` objects only after the DB transaction commits, so a failed DB transaction never orphans DB rows pointing to deleted files.
@@ -93,10 +93,22 @@ Close Audit finding `M7` by adding owner-only workspace data export (`GET /api/w
 ---
 ## Execution report (executor fills)
 - What was done:
+  - **Slice 0 (`M7` backend)**: Created Flyway `V15__workspace_deletion_support.sql` allowing `DELETE` in `prevent_ledger_modification()`, `prevent_documents_delete()`, `prevent_reminder_events_modification()`, and `prevent_audit_events_modification()` ONLY when `TG_OP = 'DELETE' AND current_setting('app.workspace_deletion', true) = 'on'`. Created `WorkspaceExportResponse.java` and `WorkspaceLifecycleService.java` (`exportWorkspace` with `@Transactional(readOnly = true)` omitting `storage_key`, and `deleteWorkspace` using `TransactionTemplate` to delete all workspace rows in FK order — nulling `document_requests.current_document_id` and deleting `ledger_entries` in `REVERSAL` → `PAYMENT` → `CHARGE` order — and deleting collected `DocumentStorage` objects **after** commit without logging keys/filenames). Added `GET /api/workspaces/{id}/export` (`Cache-Control: private, no-store`, `Content-Disposition: attachment; filename="workspace-export.json"`) and `DELETE /api/workspaces/{id}` (`204 No Content`) in `WorkspaceController.java`. Added `WorkspaceExportAndDeleteTest.java` and regenerated `docs/api/openapi.json` and `frontend/src/lib/api/schema.ts`.
+  - **Slice 1 (`M7` frontend & docs)**: Created `frontend/src/lib/api/workspaces.ts` (`exportWorkspace`, `deleteWorkspace`) and re-exported in `index.ts`. Added OWNER-only "Export workspace data" and "Delete workspace" confirmation flow in `frontend/src/app/app/w/[workspaceId]/page.tsx`. Completed `/privacy` and `/terms` with sub-processors (`Supabase`, `Render`, `Vercel`, `Brevo`), US hosting region, `HttpOnly` cookie note, retention, support contact, and export/deletion instructions. Updated `wrappers.test.ts`, `AppList.test.tsx`, and `LandingLegal.test.tsx`. Appended `D-126` verbatim to `README.md` §14.1 and updated `docs/STATUS.md`.
 - Files changed (grouped by slice):
+  - Slice 0: `backend/src/main/resources/db/migration/V15__workspace_deletion_support.sql`, `backend/src/main/java/com/followwise/workspace/WorkspaceExportResponse.java`, `backend/src/main/java/com/followwise/workspace/WorkspaceLifecycleService.java`, `backend/src/main/java/com/followwise/workspace/WorkspaceController.java`, `backend/src/test/java/com/followwise/workspace/WorkspaceExportAndDeleteTest.java`, `docs/api/openapi.json`, `frontend/src/lib/api/schema.ts`
+  - Slice 1: `frontend/src/lib/api/workspaces.ts`, `frontend/src/lib/api/index.ts`, `frontend/src/lib/api/wrappers.test.ts`, `frontend/src/app/app/w/[workspaceId]/page.tsx`, `frontend/src/app/app/__tests__/AppList.test.tsx`, `frontend/src/app/privacy/page.tsx`, `frontend/src/app/terms/page.tsx`, `frontend/src/app/app/__tests__/LandingLegal.test.tsx`, `README.md`, `docs/STATUS.md`, `docs/plans/PLAN-0028-audit-plan-d-privacy-export-delete.md`
 - Commands run and results (no git commands):
-- Deviations from the plan:
-- Follow-ups or new risks:
+  - `cd backend; mvn test "-Dtest=OpenApiExportTest" "-Dopenapi.export=true"; mvn test "-Dtest=WorkspaceExportAndDeleteTest,LedgerCoreTest,AuditEventsTest,OpenApiDriftTest"` -> exited 0 (`Tests run: 8, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`)
+  - `cd frontend; npm.cmd run api:types` -> exited 0 (`../docs/api/openapi.json -> src/lib/api/schema.ts [282.2ms]`)
+  - `& "C:\Program Files\Git\bin\bash.exe" scripts/verify.sh --names "ownerDeletesWorkspaceRemovesAllRowsAndStorageObjects ownerExportsWorkspaceWithoutStorageKeysOrOtherWorkspaces normalImmutabilityStillBlocksDirectDelete exportWorkspace deleteWorkspace"` -> exited 0:
+    - Static checks: all PASS (`branch: plan-0028`, `PASS no @Transactional in controllers`, `PASS migrations contiguous`, `PASS decision log contiguous`, `PASS no duplicate decision IDs`, `PASS STATUS has Next task`)
+    - Required test names: `FOUND` for all 5 (`ownerDeletesWorkspaceRemovesAllRowsAndStorageObjects`, `ownerExportsWorkspaceWithoutStorageKeysOrOtherWorkspaces`, `normalImmutabilityStillBlocksDirectDelete`, `exportWorkspace`, `deleteWorkspace`)
+    - Backend tests: `Tests run: 396, Failures: 0, Errors: 0, Skipped: 0`, `PASS backend suite green`
+    - Frontend: `PASS lint`, `PASS typecheck`, `Tests 126 passed (126)`, `PASS frontend tests`, `PASS build`, `WARN schema.ts differs from generated (commit it or regenerate)` (uncommitted `schema.ts` change on branch)
+    - `RESULT: ALL CHECKS PASSED`
+- Deviations from the plan: None.
+- Follow-ups or new risks: Founder ops items from Out of scope remain: buy/verify custom Brevo sender domain and perform formal legal review before public launch / charging.
 
 ---
 ## Decision references

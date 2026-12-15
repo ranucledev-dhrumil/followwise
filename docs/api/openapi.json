@@ -251,6 +251,24 @@
       }
     },
     "/api/workspaces/{id}" : {
+      "delete" : {
+        "operationId" : "deleteWorkspace",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "workspace-controller" ]
+      },
       "get" : {
         "operationId" : "getWorkspace",
         "parameters" : [ {
@@ -268,6 +286,33 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/WorkspaceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "workspace-controller" ]
+      }
+    },
+    "/api/workspaces/{id}/export" : {
+      "get" : {
+        "operationId" : "exportWorkspace",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkspaceExportResponse"
                 }
               }
             },
@@ -2556,6 +2601,40 @@
   },
   "components" : {
     "schemas" : {
+      "AppExport" : {
+        "type" : "object",
+        "properties" : {
+          "archivedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "currentVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "remindersEnabled" : {
+            "type" : "boolean"
+          },
+          "templateKey" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "AppResponse" : {
         "type" : "object",
         "properties" : {
@@ -2910,6 +2989,123 @@
             "items" : {
               "$ref" : "#/components/schemas/WidgetResult"
             }
+          }
+        }
+      },
+      "DocumentExport" : {
+        "type" : "object",
+        "properties" : {
+          "appId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "contentType" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "originalFilename" : {
+            "type" : "string"
+          },
+          "partyId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "purgedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sha256" : {
+            "type" : "string"
+          },
+          "sizeBytes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "uploadedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "versionNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "DocumentRequestExport" : {
+        "type" : "object",
+        "properties" : {
+          "appId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "approvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "cancelledAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "checklistId" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "currentDocumentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "expiresOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "expiryDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "itemId" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "partyId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "required" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "statusReason" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -3273,6 +3469,68 @@
           }
         }
       },
+      "LedgerEntryExport" : {
+        "type" : "object",
+        "properties" : {
+          "amountCents" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "appId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "chargeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "entryType" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "paidOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "partyId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodKey" : {
+            "type" : "string"
+          },
+          "reversesEntryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "scheduleId" : {
+            "type" : "string"
+          }
+        }
+      },
       "LedgerSummaryResponse" : {
         "type" : "object",
         "properties" : {
@@ -3435,6 +3693,52 @@
           }
         }
       },
+      "PartyExport" : {
+        "type" : "object",
+        "properties" : {
+          "appId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "archivedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          },
+          "definitionVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "partyType" : {
+            "type" : "string"
+          },
+          "remindersPausedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "PartyLedgerResponse" : {
         "type" : "object",
         "properties" : {
@@ -3524,6 +3828,48 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "RecordExport" : {
+        "type" : "object",
+        "properties" : {
+          "appId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "archivedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          },
+          "definitionVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "recordType" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -3809,6 +4155,54 @@
           }
         }
       },
+      "WorkspaceExportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "apps" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AppExport"
+            }
+          },
+          "documentRequests" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DocumentRequestExport"
+            }
+          },
+          "documents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DocumentExport"
+            }
+          },
+          "exportedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "ledgerEntries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LedgerEntryExport"
+            }
+          },
+          "parties" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PartyExport"
+            }
+          },
+          "records" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RecordExport"
+            }
+          },
+          "workspace" : {
+            "$ref" : "#/components/schemas/WorkspaceMetadata"
+          }
+        }
+      },
       "WorkspaceMembershipDto" : {
         "type" : "object",
         "properties" : {
@@ -3821,6 +4215,22 @@
             "format" : "uuid"
           },
           "workspaceName" : {
+            "type" : "string"
+          }
+        }
+      },
+      "WorkspaceMetadata" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
             "type" : "string"
           }
         }

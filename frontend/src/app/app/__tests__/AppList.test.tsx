@@ -149,4 +149,63 @@ describe("AppList and /app redirect", () => {
     expect(mockPush).toHaveBeenCalledWith("/app/w/ws-2");
     expect(consoleErrorSpy).not.toHaveBeenCalled();
   });
+
+  it("OWNER sees Export and Delete controls, STAFF does not, and delete confirmation calls deleteWorkspace", async () => {
+    vi.spyOn(api, "getMe").mockResolvedValue({
+      id: "u1",
+      email: "a@b.com",
+      emailVerified: true,
+      workspaces: [{ workspaceId: "ws-1", workspaceName: "Main", role: "OWNER" }],
+    });
+    vi.spyOn(api, "listApps").mockResolvedValue([]);
+    const deleteSpy = vi.spyOn(api, "deleteWorkspace").mockResolvedValue();
+
+    const { unmount } = render(<WorkspaceAppsPage />);
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Export workspace data" })
+      ).toBeInTheDocument();
+    });
+    expect(
+      screen.getByRole("button", { name: "Delete workspace" })
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete workspace" }));
+    const confirmInput = screen.getByLabelText("Confirm workspace name");
+    const confirmBtn = screen.getByRole("button", {
+      name: "Confirm delete workspace",
+    });
+    expect(confirmBtn).toBeDisabled();
+
+    fireEvent.change(confirmInput, { target: { value: "Main" } });
+    expect(confirmBtn).toBeEnabled();
+    fireEvent.click(confirmBtn);
+
+    await waitFor(() => {
+      expect(deleteSpy).toHaveBeenCalledWith("ws-1");
+      expect(mockPush).toHaveBeenCalledWith("/app");
+    });
+    unmount();
+
+    vi.spyOn(api, "getMe").mockResolvedValue({
+      id: "u2",
+      email: "staff@b.com",
+      emailVerified: true,
+      workspaces: [{ workspaceId: "ws-1", workspaceName: "Main", role: "STAFF" }],
+    });
+    vi.spyOn(api, "listApps").mockResolvedValue([]);
+
+    render(<WorkspaceAppsPage />);
+    await waitFor(() => {
+      expect(
+        screen.getByText("No apps yet. Create your first app.")
+      ).toBeInTheDocument();
+    });
+    expect(
+      screen.queryByRole("button", { name: "Export workspace data" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Delete workspace" })
+    ).not.toBeInTheDocument();
+  });
 });
