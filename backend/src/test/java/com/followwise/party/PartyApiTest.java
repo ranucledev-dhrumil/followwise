@@ -1004,7 +1004,7 @@ class PartyApiTest extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(withDisplayName))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("unknown property in request envelope"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
 
         // Duplicate JSON key rejected
         String dupKey = """
@@ -1427,7 +1427,7 @@ class PartyApiTest extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(withDisplayNameUpdate))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("unknown property in request envelope"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
     }
 
     @Test
@@ -1734,7 +1734,7 @@ class PartyApiTest extends AbstractIntegrationTest {
         mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps/" + app1Id + "/records?type=unit&page=-1")
                         .header("Authorization", "Bearer " + ownerToken))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("page must be >= 0"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
     }
 
     @Test
@@ -1743,13 +1743,13 @@ class PartyApiTest extends AbstractIntegrationTest {
         mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps/" + app1Id + "/parties")
                         .header("Authorization", "Bearer " + ownerToken))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("type is required"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
 
         // Unknown type parameter
         mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps/" + app1Id + "/parties?type=nonexistent_type")
                         .header("Authorization", "Bearer " + ownerToken))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("unknown type"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
     }
 
     @Test

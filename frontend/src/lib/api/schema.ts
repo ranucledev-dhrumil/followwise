@@ -1439,6 +1439,8 @@ export interface components {
             email: string;
             inviteCode?: string;
             password: string;
+            termsAccepted?: boolean;
+            termsVersion?: string;
             workspaceName?: string;
         };
         ReminderEventResponse: {

@@ -20,7 +20,17 @@ public class DocumentExceptionHandler {
 
     @ExceptionHandler(DocumentConflictException.class)
     public ProblemDetail handleConflictException(DocumentConflictException ex) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        String detail = switch (ex.getConflictType() != null ? ex.getConflictType() : "") {
+            case "stale_version" -> "Version conflict";
+            case "app_archived" -> "App is archived";
+            case "party_archived" -> "Party is archived";
+            case "limit_exceeded" -> "Document limit exceeded";
+            case "storage_full" -> "Storage limit exceeded";
+            case "already_purged" -> "Document already purged";
+            case "invalid_state" -> "Invalid document state";
+            default -> "Conflict";
+        };
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, detail);
         pd.setType(URI.create(ex.getConflictType()));
         pd.setTitle("Conflict");
         if (ex.getCurrentVersion() != null) {
@@ -31,14 +41,14 @@ public class DocumentExceptionHandler {
 
     @ExceptionHandler(DocumentNotFoundException.class)
     public ProblemDetail handleNotFoundException(DocumentNotFoundException ex) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Not found");
         pd.setTitle("Not Found");
         return pd;
     }
 
     @ExceptionHandler(DocumentBadRequestException.class)
     public ProblemDetail handleBadRequestException(DocumentBadRequestException ex) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid request");
         pd.setTitle("Bad Request");
         return pd;
     }

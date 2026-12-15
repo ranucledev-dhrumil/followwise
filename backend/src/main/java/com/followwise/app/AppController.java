@@ -1,5 +1,7 @@
 package com.followwise.app;
 
+import com.followwise.workspace.AccessService;
+import com.followwise.workspace.Permission;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -15,10 +17,12 @@ public class AppController {
 
     private final AppService appService;
     private final AppPayloadParser appPayloadParser;
+    private final AccessService accessService;
 
-    public AppController(AppService appService, AppPayloadParser appPayloadParser) {
+    public AppController(AppService appService, AppPayloadParser appPayloadParser, AccessService accessService) {
         this.appService = appService;
         this.appPayloadParser = appPayloadParser;
+        this.accessService = accessService;
     }
 
     @PostMapping
@@ -28,6 +32,7 @@ public class AppController {
             @AuthenticationPrincipal Jwt jwt
     ) {
         UUID userId = UUID.fromString(jwt.getSubject());
+        accessService.requirePermission(workspaceId, userId, Permission.MANAGE_APPS);
         AppPayloadParser.ParsedCreateAppRequest parsed = appPayloadParser.parseCreateAppRequest(rawBody);
         AppResponse response = appService.createApp(workspaceId, userId, parsed);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -82,6 +87,7 @@ public class AppController {
             @AuthenticationPrincipal Jwt jwt
     ) {
         UUID userId = UUID.fromString(jwt.getSubject());
+        accessService.requirePermission(workspaceId, userId, Permission.MANAGE_APPS);
         AppPayloadParser.ParsedPutDefinitionRequest parsed = appPayloadParser.parsePutDefinitionRequest(rawBody);
         return ResponseEntity.ok(appService.putDefinition(workspaceId, appId, userId, parsed));
     }

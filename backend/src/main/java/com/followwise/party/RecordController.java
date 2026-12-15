@@ -1,5 +1,7 @@
 package com.followwise.party;
 
+import com.followwise.workspace.AccessService;
+import com.followwise.workspace.Permission;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -14,10 +16,12 @@ public class RecordController {
 
     private final RecordService recordService;
     private final PartyPayloadParser partyPayloadParser;
+    private final AccessService accessService;
 
-    public RecordController(RecordService recordService, PartyPayloadParser partyPayloadParser) {
+    public RecordController(RecordService recordService, PartyPayloadParser partyPayloadParser, AccessService accessService) {
         this.recordService = recordService;
         this.partyPayloadParser = partyPayloadParser;
+        this.accessService = accessService;
     }
 
     @PostMapping
@@ -28,6 +32,7 @@ public class RecordController {
             @AuthenticationPrincipal Jwt jwt
     ) {
         UUID userId = UUID.fromString(jwt.getSubject());
+        accessService.requirePermission(workspaceId, userId, Permission.EDIT_DATA);
         PartyPayloadParser.ParsedCreateRequest parsed = partyPayloadParser.parseCreateRequest(rawBody);
         RecordResponse response = recordService.createRecord(workspaceId, appId, userId, parsed.type(), parsed.data());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -68,6 +73,7 @@ public class RecordController {
             @AuthenticationPrincipal Jwt jwt
     ) {
         UUID userId = UUID.fromString(jwt.getSubject());
+        accessService.requirePermission(workspaceId, userId, Permission.EDIT_DATA);
         PartyPayloadParser.ParsedUpdateRequest parsed = partyPayloadParser.parseUpdateRequest(rawBody);
         return ResponseEntity.ok(recordService.updateRecord(workspaceId, appId, recordId, userId, parsed.expectedVersion(), parsed.data()));
     }

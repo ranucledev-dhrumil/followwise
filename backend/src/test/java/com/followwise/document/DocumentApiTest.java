@@ -882,7 +882,7 @@ class DocumentApiTest extends AbstractIntegrationTest {
                                 {"checklistId": "onboarding_docs", "extra": "invalid"}
                                 """))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("unknown property in request envelope"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
 
         // Duplicate JSON keys -> 422
         mockMvc.perform(post("/api/workspaces/" + workspace1Id + "/apps/" + app1Id + "/parties/" + party1Id + "/document-requests")
@@ -1616,13 +1616,13 @@ class DocumentApiTest extends AbstractIntegrationTest {
         mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps/" + app1Id + "/document-requests?status=unknown")
                         .header("Authorization", "Bearer " + ownerToken))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("Invalid status filter"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
 
         // Invalid expiringWithinDays -> 400 (boundary 366)
         mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps/" + app1Id + "/document-requests?expiringWithinDays=366")
                         .header("Authorization", "Bearer " + ownerToken))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("expiringWithinDays must be between 0 and 365"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
 
         // Boundary expiringWithinDays = 0 and 365 are allowed
         mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps/" + app1Id + "/document-requests?expiringWithinDays=0")
@@ -2112,7 +2112,7 @@ class DocumentApiTest extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"expectedVersion\": 2, \"expiresOn\": \"1999-12-31\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("expiresOn must not be before 2000-01-01"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
 
         // 3. Explicit expiresOn > 20 years in future -> 400
         LocalDate today = LocalDate.ofInstant(MUTABLE_CLOCK.instant(), ZoneId.of("UTC"));
@@ -2121,7 +2121,7 @@ class DocumentApiTest extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"expectedVersion\": 2, \"expiresOn\": \"" + today.plusYears(20).plusDays(1) + "\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("expiresOn must not be more than 20 years in future"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
 
         // 4. Default when expiryDays is null -> null expiresOn
         mockMvc.perform(post("/api/workspaces/" + workspace1Id + "/apps/" + app1Id + "/document-requests/" + taxForm + "/approve")
@@ -2143,7 +2143,7 @@ class DocumentApiTest extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"expectedVersion\": 4, \"reason\": \"\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("reason must be 1 to 200 characters"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
 
         // Reason > 200 chars -> 400
         String longReason = "a".repeat(201);
@@ -2152,7 +2152,7 @@ class DocumentApiTest extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"expectedVersion\": 4, \"reason\": \"" + longReason + "\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("reason must be 1 to 200 characters"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
 
         // Reason with angle brackets -> 400
         mockMvc.perform(post("/api/workspaces/" + workspace1Id + "/apps/" + app1Id + "/document-requests/" + taxForm + "/reject")
@@ -2160,7 +2160,7 @@ class DocumentApiTest extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"expectedVersion\": 4, \"reason\": \"<script>alert(1)</script>\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("reason contains forbidden characters"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
     }
 
     @Test
@@ -2175,7 +2175,7 @@ class DocumentApiTest extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"expectedVersion\": 1, \"dueDate\": \"" + today.minusYears(5).minusDays(1) + "\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("dueDate must be within 5 years before and after today"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
 
         // 2. Due date > 5 years future -> 400
         mockMvc.perform(post("/api/workspaces/" + workspace1Id + "/apps/" + app1Id + "/document-requests/" + reqId + "/due-date")
@@ -2183,7 +2183,7 @@ class DocumentApiTest extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"expectedVersion\": 1, \"dueDate\": \"" + today.plusYears(5).plusDays(1) + "\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("dueDate must be within 5 years before and after today"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
 
         // 3. Clear due date with null
         mockMvc.perform(post("/api/workspaces/" + workspace1Id + "/apps/" + app1Id + "/document-requests/" + reqId + "/due-date")

@@ -34,7 +34,9 @@ class TenantScopeGuardTest {
             "AppStore.java#countVersions",
             "app_definition_versions has no workspace_id column; scoped by verified app_id",
             "ReminderEngineService.java#apps",
-            "Scheduled reminder batch iterates all active apps with reminders_enabled=true across workspaces"
+            "Scheduled reminder batch iterates all active apps with reminders_enabled=true across workspaces",
+            "DocumentStore.java#documents",
+            "Global storage cap across all apps per D-99"
     );
 
     private static final Pattern TEXT_BLOCK = Pattern.compile("\"\"\"([\\s\\S]*?)\"\"\"");

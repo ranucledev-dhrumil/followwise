@@ -281,7 +281,7 @@ public class ReminderEngineService {
                     for (Target target : targets) {
                         // Check idempotency first: candidates that already have an event are skipped without counting toward the cap
                         boolean alreadyExists = reminderEventStore.existsEvent(
-                                appId, cand.ruleId(), cand.subjectId(), target.recipientKind(), target.recipientUserId(), cand.scheduledFor()
+                                workspaceId, appId, cand.ruleId(), cand.subjectId(), target.recipientKind(), target.recipientUserId(), cand.scheduledFor()
                         );
                         if (alreadyExists) {
                             skippedExisting++;
@@ -367,7 +367,7 @@ public class ReminderEngineService {
 
                         // Gate 4: RATE_LIMIT
                         if ("PARTY".equals(target.recipientKind())) {
-                            long partyQueuedToday = reminderEventStore.countQueuedPartyToday(appId, cand.partyId(), today, tzStr);
+                            long partyQueuedToday = reminderEventStore.countQueuedPartyToday(workspaceId, appId, cand.partyId(), today, tzStr);
                             if (partyQueuedToday >= reminderProperties.getMaxRemindersPerPartyPerDay()) {
                                 if (dryRun) {
                                     if (previewItems.size() < 200) {
@@ -390,7 +390,7 @@ public class ReminderEngineService {
                                 continue;
                             }
                         } else {
-                            long ownerQueuedToday = reminderEventStore.countQueuedOwnerToday(appId, target.recipientUserId(), today, tzStr);
+                            long ownerQueuedToday = reminderEventStore.countQueuedOwnerToday(workspaceId, appId, target.recipientUserId(), today, tzStr);
                             if (ownerQueuedToday >= reminderProperties.getMaxRemindersPerOwnerPerDay()) {
                                 if (dryRun) {
                                     if (previewItems.size() < 200) {

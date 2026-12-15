@@ -20,7 +20,14 @@ public class PartyExceptionHandler {
 
     @ExceptionHandler(PartyConflictException.class)
     public ProblemDetail handleConflictException(PartyConflictException ex) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        String detail = switch (ex.getConflictType() != null ? ex.getConflictType() : "") {
+            case "stale_version" -> "Version conflict";
+            case "app_archived" -> "App is archived";
+            case "party_archived" -> "Party is archived";
+            case "limit_exceeded" -> "Party limit exceeded";
+            default -> "Conflict";
+        };
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, detail);
         pd.setType(URI.create(ex.getConflictType()));
         pd.setTitle("Conflict");
         if (ex.getCurrentVersion() != null) {
@@ -31,14 +38,14 @@ public class PartyExceptionHandler {
 
     @ExceptionHandler(PartyNotFoundException.class)
     public ProblemDetail handleNotFoundException(PartyNotFoundException ex) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Not found");
         pd.setTitle("Not Found");
         return pd;
     }
 
     @ExceptionHandler(PartyBadRequestException.class)
     public ProblemDetail handleBadRequestException(PartyBadRequestException ex) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid request");
         pd.setTitle("Bad Request");
         return pd;
     }

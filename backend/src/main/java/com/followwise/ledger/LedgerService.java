@@ -139,7 +139,7 @@ public class LedgerService {
         String requestHash = computeRequestHash(userId, "POST", requestPath, canonical);
 
         if (idempotencyKey != null) {
-            Optional<LedgerEntry> existing = ledgerStore.findByIdempotencyKey(appId, idempotencyKey);
+            Optional<LedgerEntry> existing = ledgerStore.findByIdempotencyKey(workspaceId, appId, idempotencyKey);
             if (existing.isPresent()) {
                 LedgerEntry e = existing.get();
                 if (requestHash.equals(e.requestHash()) && userId.equals(e.createdBy())) {
@@ -208,7 +208,7 @@ public class LedgerService {
             );
         } catch (DuplicateKeyException e) {
             if (idempotencyKey != null) {
-                LedgerEntry existing = ledgerStore.findByIdempotencyKey(appId, idempotencyKey)
+                LedgerEntry existing = ledgerStore.findByIdempotencyKey(workspaceId, appId, idempotencyKey)
                         .orElseThrow(() -> e);
                 if (requestHash.equals(existing.requestHash()) && userId.equals(existing.createdBy())) {
                     return EntryResponse.from(existing);
@@ -254,7 +254,7 @@ public class LedgerService {
         String requestHash = computeRequestHash(userId, "POST", requestPath, canonical);
 
         if (idempotencyKey != null) {
-            Optional<LedgerEntry> existing = ledgerStore.findByIdempotencyKey(appId, idempotencyKey);
+            Optional<LedgerEntry> existing = ledgerStore.findByIdempotencyKey(workspaceId, appId, idempotencyKey);
             if (existing.isPresent()) {
                 LedgerEntry e = existing.get();
                 if (requestHash.equals(e.requestHash()) && userId.equals(e.createdBy())) {
@@ -309,7 +309,7 @@ public class LedgerService {
             );
         } catch (DuplicateKeyException e) {
             if (idempotencyKey != null) {
-                LedgerEntry existing = ledgerStore.findByIdempotencyKey(appId, idempotencyKey)
+                LedgerEntry existing = ledgerStore.findByIdempotencyKey(workspaceId, appId, idempotencyKey)
                         .orElseThrow(() -> e);
                 if (requestHash.equals(existing.requestHash()) && userId.equals(existing.createdBy())) {
                     return EntryResponse.from(existing);
@@ -354,7 +354,7 @@ public class LedgerService {
         String requestHash = computeRequestHash(userId, "POST", requestPath, canonical);
 
         if (idempotencyKey != null) {
-            Optional<LedgerEntry> existing = ledgerStore.findByIdempotencyKey(appId, idempotencyKey);
+            Optional<LedgerEntry> existing = ledgerStore.findByIdempotencyKey(workspaceId, appId, idempotencyKey);
             if (existing.isPresent()) {
                 LedgerEntry e = existing.get();
                 if (requestHash.equals(e.requestHash()) && userId.equals(e.createdBy())) {
@@ -413,7 +413,7 @@ public class LedgerService {
             );
         } catch (DuplicateKeyException e) {
             if (idempotencyKey != null) {
-                LedgerEntry existing = ledgerStore.findByIdempotencyKey(appId, idempotencyKey)
+                LedgerEntry existing = ledgerStore.findByIdempotencyKey(workspaceId, appId, idempotencyKey)
                         .orElseThrow(() -> e);
                 if (requestHash.equals(existing.requestHash()) && userId.equals(existing.createdBy())) {
                     return EntryResponse.from(existing);

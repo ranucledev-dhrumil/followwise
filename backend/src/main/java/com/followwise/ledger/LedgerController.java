@@ -53,6 +53,7 @@ public class LedgerController {
             HttpServletRequest request
     ) {
         UUID userId = UUID.fromString(jwt.getSubject());
+        accessService.requirePermission(workspaceId, userId, com.followwise.workspace.Permission.MANAGE_LEDGER);
         UUID idempotencyKey = parseIdempotencyKey(idempotencyKeyHeader);
         var parsed = ledgerPayloadParser.parseCreateChargeRequest(rawBody);
         EntryResponse resp = ledgerService.createCharge(
@@ -74,6 +75,7 @@ public class LedgerController {
             HttpServletRequest request
     ) {
         UUID userId = UUID.fromString(jwt.getSubject());
+        accessService.requirePermission(workspaceId, userId, com.followwise.workspace.Permission.RECORD_PAYMENT);
         UUID idempotencyKey = parseIdempotencyKey(idempotencyKeyHeader);
         var parsed = ledgerPayloadParser.parseRecordPaymentRequest(rawBody);
         EntryResponse resp = ledgerService.recordPayment(
@@ -95,6 +97,7 @@ public class LedgerController {
             HttpServletRequest request
     ) {
         UUID userId = UUID.fromString(jwt.getSubject());
+        accessService.requirePermission(workspaceId, userId, com.followwise.workspace.Permission.MANAGE_LEDGER);
         UUID idempotencyKey = parseIdempotencyKey(idempotencyKeyHeader);
         var parsed = ledgerPayloadParser.parseReverseEntryRequest(rawBody);
         EntryResponse resp = ledgerService.reverseEntry(

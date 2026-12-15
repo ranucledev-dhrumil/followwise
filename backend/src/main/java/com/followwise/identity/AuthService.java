@@ -103,6 +103,10 @@ public class AuthService {
             throw new SignupForbiddenException();
         }
 
+        if (Boolean.FALSE.equals(request.termsAccepted())) {
+            throw new IllegalArgumentException("Terms must be accepted");
+        }
+
         String normalizedEmail = normalizeEmail(request.email());
         passwordService.validatePassword(request.password());
 
@@ -123,6 +127,11 @@ public class AuthService {
         String passwordHash = passwordService.encode(request.password());
 
         User user = new User(userId, normalizedEmail, passwordHash, now);
+        String termsVer = (request.termsVersion() != null && !request.termsVersion().isBlank())
+                ? request.termsVersion().trim()
+                : "2026-12";
+        user.setTermsVersion(termsVer);
+        user.setTermsAcceptedAt(now);
         userRepository.save(user);
 
         UUID workspaceId = UUID.randomUUID();
@@ -178,7 +187,7 @@ public class AuthService {
 
         if (authRateLimiter.isLoginThrottled(clientIp, normalizedEmail)) {
             passwordService.runDummyMatch(request.password());
-            throw new InvalidCredentialsException();
+            throw new RateLimitExceededException("Too many requests", 60);
         }
 
         Optional<User> userOpt = userRepository.findByEmail(normalizedEmail);

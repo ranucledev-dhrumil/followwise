@@ -1327,7 +1327,7 @@ class ReminderApiTest extends AbstractIntegrationTest {
                 .param("oid", oldOutboxId)
                 .update();
 
-        long todayCount = reminderEventStore.countQueuedPartyToday(appRentalId, tenant1Id, LocalDate.of(2026, 6, 1), "UTC");
+        long todayCount = reminderEventStore.countQueuedPartyToday(workspace1Id, appRentalId, tenant1Id, LocalDate.of(2026, 6, 1), "UTC");
         assertEquals(1, todayCount);
     }
 

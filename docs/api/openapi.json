@@ -3951,6 +3951,14 @@
             "type" : "string",
             "minLength" : 1
           },
+          "termsAccepted" : {
+            "type" : "boolean"
+          },
+          "termsVersion" : {
+            "type" : "string",
+            "maxLength" : 32,
+            "minLength" : 0
+          },
           "workspaceName" : {
             "type" : "string",
             "maxLength" : 100,

@@ -157,13 +157,13 @@ class SignupGateAndRateLimitTest extends AbstractIntegrationTest {
                         .content("{\"email\":\"victim@example.com\",\"password\":\"Str0ngPass!123\",\"workspaceName\":\"WS\"}"))
                 .andExpect(status().isCreated());
 
-        // Attacker makes 6 wrong-password attempts from 198.51.100.77
+        // Attacker makes 6 wrong-password attempts from 198.51.100.77 (first 4 return 401, then 429)
         for (int i = 0; i < 6; i++) {
             mockMvc.perform(post("/api/auth/login")
                             .header("X-Forwarded-For", "198.51.100.77")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"email\":\"victim@example.com\",\"password\":\"WrongPass!123\"}"))
-                    .andExpect(status().isUnauthorized());
+                    .andExpect(i < 4 ? status().isUnauthorized() : status().isTooManyRequests());
         }
 
         // Account must NOT be locked (throttled at 4 < 5 lockout threshold)

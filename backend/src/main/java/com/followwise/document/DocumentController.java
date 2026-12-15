@@ -1,6 +1,8 @@
 package com.followwise.document;
 
 import com.followwise.party.PageResponse;
+import com.followwise.workspace.AccessService;
+import com.followwise.workspace.Permission;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,13 +18,16 @@ public class DocumentController {
 
     private final DocumentService documentService;
     private final DocumentPayloadParser documentPayloadParser;
+    private final AccessService accessService;
 
     public DocumentController(
             DocumentService documentService,
-            DocumentPayloadParser documentPayloadParser
+            DocumentPayloadParser documentPayloadParser,
+            AccessService accessService
     ) {
         this.documentService = documentService;
         this.documentPayloadParser = documentPayloadParser;
+        this.accessService = accessService;
     }
 
     @PostMapping("/parties/{partyId}/document-requests")
@@ -34,6 +39,7 @@ public class DocumentController {
             @AuthenticationPrincipal Jwt jwt
     ) {
         UUID userId = UUID.fromString(jwt.getSubject());
+        accessService.requirePermission(workspaceId, userId, Permission.EDIT_DOCUMENTS);
         var parsed = documentPayloadParser.parseAssignChecklistRequest(rawBody);
         AssignChecklistResponse resp = documentService.assignChecklist(
                 workspaceId, appId, partyId, userId, parsed.checklistId()
@@ -136,6 +142,7 @@ public class DocumentController {
             @AuthenticationPrincipal Jwt jwt
     ) {
         UUID userId = UUID.fromString(jwt.getSubject());
+        accessService.requirePermission(workspaceId, userId, Permission.EDIT_DOCUMENTS);
         var parsed = documentPayloadParser.parseRejectRequest(rawBody);
         DocumentRequestResponse resp = documentService.rejectRequest(
                 workspaceId, appId, requestId, userId, parsed.expectedVersion(), parsed.reason()
