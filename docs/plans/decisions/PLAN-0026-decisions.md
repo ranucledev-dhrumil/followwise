@@ -1,0 +1,4 @@
+# Decisions for PLAN-0026 (authored by the orchestrator; the planner must not copy or change this text)
+Executor step: append the row below to README section 14.1 verbatim after D-124.
+
+| D-125 | Audit trail (Flyway V14, Audit PLAN-B: M5, L3, M6): append-only `audit_events(id uuid PK, workspace_id, app_id null, actor_user_id, action, subject_id null, created_at)` with RLS enabled (`ALTER TABLE public.audit_events ENABLE ROW LEVEL SECURITY`) and a trigger blocking UPDATE, DELETE, and TRUNCATE. Sensitive mutations (`REMINDERS_ENABLED`, `REMINDERS_DISABLED`, `APP_ARCHIVED`, `DEFINITION_UPDATED`, `PARTY_ARCHIVED`, `PARTY_RESTORED`) write one `audit_events` row in the same transaction with no personal data. Default mail settings in `application.properties` and `OutboxService` use Brevo (`smtp-relay.brevo.com`, port `2525`, daily cap `250`). | Provides tamper-evident actor/time attribution for sensitive actions and aligns mail defaults with Brevo. |
