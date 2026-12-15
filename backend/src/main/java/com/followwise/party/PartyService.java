@@ -4,6 +4,7 @@ import com.followwise.app.AppDefinitionVersionRecord;
 import com.followwise.app.AppRecord;
 import com.followwise.app.AppStore;
 import com.followwise.appdef.ValidationError;
+import com.followwise.audit.AuditEventStore;
 import com.followwise.workspace.AccessService;
 import com.followwise.workspace.Permission;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,6 +25,7 @@ public class PartyService {
     private final AppStore appStore;
     private final AccessService accessService;
     private final FieldValidator fieldValidator;
+    private final AuditEventStore auditEventStore;
     private final JsonMapper jsonMapper;
     private final int maxPartiesPerApp;
 
@@ -33,6 +35,7 @@ public class PartyService {
             AppStore appStore,
             AccessService accessService,
             FieldValidator fieldValidator,
+            AuditEventStore auditEventStore,
             @Value("${app.max-parties-per-app:500}") int maxPartiesPerApp
     ) {
         this.partyStore = partyStore;
@@ -40,6 +43,7 @@ public class PartyService {
         this.appStore = appStore;
         this.accessService = accessService;
         this.fieldValidator = fieldValidator;
+        this.auditEventStore = auditEventStore;
         this.jsonMapper = JsonMapper.builder().build();
         this.maxPartiesPerApp = maxPartiesPerApp;
     }
@@ -294,6 +298,7 @@ public class PartyService {
         }
 
         partyStore.archive(workspaceId, appId, id, userId, Instant.now());
+        auditEventStore.record(workspaceId, appId, userId, AuditEventStore.PARTY_ARCHIVED, id);
     }
 
     @Transactional
@@ -315,6 +320,7 @@ public class PartyService {
         }
 
         partyStore.restore(workspaceId, appId, id, userId, Instant.now());
+        auditEventStore.record(workspaceId, appId, userId, AuditEventStore.PARTY_RESTORED, id);
     }
 
     private JsonNode findTypeNode(JsonNode defNode, String arrayName, String typeId) {
