@@ -29,12 +29,20 @@ describe("LandingLegal", () => {
     ).toHaveAttribute("href", "/terms");
   });
 
-  it("privacy and terms pages render headings, draft notice, and Back to home link", () => {
+  it("privacy and terms pages render headings, draft notice, M7 disclosures, and Back to home link", () => {
     const { unmount } = render(<PrivacyPage />);
     expect(
       screen.getByRole("heading", { name: "Privacy Policy" })
     ).toBeInTheDocument();
     expect(screen.getByText(/Draft for legal review/i)).toBeInTheDocument();
+    expect(screen.getByText(/Supabase/i)).toBeInTheDocument();
+    expect(screen.getByText(/Render/i)).toBeInTheDocument();
+    expect(screen.getByText(/Vercel/i)).toBeInTheDocument();
+    expect(screen.getByText(/Brevo/i)).toBeInTheDocument();
+    expect(screen.getByText(/United States/i)).toBeInTheDocument();
+    expect(screen.getByText(/HttpOnly/i)).toBeInTheDocument();
+    expect(screen.getByText(/retained while your workspace is active/i)).toBeInTheDocument();
+    expect(screen.getByText(/permanently delete their workspace/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Back to home" })).toHaveAttribute(
       "href",
       "/"

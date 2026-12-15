@@ -22,7 +22,9 @@ export default function TermsPage() {
           <h2 className="text-base font-semibold">1. Your workspace</h2>
           <p className="text-[#5B6472]">
             You are responsible for the accuracy of the charges, payments,
-            documents, and recipient email addresses you manage in FollowWise.
+            documents, and recipient email addresses you manage in FollowWise,
+            and for having permission to contact recipients when you enable
+            reminders.
           </p>
         </section>
 
@@ -30,16 +32,26 @@ export default function TermsPage() {
           <h2 className="text-base font-semibold">2. Acceptable use</h2>
           <p className="text-[#5B6472]">
             Use FollowWise only for legitimate small-business rent and document
-            tracking. Do not upload unlawful content or send unsolicited bulk
-            email.
+            tracking. Do not upload unlawful content, sensitive health or
+            government ID numbers not needed for your workflow, or send
+            unsolicited bulk email.
           </p>
         </section>
 
         <section className="space-y-2 text-sm text-[#1B1F27]">
-          <h2 className="text-base font-semibold">3. Service availability</h2>
+          <h2 className="text-base font-semibold">3. Data export, deletion &amp; service availability</h2>
           <p className="text-[#5B6472]">
-            During private beta, features and limits may evolve as we gather
-            feedback from early users.
+            Workspace owners may export their workspace data or permanently
+            delete their workspace at any time from the workspace settings
+            section. During private beta, features and limits may evolve as we
+            gather feedback from early users. For support, email{" "}
+            <a
+              href="mailto:support@followwise.app"
+              className="text-[#2F4BC0] hover:underline"
+            >
+              support@followwise.app
+            </a>
+            .
           </p>
         </section>
 

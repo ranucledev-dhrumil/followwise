@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { FolderKanban, LogOut, Plus } from "lucide-react";
 import {
+  deleteWorkspace,
+  exportWorkspace,
   getMe,
   listApps,
   toAppError,
@@ -33,6 +35,11 @@ export default function WorkspaceAppsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteInput, setDeleteInput] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   const loadData = useCallback(async () => {
     if (!workspaceId) return;
@@ -80,6 +87,41 @@ export default function WorkspaceAppsPage() {
   );
   const isOwner = currentWorkspace?.role === "OWNER";
   const hasMultipleWorkspaces = (me?.workspaces?.length ?? 0) > 1;
+  const workspaceName = currentWorkspace?.workspaceName ?? "";
+
+  const handleExport = async () => {
+    setExporting(true);
+    setActionError(null);
+    try {
+      const blob = await exportWorkspace(workspaceId);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "workspace-export.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setActionError(toAppError(err).message);
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleDeleteWorkspace = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!workspaceName || deleteInput !== workspaceName) return;
+    setDeleting(true);
+    setActionError(null);
+    try {
+      await deleteWorkspace(workspaceId);
+      router.push("/app");
+    } catch (err) {
+      setActionError(toAppError(err).message);
+      setDeleting(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -208,6 +250,97 @@ export default function WorkspaceAppsPage() {
             </Link>
           ))}
         </div>
+      )}
+
+      {isOwner && (
+        <section
+          aria-label="Workspace data and deletion"
+          className="bg-white rounded-lg border border-[#E2E5EA] p-5 space-y-4"
+        >
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold text-[#1B1F27]">
+              Workspace data &amp; deletion
+            </h2>
+            <p className="text-sm text-[#5B6472]">
+              Export your workspace records as JSON or permanently delete this
+              workspace and all its files.
+            </p>
+          </div>
+
+          {actionError && (
+            <p role="alert" className="text-sm text-[#B42318]">
+              {actionError}
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={exporting || deleting}
+              onClick={() => void handleExport()}
+              className="min-h-[44px] h-11"
+            >
+              {exporting ? "Exporting..." : "Export workspace data"}
+            </Button>
+            {!showDeleteConfirm && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={exporting || deleting}
+                onClick={() => setShowDeleteConfirm(true)}
+                className="min-h-[44px] h-11 text-[#B42318] border-[#FECDCA] hover:bg-[#FEF3F2]"
+              >
+                Delete workspace
+              </Button>
+            )}
+          </div>
+
+          {showDeleteConfirm && (
+            <form
+              onSubmit={(e) => void handleDeleteWorkspace(e)}
+              className="rounded-md border border-[#FECDCA] bg-[#FEF3F2] p-4 space-y-3"
+            >
+              <p className="text-sm text-[#1B1F27]">
+                This permanently deletes <strong>{workspaceName}</strong>, all
+                apps, ledger entries, and uploaded documents. Type{" "}
+                <strong>{workspaceName}</strong> to confirm.
+              </p>
+              <label className="block text-sm font-medium text-[#1B1F27]">
+                <span className="sr-only">Confirm workspace name</span>
+                <input
+                  type="text"
+                  value={deleteInput}
+                  onChange={(e) => setDeleteInput(e.target.value)}
+                  placeholder={workspaceName}
+                  aria-label="Confirm workspace name"
+                  className="w-full max-w-sm h-11 rounded-md border border-[#E2E5EA] bg-white px-3 text-sm text-[#1B1F27]"
+                />
+              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  type="submit"
+                  disabled={deleting || deleteInput !== workspaceName}
+                  className="min-h-[44px] h-11 bg-[#B42318] hover:bg-[#912018] text-white"
+                >
+                  {deleting ? "Deleting..." : "Confirm delete workspace"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={deleting}
+                  onClick={() => {
+                    setShowDeleteConfirm(false);
+                    setDeleteInput("");
+                  }}
+                  className="min-h-[44px] h-11"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          )}
+        </section>
       )}
     </div>
   );
