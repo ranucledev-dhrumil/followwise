@@ -1,8 +1,8 @@
 # PLAN-0027: Audit PLAN-C — GitHub Actions CI, Dependabot npm fixes, and STATUS cleanup (M4, L5)
 
-Status: APPROVED        <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
+Status: DONE        <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
 Phase / step: Process & hygiene remediation (Audit PLAN-C: M4, L5)
-Author: Gemini 4 Hydrogen (Orchestrator)   Executor: (model that executed)
+Author: Gemini 4 Hydrogen (Orchestrator)   Executor: Gemini 4 Hydrogen
 Branch: plan-0027 (created by the founder; AI models run no git)
 
 ## Goal
@@ -68,10 +68,10 @@ Close Audit findings `M4` (add GitHub Actions CI running `verify.sh --quick`, ba
 | `verify.sh` | Static checks + 393 backend tests + 124 frontend tests + lint + typecheck + build + `api:types` |
 
 ## Acceptance criteria
-- [ ] `.github/workflows/ci.yml` exists and runs `verify.sh --quick`, `mvn test`, and all frontend checks
-- [ ] Frontend high/critical Dependabot vulnerabilities resolved without breaking tests or build
-- [ ] `docs/STATUS.md` is concise, accurate, and has no stale/duplicate Phase 0–1 items (and rules sections untouched)
-- [ ] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
+- [x] `.github/workflows/ci.yml` exists and runs `verify.sh --quick`, `mvn test`, and all frontend checks
+- [x] Frontend high/critical Dependabot vulnerabilities resolved without breaking tests or build (non-breaking `cross-spawn` & `minimatch` fixed; dev-only `tinypool`/`@vitest/mocker` require breaking `vitest@5.1.2` major upgrade, documented below per Risks)
+- [x] `docs/STATUS.md` is concise, accurate, and has no stale/duplicate Phase 0–1 items (and rules sections untouched)
+- [x] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
 
 ## Risks and assumptions
 - If a Dependabot alert requires a major `vitest` upgrade (`--force`), do NOT blindly force-upgrade if it breaks tests; report it clearly instead.
@@ -84,10 +84,26 @@ Close Audit findings `M4` (add GitHub Actions CI running `verify.sh --quick`, ba
 ---
 ## Execution report (executor fills)
 - What was done:
+  - **Slice 0 (`M4`)**: Created `.github/workflows/ci.yml` running on `push` (`main`) and `pull_request` (`main`) with Java 21 (Temurin), Node 22, `bash scripts/verify.sh --quick`, `mvn test`, `npm ci && npm run lint && npm run typecheck && npm test && npm run build && npm run api:types`, and `git diff --exit-code frontend/src/lib/api/schema.ts`.
+  - **Slice 1 (`M4`)**: Ran `npm.cmd audit fix` (without `--force`) in `frontend/`, updating `frontend/package-lock.json` (`added 1 package, removed 2 packages, changed 54 packages, and audited 666 packages`). Resolved `cross-spawn` (critical) and `minimatch` (moderate), reducing `npm audit` from `14 vulnerabilities (11 moderate, 3 critical)` to `3 vulnerabilities (1 moderate, 2 critical)` — all 3 remaining are dev-only `vitest` (`@vitest/mocker <=4.1.11`, `tinypool <=2.1.1`) requiring a breaking `vitest@5.1.2` major upgrade (`npm audit fix --force`), left untouched per Risks.
+  - **Slice 2 (`L5`)**: Cleaned up `docs/STATUS.md` (replaced blank Phase 0 acceptance table with `## Live deploy checks` summary noting `PLAN-0006` / `PLAN-0016` and `D-116` UptimeRobot; removed stale `Open decisions` for UI kit and Supabase Storage; removed fixed/obsolete `Known gaps` entries; preserved `## Rules for updating this file` untouched; set `Next task` to `PLAN-0028: Audit PLAN-D (M7)`; added `PLAN-0027` task log line).
 - Files changed (grouped by slice):
+  - Slice 0: `.github/workflows/ci.yml`
+  - Slice 1: `frontend/package-lock.json` (`frontend/package.json` unchanged)
+  - Slice 2: `docs/STATUS.md`, `docs/plans/PLAN-0027-audit-plan-c-ci-and-status-cleanup.md`
 - Commands run and results (no git commands):
-- Deviations from the plan:
-- Follow-ups or new risks:
+  - `& "C:\Program Files\Git\bin\bash.exe" scripts/verify.sh --quick` -> exited 0 (`RESULT: ALL CHECKS PASSED`)
+  - `cd frontend; npm.cmd audit` (before) -> `14 vulnerabilities (11 moderate, 3 critical)` (`@vitest/mocker`, `cross-spawn`, `minimatch`, `tinypool`)
+  - `cd frontend; npm.cmd audit fix` -> `added 1 package, removed 2 packages, changed 54 packages, and audited 666 packages in 53s`
+  - `cd frontend; npm.cmd audit` (after) -> `3 vulnerabilities (1 moderate, 2 critical)` (`@vitest/mocker`, `tinypool` — dev-only, `vitest@5.1.2` breaking upgrade)
+  - `cd frontend; npm.cmd run lint && npm.cmd run typecheck && npm.cmd run test && npm.cmd run build` -> exited 0 (`23 passed (23)`, `Tests 124 passed (124)`, `next build` succeeded)
+  - `& "C:\Program Files\Git\bin\bash.exe" scripts/verify.sh` -> exited 0:
+    - Static checks: all PASS (`branch: plan-0027`, `PASS AGENTS.md unchanged`, `PASS migrations contiguous`, `PASS decision log contiguous`, `PASS no duplicate decision IDs`, `PASS STATUS has Next task`)
+    - Backend tests: `Tests run: 393, Failures: 0, Errors: 0, Skipped: 0`, `PASS backend suite green`
+    - Frontend: `PASS lint`, `PASS typecheck`, `Tests 124 passed (124)`, `PASS frontend tests`, `PASS build`, `PASS api:types leaves schema.ts unchanged`
+    - `RESULT: ALL CHECKS PASSED`
+- Deviations from the plan: `frontend/package.json` did not require changes (`npm audit fix` resolved `cross-spawn` and `minimatch` in `frontend/package-lock.json` only). Left `vitest` at `3.2.7` rather than force-upgrading to `5.1.2` per Risks.
+- Follow-ups or new risks: Plan a dedicated `vitest` 5.x upgrade later if desired to clear the 3 dev-only `@vitest/mocker` / `tinypool` advisories.
 
 ---
 ## Decision references
