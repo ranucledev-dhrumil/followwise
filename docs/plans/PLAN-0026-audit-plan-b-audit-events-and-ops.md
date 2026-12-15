@@ -1,8 +1,8 @@
 # PLAN-0026: Audit PLAN-B — Audit events, Brevo mail defaults, and backup runbook (M5, L3, M6)
 
-Status: APPROVED        <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
+Status: DONE        <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
 Phase / step: Security & ops remediation (Audit PLAN-B: M5, L3, M6; H2 already done in PLAN-0024)
-Author: Gemini 4 Hydrogen (Orchestrator)   Executor: (model that executed)
+Author: Gemini 4 Hydrogen (Orchestrator)   Executor: Gemini 4 Hydrogen
 Branch: plan-0026 (created by the founder; AI models run no git)
 
 ## Goal
@@ -76,11 +76,11 @@ Close Audit findings `M5` (append-only `audit_events` table via Flyway `V14` wit
 | `RlsLockdownTest.java` | `rlsEnabledOnAllPublicTables` (passes with `audit_events` included) |
 
 ## Acceptance criteria
-- [ ] `V14__audit_events.sql` creates append-only `audit_events` with RLS enabled
-- [ ] Enabling/disabling reminders, archiving apps/parties, and updating definitions record one `audit_events` row with actor & timestamp in the same transaction
-- [ ] Mail defaults in `application.properties` and `OutboxService.java` point to `smtp-relay.brevo.com:2525` and cap `250`
-- [ ] `docs/runbooks/backup-and-restore.md` documents `pg_dump` + scratch `pg_restore` verification
-- [ ] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
+- [x] `V14__audit_events.sql` creates append-only `audit_events` with RLS enabled
+- [x] Enabling/disabling reminders, archiving apps/parties, and updating definitions record one `audit_events` row with actor & timestamp in the same transaction
+- [x] Mail defaults in `application.properties` and `OutboxService.java` point to `smtp-relay.brevo.com:2525` and cap `250`
+- [x] `docs/runbooks/backup-and-restore.md` documents `pg_dump` + scratch `pg_restore` verification
+- [x] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
 
 ## Risks and assumptions
 - Any new Flyway table added after `V13` must include `ENABLE ROW LEVEL SECURITY` in its own migration; `V14` does so.
@@ -95,10 +95,23 @@ Close Audit findings `M5` (append-only `audit_events` table via Flyway `V14` wit
 ---
 ## Execution report (executor fills)
 - What was done:
+  - **Slice 0 (`M5`)**: Added Flyway `V14__audit_events.sql` creating append-only `audit_events` with `idx_audit_events_ws_app_time`, immutability triggers (`BEFORE UPDATE`, `BEFORE DELETE`, `BEFORE TRUNCATE`), and `ALTER TABLE public.audit_events ENABLE ROW LEVEL SECURITY;`. Added `AuditEventStore.java` (`JdbcClient`, UUIDs and action constants only) and cleared `audit_events` in `TestDbHelper.cleanDatabase` under `session_replication_role = replica`.
+  - **Slice 1 (`M5`, `L3`)**: Moved reminder opt-in/out into `@Transactional ReminderService.setRemindersEnabled` (recording `REMINDERS_ENABLED` / `REMINDERS_DISABLED`), keeping `ReminderController` free of `@Transactional`. Wired `AuditEventStore.record(...)` into `AppService.putDefinition` (`DEFINITION_UPDATED`), `AppService.archiveApp` (`APP_ARCHIVED`), `PartyService.archiveParty` (`PARTY_ARCHIVED`), and `PartyService.restoreParty` (`PARTY_RESTORED`). Updated mail defaults to `smtp-relay.brevo.com`, port `2525`, daily cap `250` in `application.properties` and `OutboxService.java`. Added `AuditEventsTest.java`.
+  - **Slice 2 (`M6`, docs)**: Created `docs/runbooks/backup-and-restore.md`, appended `D-125` verbatim to `README.md` §14.1, and updated `docs/STATUS.md`.
 - Files changed (grouped by slice):
+  - Slice 0: `backend/src/main/resources/db/migration/V14__audit_events.sql`, `backend/src/main/java/com/followwise/audit/AuditEventStore.java`, `backend/src/test/java/com/followwise/TestDbHelper.java`
+  - Slice 1: `backend/src/main/java/com/followwise/reminder/ReminderService.java`, `backend/src/main/java/com/followwise/reminder/ReminderController.java`, `backend/src/main/java/com/followwise/app/AppService.java`, `backend/src/main/java/com/followwise/party/PartyService.java`, `backend/src/main/resources/application.properties`, `backend/src/main/java/com/followwise/outbox/OutboxService.java`, `backend/src/test/java/com/followwise/audit/AuditEventsTest.java`
+  - Slice 2: `docs/runbooks/backup-and-restore.md`, `README.md`, `docs/STATUS.md`, `docs/plans/PLAN-0026-audit-plan-b-audit-events-and-ops.md`
 - Commands run and results (no git commands):
-- Deviations from the plan:
-- Follow-ups or new risks:
+  - `cd backend; mvn test "-Dtest=RlsLockdownTest,AuditEventsTest,ReminderOptInTest"` -> exited 0 (`Tests run: 8, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`)
+  - `& "C:\Program Files\Git\bin\bash.exe" scripts/verify.sh --names "enablingAndDisablingRemindersWritesAuditEventWithActor archivingAndDefinitionEditsWriteAuditEvents auditEventsAreImmutable"` -> exited 0:
+    - Static checks: all PASS (`branch: plan-0026`, `PASS no @Transactional in controllers`, `PASS migrations contiguous`, `PASS decision log contiguous`, `PASS no duplicate decision IDs`, `PASS STATUS has Next task`)
+    - Required test names: `FOUND enablingAndDisablingRemindersWritesAuditEventWithActor`, `FOUND archivingAndDefinitionEditsWriteAuditEvents`, `FOUND auditEventsAreImmutable`
+    - Backend tests: `Tests run: 393, Failures: 0, Errors: 0, Skipped: 0`, `PASS backend suite green`
+    - Frontend: `PASS lint`, `PASS typecheck`, `Tests 124 passed (124)`, `PASS frontend tests`, `PASS build`, `PASS api:types leaves schema.ts unchanged`
+    - `RESULT: ALL CHECKS PASSED`
+- Deviations from the plan: Also added `DELETE FROM audit_events` inside `TestDbHelper.cleanDatabase` (under `session_replication_role = replica`) so test rows do not leak across test classes or block workspace/user cleanup.
+- Follow-ups or new risks: None; founder should perform the first live `pg_dump` + scratch `pg_restore` per `docs/runbooks/backup-and-restore.md`.
 
 ---
 ## Decision references

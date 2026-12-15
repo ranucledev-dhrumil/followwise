@@ -2,6 +2,7 @@ package com.followwise.reminder;
 
 import com.followwise.app.AppRecord;
 import com.followwise.app.AppStore;
+import com.followwise.audit.AuditEventStore;
 import com.followwise.party.PartyRecord;
 import com.followwise.party.PartyResponse;
 import com.followwise.party.PartyService;
@@ -22,6 +23,7 @@ public class ReminderService {
     private final AppStore appStore;
     private final PartyStore partyStore;
     private final PartyService partyService;
+    private final AuditEventStore auditEventStore;
     private final Clock clock;
 
     public ReminderService(
@@ -29,12 +31,14 @@ public class ReminderService {
             AppStore appStore,
             PartyStore partyStore,
             PartyService partyService,
+            AuditEventStore auditEventStore,
             Clock clock
     ) {
         this.accessService = accessService;
         this.appStore = appStore;
         this.partyStore = partyStore;
         this.partyService = partyService;
+        this.auditEventStore = auditEventStore;
         this.clock = clock;
     }
 
@@ -122,5 +126,28 @@ public class ReminderService {
         }
 
         return partyService.getParty(workspaceId, appId, partyId, userId);
+    }
+
+    @Transactional
+    public ReminderOptInResponse setRemindersEnabled(
+            UUID workspaceId, UUID appId, UUID userId, boolean enabled
+    ) {
+        accessService.requirePermission(workspaceId, userId, Permission.MANAGE_APPS);
+
+        AppRecord app = appStore.findAppByIdAndWorkspaceId(appId, workspaceId)
+                .orElseThrow(() -> new ReminderNotFoundException("App not found"));
+        if (app.isArchived()) {
+            throw new ReminderConflictException("app_archived", "App is archived");
+        }
+
+        appStore.setRemindersEnabled(workspaceId, appId, enabled, clock.instant());
+        auditEventStore.record(
+                workspaceId,
+                appId,
+                userId,
+                enabled ? AuditEventStore.REMINDERS_ENABLED : AuditEventStore.REMINDERS_DISABLED,
+                appId
+        );
+        return new ReminderOptInResponse(enabled);
     }
 }

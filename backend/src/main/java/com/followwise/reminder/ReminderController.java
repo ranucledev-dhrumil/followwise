@@ -2,7 +2,6 @@ package com.followwise.reminder;
 
 import com.followwise.app.AppBadRequestException;
 import com.followwise.app.AppPayloadParser;
-import com.followwise.app.AppRecord;
 import com.followwise.app.AppStore;
 import com.followwise.app.AppValidationException;
 import com.followwise.party.PartyResponse;
@@ -15,7 +14,6 @@ import org.springframework.web.bind.annotation.*;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -166,16 +164,7 @@ public class ReminderController {
             boolean enabled
     ) {
         UUID userId = UUID.fromString(jwt.getSubject());
-        accessService.requirePermission(workspaceId, userId, Permission.MANAGE_APPS);
-
-        AppRecord app = appStore.findAppByIdAndWorkspaceId(appId, workspaceId)
-                .orElseThrow(() -> new ReminderNotFoundException("App not found"));
-        if (app.isArchived()) {
-            throw new ReminderConflictException("app_archived", "App is archived");
-        }
-
-        appStore.setRemindersEnabled(workspaceId, appId, enabled, Instant.now());
-        return ResponseEntity.ok(new ReminderOptInResponse(enabled));
+        return ResponseEntity.ok(reminderService.setRemindersEnabled(workspaceId, appId, userId, enabled));
     }
 
     private int parseExpectedVersion(byte[] rawBody) {

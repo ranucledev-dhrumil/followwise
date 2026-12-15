@@ -4,6 +4,7 @@ import com.followwise.appdef.AppDefinitionValidator;
 import com.followwise.appdef.TemplateRegistry;
 import com.followwise.appdef.TransitionValidator;
 import com.followwise.appdef.ValidationError;
+import com.followwise.audit.AuditEventStore;
 import com.followwise.workspace.AccessService;
 import com.followwise.workspace.Permission;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,6 +27,7 @@ public class AppService {
     private final AppDefinitionValidator appDefinitionValidator;
     private final TransitionValidator transitionValidator;
     private final AppPayloadParser appPayloadParser;
+    private final AuditEventStore auditEventStore;
     private final int maxAppsPerWorkspace;
     private final int maxDefinitionVersionsPerApp;
 
@@ -36,6 +38,7 @@ public class AppService {
             AppDefinitionValidator appDefinitionValidator,
             TransitionValidator transitionValidator,
             AppPayloadParser appPayloadParser,
+            AuditEventStore auditEventStore,
             @Value("${app.max-apps-per-workspace:5}") int maxAppsPerWorkspace,
             @Value("${app.max-definition-versions-per-app:200}") int maxDefinitionVersionsPerApp
     ) {
@@ -45,6 +48,7 @@ public class AppService {
         this.appDefinitionValidator = appDefinitionValidator;
         this.transitionValidator = transitionValidator;
         this.appPayloadParser = appPayloadParser;
+        this.auditEventStore = auditEventStore;
         this.maxAppsPerWorkspace = maxAppsPerWorkspace;
         this.maxDefinitionVersionsPerApp = maxDefinitionVersionsPerApp;
     }
@@ -279,6 +283,7 @@ public class AppService {
 
         UUID versionId = UUID.randomUUID();
         appStore.insertVersion(versionId, appId, newVersion, newDefJson, req.note(), userId, now);
+        auditEventStore.record(workspaceId, appId, userId, AuditEventStore.DEFINITION_UPDATED, appId);
 
         return new AppResponse(
                 app.id(),
@@ -301,6 +306,9 @@ public class AppService {
         appStore.findAppByIdAndWorkspaceId(appId, workspaceId)
                 .orElseThrow(() -> new AppNotFoundException("App not found"));
 
-        appStore.archiveApp(appId, workspaceId, Instant.now());
+        int archived = appStore.archiveApp(appId, workspaceId, Instant.now());
+        if (archived > 0) {
+            auditEventStore.record(workspaceId, appId, userId, AuditEventStore.APP_ARCHIVED, appId);
+        }
     }
 }

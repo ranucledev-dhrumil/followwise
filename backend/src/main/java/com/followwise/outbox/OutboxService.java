@@ -16,7 +16,7 @@ public class OutboxService {
     private final OutboxRepository outboxRepository;
     private final EmailSender emailSender;
 
-    @Value("${mail.daily-cap:400}")
+    @Value("${mail.daily-cap:250}")
     private int mailDailyCap;
 
     public OutboxService(OutboxRepository outboxRepository, EmailSender emailSender) {
