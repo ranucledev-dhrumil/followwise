@@ -75,6 +75,7 @@ Phase 0 (`PLAN-0006`) and Phase 1 (`PLAN-0016`) live checks passed on Render, Su
 ## Task log
 | Date | Task | Done by | Result |
 |---|---|---|---|
+| 2026-12-15 | PLAN-0029: phase-3-gate-tests (tests only) | Gemini 4 Hydrogen | Done |
 | 2026-12-15 | PLAN-0028: Audit PLAN-D workspace export/deletion and Privacy/Terms (M7) | Gemini 4 Hydrogen | Done |
 | 2026-12-15 | PLAN-0027: Audit PLAN-C GitHub Actions CI, Dependabot fixes, STATUS cleanup (M4, L5) | Gemini 4 Hydrogen | Done |
 | 2026-12-15 | PLAN-0026: Audit PLAN-B audit events, Brevo defaults, backup runbook (M5, L3, M6) | Gemini 4 Hydrogen | Done |
