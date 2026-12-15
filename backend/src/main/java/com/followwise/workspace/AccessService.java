@@ -21,7 +21,7 @@ public class AccessService {
     public Membership requirePermission(UUID workspaceId, UUID userId, Permission permission) {
         Membership membership = requireMember(workspaceId, userId);
         if (!permission.isGrantedTo(membership.getRole())) {
-            throw new ForbiddenException("Forbidden: lacking permission " + permission.name());
+            throw new ForbiddenException("Forbidden");
         }
         return membership;
     }

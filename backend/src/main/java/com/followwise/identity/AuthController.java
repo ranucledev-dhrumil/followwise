@@ -25,15 +25,19 @@ public class AuthController {
 
     private final AuthService authService;
     private final TokenService tokenService;
+    private final AuthRateLimiter authRateLimiter;
 
-    public AuthController(AuthService authService, TokenService tokenService) {
+    public AuthController(AuthService authService, TokenService tokenService, AuthRateLimiter authRateLimiter) {
         this.authService = authService;
         this.tokenService = tokenService;
+        this.authRateLimiter = authRateLimiter;
     }
 
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request, HttpServletResponse response) {
-        AuthResult result = authService.register(request);
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request,
+                                                 HttpServletRequest httpRequest,
+                                                 HttpServletResponse response) {
+        AuthResult result = authService.register(request, resolveClientIp(httpRequest));
         ResponseCookie cookie = tokenService.createRefreshCookie(result.rawRefreshToken());
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -41,8 +45,10 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
-        AuthResult result = authService.login(request);
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request,
+                                              HttpServletRequest httpRequest,
+                                              HttpServletResponse response) {
+        AuthResult result = authService.login(request, resolveClientIp(httpRequest));
         ResponseCookie cookie = tokenService.createRefreshCookie(result.rawRefreshToken());
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
         return ResponseEntity.ok(new AuthResponse(result.accessToken(), result.userId(), result.email()));
@@ -50,6 +56,7 @@ public class AuthController {
 
     @PostMapping("/refresh")
     public ResponseEntity<AuthResponse> refresh(HttpServletRequest request, HttpServletResponse response) {
+        authRateLimiter.checkAuthBurst(resolveClientIp(request));
         String rawRefreshToken = extractCookie(request, "refreshToken");
         AuthResult result = authService.refresh(rawRefreshToken);
         ResponseCookie cookie = tokenService.createRefreshCookie(result.rawRefreshToken());
@@ -59,6 +66,7 @@ public class AuthController {
 
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse response) {
+        authRateLimiter.checkAuthBurst(resolveClientIp(request));
         String rawRefreshToken = extractCookie(request, "refreshToken");
         authService.logout(rawRefreshToken);
         ResponseCookie cookie = tokenService.clearRefreshCookie();
@@ -67,28 +75,46 @@ public class AuthController {
     }
 
     @PostMapping("/verify-email")
-    public ResponseEntity<Void> verifyEmail(@RequestBody VerifyEmailRequest request) {
+    public ResponseEntity<Void> verifyEmail(@RequestBody VerifyEmailRequest request, HttpServletRequest httpRequest) {
+        authRateLimiter.checkAuthBurst(resolveClientIp(httpRequest));
         authService.verifyEmail(request != null ? request.token() : null);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/resend-verification")
-    public ResponseEntity<Void> resendVerification(@AuthenticationPrincipal Jwt jwt) {
+    public ResponseEntity<Void> resendVerification(@AuthenticationPrincipal Jwt jwt, HttpServletRequest httpRequest) {
+        authRateLimiter.checkAuthBurst(resolveClientIp(httpRequest));
         UUID userId = UUID.fromString(jwt.getSubject());
         authService.resendVerification(userId);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/forgot-password")
-    public ResponseEntity<Void> forgotPassword(@RequestBody ForgotPasswordRequest request) {
+    public ResponseEntity<Void> forgotPassword(@RequestBody ForgotPasswordRequest request, HttpServletRequest httpRequest) {
+        authRateLimiter.checkAuthBurst(resolveClientIp(httpRequest));
         authService.forgotPassword(request != null ? request.email() : null);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/reset-password")
-    public ResponseEntity<Void> resetPassword(@RequestBody ResetPasswordRequest request) {
+    public ResponseEntity<Void> resetPassword(@RequestBody ResetPasswordRequest request, HttpServletRequest httpRequest) {
+        authRateLimiter.checkAuthBurst(resolveClientIp(httpRequest));
         authService.resetPassword(request != null ? request.token() : null, request != null ? request.newPassword() : null);
         return ResponseEntity.ok().build();
+    }
+
+    private String resolveClientIp(HttpServletRequest request) {
+        String remoteAddr = request.getRemoteAddr();
+        if ("127.0.0.1".equals(remoteAddr) || "::1".equals(remoteAddr) || "0:0:0:0:0:0:0:1".equals(remoteAddr)) {
+            String xff = request.getHeader("X-Forwarded-For");
+            if (xff != null && !xff.isBlank()) {
+                String first = xff.split(",")[0].trim();
+                if (!first.isEmpty()) {
+                    return first;
+                }
+            }
+        }
+        return remoteAddr;
     }
 
     private String extractCookie(HttpServletRequest request, String name) {

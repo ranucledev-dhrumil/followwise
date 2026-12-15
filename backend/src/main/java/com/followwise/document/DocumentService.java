@@ -114,7 +114,7 @@ public class DocumentService {
         }
 
         if (targetChecklist == null) {
-            throw new DocumentValidationException(List.of(new ValidationError("/checklistId", "Unknown checklistId: " + checklistId)));
+            throw new DocumentValidationException(List.of(new ValidationError("/checklistId", "Unknown checklistId")));
         }
 
         if (targetChecklist.path("archived").asBoolean(false)) {
@@ -227,7 +227,7 @@ public class DocumentService {
             String s = status.trim().toLowerCase(Locale.ROOT);
             if (!s.equals("pending") && !s.equals("received") && !s.equals("approved")
                     && !s.equals("rejected") && !s.equals("expired") && !s.equals("cancelled")) {
-                throw new DocumentBadRequestException("Invalid status filter: " + status);
+                throw new DocumentBadRequestException("Invalid status filter");
             }
         }
 

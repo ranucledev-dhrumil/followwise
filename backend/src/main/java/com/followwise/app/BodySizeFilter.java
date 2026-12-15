@@ -26,6 +26,8 @@ public class BodySizeFilter extends OncePerRequestFilter {
     public static final int DATA_MAX_SIZE = 32768;
     public static final int LEDGER_MAX_SIZE = 8192;
     public static final int DOCUMENT_JSON_MAX_SIZE = 8192;
+    public static final int AUTH_MAX_SIZE = 4096;
+    public static final int GLOBAL_FALLBACK_MAX_SIZE = 1048576;
 
     @org.springframework.beans.factory.annotation.Value("${app.max-document-bytes:4194304}")
     private long maxDocumentBytes = 4194304;
@@ -70,7 +72,15 @@ public class BodySizeFilter extends OncePerRequestFilter {
         boolean isReminderTarget = method.equalsIgnoreCase("POST")
                 && uri.matches("^/api/workspaces/[^/]+/apps/[^/]+/parties/[^/]+/reminders/(pause|resume)/?$");
 
-        if (isDocumentUploadTarget) {
+        boolean isMutating = method.equalsIgnoreCase("POST")
+                || method.equalsIgnoreCase("PUT")
+                || method.equalsIgnoreCase("PATCH");
+
+        boolean isAuthTarget = isMutating && uri.matches("^/api/auth/.*");
+
+        if (isAuthTarget) {
+            limit = AUTH_MAX_SIZE;
+        } else if (isDocumentUploadTarget) {
             limit = maxDocumentBytes;
         } else if (isDocumentJsonTarget || isReminderTarget) {
             limit = DOCUMENT_JSON_MAX_SIZE;
@@ -82,6 +92,8 @@ public class BodySizeFilter extends OncePerRequestFilter {
             limit = DATA_MAX_SIZE;
         } else if (isLedgerTarget) {
             limit = LEDGER_MAX_SIZE;
+        } else if (isMutating) {
+            limit = GLOBAL_FALLBACK_MAX_SIZE;
         } else {
             filterChain.doFilter(request, response);
             return;

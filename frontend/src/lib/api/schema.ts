@@ -1286,6 +1286,7 @@ export interface components {
         RegisterRequest: {
             /** Format: email */
             email: string;
+            inviteCode?: string;
             password: string;
             workspaceName?: string;
         };

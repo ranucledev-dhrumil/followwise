@@ -16,6 +16,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [workspaceName, setWorkspaceName] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -44,6 +45,7 @@ export default function RegisterPage() {
           email: email.trim().toLowerCase(),
           password,
           workspaceName: workspaceName.trim() || undefined,
+          inviteCode: inviteCode.trim() || undefined,
         }),
       });
 
@@ -127,6 +129,22 @@ export default function RegisterPage() {
             placeholder="My Business"
             value={workspaceName}
             onChange={(e) => setWorkspaceName(e.target.value)}
+            className="min-h-[44px] h-11"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="inviteCode" className="block text-sm font-medium text-[#1B1F27] mb-1">
+            Invite code (optional)
+          </Label>
+          <Input
+            id="inviteCode"
+            name="inviteCode"
+            type="text"
+            autoComplete="off"
+            placeholder="Beta invite code"
+            value={inviteCode}
+            onChange={(e) => setInviteCode(e.target.value)}
             className="min-h-[44px] h-11"
           />
         </div>
