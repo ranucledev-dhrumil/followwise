@@ -1,7 +1,7 @@
 # STATUS (single status log)
 
 Update this file at the end of every task. It is the first thing every model and the founder reads.
-Last updated: 2026-12-15 by Gemini 4 Hydrogen (PLAN-0026)
+Last updated: 2026-12-15 by Gemini 4 Hydrogen (PLAN-0027)
 
 ## Current
 | Item | Value |
@@ -10,7 +10,7 @@ Last updated: 2026-12-15 by Gemini 4 Hydrogen (PLAN-0026)
 | Docs baseline | README v1.2 (decision log D-01 to D-125) |
 | Current phase | **Phase 2: The two templates** |
 | Current step | 2f complete (Phase 2 complete) |
-| Next task | PLAN-0027: Audit PLAN-C (M4, L5) |
+| Next task | PLAN-0028: Audit PLAN-D (M7) |
 
 ## Version scheme
 - 0.x while building: 0.1.0 = Phase 0 done, 0.2.0 = Phase 1 done, 0.3.0 = Phase 2 done.
@@ -69,28 +69,13 @@ Last updated: 2026-12-15 by Gemini 4 Hydrogen (PLAN-0026)
 - [x] Store all secrets in a password manager (never in the repo or in shared archives)
 - [x] Open the repo in Antigravity; confirm it reads `AGENTS.md`
 
-## Acceptance checklist (PLAN-0006), fill in pass or fail
-| # | Check | Result |
-|---|---|---|
-| 0 | Real email SENT through Brevo | PASS |
-| 1 | GET /health on Render returns {"status":"ok"} | |
-| 2 | GET /api/me through the Vercel URL returns 401 | |
-| 3 | Response headers on the live site match D-57 (curl -I) | |
-| 4 | Register on the live site; land on /app with the unverified banner | |
-| 5 | Verification email arrives; link uses the Vercel URL | |
-| 6 | Verification link works; banner disappears after reload | |
-| 7 | Login in a second browser; no token in localStorage, sessionStorage, or readable cookies | |
-| 8 | Forgot and reset password; old session rejected | |
-| 9 | Logout clears the cookie | |
-| 10 | Render logs show 4 migrations applied | |
-| 11 | After 20 minutes idle with keep-alive off: first request succeeds (30 to 60 s) and the UI shows "waking up" | |
-| 12 | Keep-alive manual run shows HTTP 200 | |
-| 13 | No secrets or tokens in Render logs | |
-| 14 | Supabase project shows Active (not paused) after 24 hours | |
+## Live deploy checks
+Phase 0 (`PLAN-0006`) and Phase 1 (`PLAN-0016`) live checks passed on Render, Supabase, and Vercel; UptimeRobot replaced `followwise-keepalive` (`D-116`).
 
 ## Task log
 | Date | Task | Done by | Result |
 |---|---|---|---|
+| 2026-12-15 | PLAN-0027: Audit PLAN-C GitHub Actions CI, Dependabot fixes, STATUS cleanup (M4, L5) | Gemini 4 Hydrogen | Done |
 | 2026-12-15 | PLAN-0026: Audit PLAN-B audit events, Brevo defaults, backup runbook (M5, L3, M6) | Gemini 4 Hydrogen | Done |
 | 2026-12-14 | PLAN-0024: Supabase RLS and anon/authenticated lockdown (Audit H2) | Gemini 4 Hydrogen | Done |
 | 2026-12-14 | PLAN-0025: Audit PLAN-A auth gate, rate/body limits, fixed error text (H1, M1, M2, M3) | Gemini 4 Hydrogen | Done |
@@ -125,9 +110,7 @@ Last updated: 2026-12-15 by Gemini 4 Hydrogen (PLAN-0026)
 ## Open decisions
 - Plan prices and free-tier user limits: open on purpose (README 13.3).
 - AI provider: open until Phase 5 (README 10.5).
-- UI kit (Tailwind + shadcn/ui proposed in docs/DESIGN.md): confirm at Phase 0, step 4.
 - Email sender: Brevo with a Gmail address as From will often land in spam (DMARC). Buy a domain and verify it in Brevo before public launch (no code change).
-- Supabase Storage is verified only against a fake server. Founder manual check (README D-100, plan 0012 section "Founder manual verification") is due before the Phase 1 deploy: create the private bucket, set local .env, upload and download a PDF.
 
 ## Blockers
 None.
@@ -138,10 +121,8 @@ None.
 - Keep it short. Details live in the plan files.
 
 ## Known gaps (not blockers)
-- Dashboard lease widget uses pg_input_is_valid, which needs PostgreSQL 16 or newer; verify the Supabase version in PLAN-0016.
 - No caching or materialized totals for dashboard; all metrics computed on demand (D-113, D-115).
 - Reminders and dashboard lease logic read the party JSON date with a cast after a regex check (D-112).
-- Retention job for reminder_events and old outbox rows is not in v1 (D-108, D-109).
 - Reminder emails contain no portal links since the portal is not built yet (D-105).
 - Retention of reminder_events and old email_outbox rows needs a controlled purge design because reminder_events is immutable and references email_outbox (Amendment M).
 - Antivirus scanning of uploaded documents is not in v1 (D-100).
@@ -149,19 +130,14 @@ None.
 - Portal document uploads are deferred to portal phase.
 - Document retention and deletion policies to be addressed with privacy work.
 - Access tokens stay valid up to 15 minutes after a password reset.
-- Outbox cleanup job for old SENT rows is needed.
 - Outbox worker holds its DB transaction while sending (claim, release, send, update later).
 - Frontend must serve /verify-email and /reset-password with Referrer-Policy: no-referrer (D-57).
 - Duplicate registration returns 409 (enumeration trade-off, D-52).
-- Push a commit to followwise-keepalive at least every 60 days to keep the GitHub Actions schedule active.
 - Tailwind is wired through a custom Turbopack rule (`@tailwindcss/turbopack`) with no PostCSS config. It works, but verify it against the official Tailwind v4 setup before upgrading Next.js or Tailwind.
 - Line endings are CRLF in the repo; add `.gitattributes` with `* text=auto eol=lf`.
-- Code defaults still point at Gmail (`mail.host`) and a daily cap of 400; Brevo free allows 300 per day. Render must set MAIL_DAILY_CAP=250. Change the defaults in a small later plan.
 - The CSP uses 'unsafe-inline' for scripts; move to nonces later.
 - Commit 31b527b is labeled "feat: frontend skeleton (PLAN-0005)" but contains the PLAN-0006 changes. Not rewritten; use correct messages from now on.
-- Document download opens the storage stream inside a read-only transaction, which holds a DB connection during the storage request. Fixed in PLAN-0014 slice 0.
 - Tests need a healthy Docker. If a run fails in bulk (many errors after about 100 tests), restart Docker Desktop and capture the first error line before anything else.
 - Lease reminders cast a party date field with ::date after a regex filter; a malformed stored value (only possible through direct SQL edits) could fail that query. Reminder scans are capped at 5000 candidates per rule per run.
-- Index ledger_entries(charge_id) is added in PLAN-0015 (V11).
 - Dashboard charge widgets aggregate the app's whole ledger once per widget (bounded by the 20000-entry cap; 20 to 30 ms on a laptop for 20000 rows). Re-measure on Supabase in PLAN-0016.
 - Forms and dashboard no-store header is set by NoStoreFilter by path; new endpoints under those paths inherit it automatically.
