@@ -91,4 +91,4 @@ Cleanup: `docker rm -f fw-restore-test`
 ## 5. Restore-Test Log
 | Date (UTC) | Backup File | Postgres Image | Flyway Version | Row Counts & RLS Verified | Notes |
 |---|---|---|---|---|---|
-| *(pending founder live run)* | | | | | |
+| 2026-12-15 | `followwise-20261215-140525.dump` (82 KB) | `postgres:17` | `V11` (pre-`V12`–`V16` deploy) | `flyway_schema_history` verified (`success = t`) | 1 expected `schema "public" already exists` warning ignored |

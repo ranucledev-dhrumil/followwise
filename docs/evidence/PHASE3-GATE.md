@@ -16,14 +16,13 @@
 | G10 Verification | MET | `scripts/verify.sh --names "<28 proof tests>"` exited 0 (`RESULT: ALL CHECKS PASSED`; 28/28 `FOUND`; backend 420/420; frontend 127/127, lint, typecheck, build) |
 | S1 CI | MET | `.github/workflows/ci.yml:1-51` + `.github/dependabot.yml:1-16` |
 | S2 Audit events | MET | `AuditEventTest.{enablingRemindersWritesOneEventWithActor,archiveAndDefinitionChangeWriteEvents}` PASS (`AuditEventStore.java:37-51`) |
-| S3 Backups | NOT MET | `docs/runbooks/BACKUP.md` exists (`pg_dump`/`pg_restore` + monthly schedule), pending founder's first recorded scratch restore test after deploy |
+| S3 Backups | MET | `docs/runbooks/BACKUP.md:91-94` (`followwise-20261215-140525.dump`, `postgres:17`, restored `V11` `success=t` on 2026-12-15) |
 | S4 Export & delete | MET | `WorkspaceDeletionTest.deletionRemovesEveryRowAndStorageObject`, `WorkspaceExportTest.exportContainsOnlyOwnWorkspaceData`, `LandingLegal.test.tsx`, `RegisterGate.test.tsx` (`"requires invite code and terms checkbox"`) PASS |
 | S5 Sender domain | NOT VERIFIED | Custom Brevo domain (SPF/DKIM/DMARC) to be verified by founder in Brevo dashboard before inviting external users |
 | S6 Error monitoring | NOT MET | Not yet configured (scheduled as Phase 3 ops task) |
 | S7 STATUS.md | MET | `docs/STATUS.md` is 146 lines, current (`Next task: Phase 3: live probes, restore test, and deploy`) |
 
 **NOT MET / NOT VERIFIED details:**
-- **S3 (`BACKUP.md` restore test):** Runbook and commands are in place; founder will run the first scratch restore test and record its date/result after deploy.
 - **S5 (Brevo sender domain):** Founder dashboard check; not verifiable from repository.
 - **S6 (Error monitoring):** Scheduled as a Phase 3 ops task; not blocking private-beta deploy with invite-only gate.
 
