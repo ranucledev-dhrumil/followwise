@@ -1,0 +1,4 @@
+# Decisions for PLAN-0028 (authored by the orchestrator; the planner must not copy or change this text)
+Executor step: append the row below to README section 14.1 verbatim after D-125.
+
+| D-126 | Workspace data export and deletion (Flyway V15, Audit PLAN-D: M7): `GET /api/workspaces/{id}/export` (OWNER only; STAFF/PORTAL_USER 403, non-member 404; `Cache-Control: private, no-store`) exports workspace metadata, apps, parties, records, ledger entries, document requests, and document metadata (no `storage_key`, password hashes, or tokens). `DELETE /api/workspaces/{id}` (OWNER only) sets `SET LOCAL app.workspace_deletion = 'on'` inside one transaction (permitted only for `DELETE` in the 4 immutability trigger functions via V15), deletes all workspace rows in FK order, and deletes all non-purged document objects from `DocumentStorage` after commit. | Satisfies owner data portability and complete workspace deletion while preserving immutability during normal operation. |
