@@ -17,6 +17,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [workspaceName, setWorkspaceName] = useState("");
   const [inviteCode, setInviteCode] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -36,6 +37,11 @@ export default function RegisterPage() {
       return;
     }
 
+    if (!termsAccepted) {
+      setError("Please accept the Terms of Service and Privacy Policy.");
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await fetch("/api/auth/register", {
@@ -46,6 +52,8 @@ export default function RegisterPage() {
           password,
           workspaceName: workspaceName.trim() || undefined,
           inviteCode: inviteCode.trim() || undefined,
+          termsAccepted: true,
+          termsVersion: "2026-12",
         }),
       });
 
@@ -147,6 +155,29 @@ export default function RegisterPage() {
             onChange={(e) => setInviteCode(e.target.value)}
             className="min-h-[44px] h-11"
           />
+        </div>
+
+        <div className="flex items-start gap-2 pt-1">
+          <input
+            id="termsAccepted"
+            name="termsAccepted"
+            type="checkbox"
+            required
+            checked={termsAccepted}
+            onChange={(e) => setTermsAccepted(e.target.checked)}
+            className="mt-1 h-4 w-4 rounded border-[#E2E5EA] text-[#2F4BC0] focus:ring-[#2F4BC0]"
+          />
+          <Label htmlFor="termsAccepted" className="text-xs text-[#5B6472] leading-snug font-normal">
+            I agree to the{" "}
+            <Link href="/terms" className="text-[#2F4BC0] hover:underline">
+              Terms of Service
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className="text-[#2F4BC0] hover:underline">
+              Privacy Policy
+            </Link>
+            .
+          </Label>
         </div>
 
         <Button

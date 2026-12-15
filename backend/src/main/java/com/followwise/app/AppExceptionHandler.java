@@ -21,7 +21,14 @@ public class AppExceptionHandler {
 
     @ExceptionHandler(AppConflictException.class)
     public ProblemDetail handleConflictException(AppConflictException ex) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        String detail = switch (ex.getConflictType() != null ? ex.getConflictType() : "") {
+            case "stale_version" -> "Version conflict";
+            case "app_archived" -> "App is archived";
+            case "limit_exceeded" -> "Workspace app limit reached";
+            case "version_limit" -> "Maximum definition versions reached";
+            default -> "Conflict";
+        };
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, detail);
         pd.setType(URI.create(ex.getConflictType()));
         pd.setTitle("Conflict");
         if (ex.getCurrentVersion() != null) {
@@ -32,14 +39,14 @@ public class AppExceptionHandler {
 
     @ExceptionHandler(AppNotFoundException.class)
     public ProblemDetail handleNotFoundException(AppNotFoundException ex) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Not found");
         pd.setTitle("Not Found");
         return pd;
     }
 
     @ExceptionHandler(AppBadRequestException.class)
     public ProblemDetail handleBadRequestException(AppBadRequestException ex) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid request");
         pd.setTitle("Bad Request");
         return pd;
     }

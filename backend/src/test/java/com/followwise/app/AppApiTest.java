@@ -594,7 +594,7 @@ class AppApiTest extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"templateKey\":\"rental-property-manager\",\"name\":\"Ok\",\"unknownKey\":\"bad\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value(containsString("unknown property")));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
 
         // Invalid timezone in create -> 422
         mockMvc.perform(post("/api/workspaces/" + workspace1Id + "/apps")
@@ -619,7 +619,7 @@ class AppApiTest extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"expectedVersion\":1,\"definition\":{},\"note\":\"" + longNote + "\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value(containsString("note must be at most 500 characters")));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
     }
 
     @Test
@@ -774,7 +774,7 @@ class AppApiTest extends AbstractIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.detail").value("maximum nesting depth exceeded"))
+                .andExpect(jsonPath("$.detail").value("Invalid request"))
                 .andExpect(jsonPath("$.trace").doesNotExist());
     }
 

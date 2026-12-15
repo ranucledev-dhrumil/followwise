@@ -74,7 +74,8 @@ public class BodySizeFilter extends OncePerRequestFilter {
 
         boolean isMutating = method.equalsIgnoreCase("POST")
                 || method.equalsIgnoreCase("PUT")
-                || method.equalsIgnoreCase("PATCH");
+                || method.equalsIgnoreCase("PATCH")
+                || method.equalsIgnoreCase("DELETE");
 
         boolean isAuthTarget = isMutating && uri.matches("^/api/auth/.*");
 

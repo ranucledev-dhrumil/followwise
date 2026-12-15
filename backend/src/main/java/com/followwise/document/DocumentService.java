@@ -169,7 +169,7 @@ public class DocumentService {
             long currentCount = documentRequestStore.countActiveByParty(workspaceId, appId, partyId);
             if (currentCount >= storageConfig.getMaxRequestsPerParty()) {
                 throw new DocumentConflictException("limit_exceeded",
-                        "Assigning this checklist would exceed max requests per party (" + storageConfig.getMaxRequestsPerParty() + ")");
+                        "Assigning this checklist would exceed max requests per party");
             }
 
             String label = item.path("label").asText();
@@ -344,7 +344,7 @@ public class DocumentService {
         }
 
         if (bytes.length > storageConfig.getMaxDocumentBytes()) {
-            throw new DocumentConflictException("limit_exceeded", "File size exceeds limit (" + storageConfig.getMaxDocumentBytes() + " bytes)");
+            throw new DocumentConflictException("limit_exceeded", "File size exceeds limit");
         }
 
         // Pre-check identical re-upload outside transaction: skip put and return 200
@@ -409,17 +409,17 @@ public class DocumentService {
 
                 // Check every D-99 limit
                 if (bytes.length > storageConfig.getMaxDocumentBytes()) {
-                    throw new DocumentConflictException("limit_exceeded", "File size exceeds limit (" + storageConfig.getMaxDocumentBytes() + " bytes)");
+                    throw new DocumentConflictException("limit_exceeded", "File size exceeds limit");
                 }
 
                 long currentVersions = documentStore.countVersionsByRequest(workspaceId, appId, requestId);
                 if (currentVersions >= storageConfig.getMaxVersionsPerRequest()) {
-                    throw new DocumentConflictException("limit_exceeded", "Max versions per request reached (" + storageConfig.getMaxVersionsPerRequest() + ")");
+                    throw new DocumentConflictException("limit_exceeded", "Max versions per request reached");
                 }
 
                 long totalDocsInApp = documentStore.countTotalDocuments(workspaceId, appId);
                 if (totalDocsInApp >= storageConfig.getMaxDocumentsPerApp()) {
-                    throw new DocumentConflictException("limit_exceeded", "Max documents per app reached (" + storageConfig.getMaxDocumentsPerApp() + ")");
+                    throw new DocumentConflictException("limit_exceeded", "Max documents per app reached");
                 }
 
                 long appStorageBytes = documentStore.sumStorageBytesApp(workspaceId, appId);

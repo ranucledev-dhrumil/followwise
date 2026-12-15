@@ -178,11 +178,12 @@ public class LedgerStore {
                 .single();
     }
 
-    public Optional<LedgerEntry> findByIdempotencyKey(UUID appId, UUID idempotencyKey) {
+    public Optional<LedgerEntry> findByIdempotencyKey(UUID workspaceId, UUID appId, UUID idempotencyKey) {
         return jdbcClient.sql("""
                 SELECT * FROM ledger_entries
-                WHERE app_id = :aid AND idempotency_key = :key
+                WHERE workspace_id = :wid AND app_id = :aid AND idempotency_key = :key
                 """)
+                .param("wid", workspaceId)
                 .param("aid", appId)
                 .param("key", idempotencyKey)
                 .query(ENTRY_ROW_MAPPER)

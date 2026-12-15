@@ -104,6 +104,7 @@ public class ReminderEventStore {
     }
 
     public boolean existsEvent(
+            UUID workspaceId,
             UUID appId,
             String ruleId,
             UUID subjectId,
@@ -113,13 +114,15 @@ public class ReminderEventStore {
     ) {
         return jdbcClient.sql("""
                 SELECT 1 FROM reminder_events
-                WHERE app_id = :aid
+                WHERE workspace_id = :wid
+                  AND app_id = :aid
                   AND rule_id = :ruleId
                   AND COALESCE(subject_id, '00000000-0000-0000-0000-000000000000'::uuid) = COALESCE(:subjectId::uuid, '00000000-0000-0000-0000-000000000000'::uuid)
                   AND recipient_kind = :recipientKind
                   AND COALESCE(recipient_user_id, '00000000-0000-0000-0000-000000000000'::uuid) = COALESCE(:recipientUserId::uuid, '00000000-0000-0000-0000-000000000000'::uuid)
                   AND scheduled_for = :scheduledFor
                 """)
+                .param("wid", workspaceId)
                 .param("aid", appId)
                 .param("ruleId", ruleId)
                 .param("subjectId", subjectId)
@@ -131,15 +134,17 @@ public class ReminderEventStore {
                 .isPresent();
     }
 
-    public long countQueuedPartyToday(UUID appId, UUID partyId, LocalDate appLocalToday, String timezone) {
+    public long countQueuedPartyToday(UUID workspaceId, UUID appId, UUID partyId, LocalDate appLocalToday, String timezone) {
         return jdbcClient.sql("""
                 SELECT count(*) FROM reminder_events
-                WHERE app_id = :aid
+                WHERE workspace_id = :wid
+                  AND app_id = :aid
                   AND party_id = :partyId
                   AND recipient_kind = 'PARTY'
                   AND status = 'QUEUED'
                   AND (created_at AT TIME ZONE :tz)::date = :appLocalToday
                 """)
+                .param("wid", workspaceId)
                 .param("aid", appId)
                 .param("partyId", partyId)
                 .param("tz", timezone)
@@ -148,15 +153,17 @@ public class ReminderEventStore {
                 .single();
     }
 
-    public long countQueuedOwnerToday(UUID appId, UUID recipientUserId, LocalDate appLocalToday, String timezone) {
+    public long countQueuedOwnerToday(UUID workspaceId, UUID appId, UUID recipientUserId, LocalDate appLocalToday, String timezone) {
         return jdbcClient.sql("""
                 SELECT count(*) FROM reminder_events
-                WHERE app_id = :aid
+                WHERE workspace_id = :wid
+                  AND app_id = :aid
                   AND recipient_user_id = :userId
                   AND recipient_kind = 'OWNER'
                   AND status = 'QUEUED'
                   AND (created_at AT TIME ZONE :tz)::date = :appLocalToday
                 """)
+                .param("wid", workspaceId)
                 .param("aid", appId)
                 .param("userId", recipientUserId)
                 .param("tz", timezone)

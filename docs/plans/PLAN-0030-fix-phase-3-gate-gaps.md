@@ -1,8 +1,8 @@
 # PLAN-0030: Fix all Phase 3 gate gaps (G1, G2, G3, G5, G6, G7, G9, S1, S3, S4)
 
-Status: APPROVED        <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
+Status: DONE        <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
 Phase / step: Phase 3 readiness — close all NOT MET gates from PHASE3-GATE.md
-Author: Gemini 4 Hydrogen (Orchestrator)   Executor: (model that executed)
+Author: Gemini 4 Hydrogen (Orchestrator)   Executor: Gemini 4 Hydrogen
 Branch: plan-0030 (created by the founder from main after merging plan-0029)
 
 ## Goal
@@ -72,10 +72,10 @@ Fix every `NOT MET` gate identified by `PLAN-0029` so `bash scripts/verify.sh --
 - `bash scripts/verify.sh --names "registrationRejectedWithoutValidInviteCode registrationDisabledWhenNoInviteCodesConfigured globalUserCapEnforced hourlyRegistrationCapEnforced registrationStoresTermsVersionAndTime everyWriteEndpointHasABodyLimit authEndpointsReturn413ForOversizedAndChunkedBodies loginThrottledPerIpBeforeAccountLock spoofedForwardedForFromUntrustedPeerIsIgnored otherIpUnaffected registerAndForgotPasswordThrottled rlsEnabledOnAllPublicTables anonAndAuthenticatedCannotSelectAnyPublicTable ownerRoleStillReadsAndWritesAfterRls everyEndpointRequiresAuthenticationExceptAllowlist workspaceScopedEndpointsHideOtherWorkspaces portalUserIsForbiddenEverywhereInWorkspaceScope everyTenantTableQueryIsScopedOrAllowlisted noExceptionMessageBuiltFromParameters noRawExceptionMessageReachesResponses queryParametersAndPathVariablesNeverEchoed lastErrorNeverContainsRecipientAddress prodProfileHasSafeDefaults enablingRemindersWritesOneEventWithActor archiveAndDefinitionChangeWriteEvents deletionRemovesEveryRowAndStorageObject exportContainsOnlyOwnWorkspaceData"` exits 0 (`RESULT: ALL CHECKS PASSED`)
 
 ## Acceptance criteria
-- [ ] All 28 proof tests exist (`FOUND`) and pass
-- [ ] `WARN ... getMessage() uses to review` is 0 or parser-only
-- [ ] `INCIDENT.md`, `BACKUP.md`, and `.github/dependabot.yml` exist
-- [ ] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
+- [x] All 28 proof tests exist (`FOUND`) and pass
+- [x] `WARN ... getMessage() uses to review` is 0 or parser-only (`PASS no exception text copied outside parsers/logs`)
+- [x] `INCIDENT.md`, `BACKUP.md`, and `.github/dependabot.yml` exist
+- [x] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
 
 ## Risks and assumptions
 - Existing tests that assert specific `400` or `409` detail text may need alignment if they checked dynamic strings; keep assertions strict and fixed-text.
@@ -89,7 +89,21 @@ Fix every `NOT MET` gate identified by `PLAN-0029` so `bash scripts/verify.sh --
 ---
 ## Execution report (executor fills)
 - What was done:
+  - **Slice 0 (`G1`, `G2`, `G3`, `G5`, `G6`)**: Created Flyway `V16__terms_acceptance.sql` adding `terms_version` and `terms_accepted_at` to `users`; updated `User.java`, `RegisterRequest.java`, and `AuthService.java` (storing `termsVersion` defaulting to `"2026-12"` and `termsAcceptedAt = now`, rejecting `termsAccepted = false`, throwing `RateLimitExceededException` 429 on login throttle). Added `DELETE` to `BodySizeFilter.isMutating`. Added `accessService.requirePermission(...)` before payload parsing in `AppController`, `PartyController`, `RecordController`, `LedgerController`, and `DocumentController`. Scoped `LedgerStore.findByIdempotencyKey` and `ReminderEventStore.{existsEvent,countQueuedPartyToday,countQueuedOwnerToday}` by `workspace_id` and updated callers (`LedgerService`, `ReminderEngineService`, `ReminderApiTest`), plus added `"DocumentStore.java#documents"` (`D-99` global storage cap) to `TenantScopeGuardTest.ALLOWLIST`. Aligned `SignupGateAndRateLimitTest.loginThrottledByIpBeforeAccountLockout` to expect 429 on attempts 5-6.
+  - **Slice 1 (`G7`)**: Replaced the 5 `+`-concatenated exception messages in `DocumentService.java` with fixed text. Created `GlobalParameterExceptionHandler.java` (`@Order(Ordered.HIGHEST_PRECEDENCE)`) returning fixed `detail: "Invalid request parameter"` and `instance: "/api/error"` on `MethodArgumentTypeMismatchException`. Replaced all `ex.getMessage()` calls across all 7 `*ExceptionHandler` classes (`App`, `Document`, `Auth`, `Ledger`, `Party`, `Reminder`, `Workspace`) with fixed-text messages/switches. Aligned legacy `400 Bad Request` `$.detail` assertions in `AppApiTest`, `DashboardApiTest`, `DocumentApiTest`, and `PartyApiTest` to `"Invalid request"`.
+  - **Slice 2 (`S4`, `G9`, `S3`, `S1`, OpenAPI, docs)**: Added required Terms & Privacy checkbox to `frontend/src/app/(auth)/register/page.tsx` sending `termsAccepted: true, termsVersion: "2026-12"`. Created `docs/runbooks/INCIDENT.md`, `docs/runbooks/BACKUP.md`, and `.github/dependabot.yml`. Regenerated `docs/api/openapi.json` and `frontend/src/lib/api/schema.ts`, and updated `docs/STATUS.md`.
 - Files changed (grouped by slice):
+  - Slice 0: `backend/src/main/resources/db/migration/V16__terms_acceptance.sql`, `backend/src/main/java/com/followwise/identity/{User,RegisterRequest,AuthService}.java`, `backend/src/main/java/com/followwise/app/BodySizeFilter.java`, `backend/src/main/java/com/followwise/{app/AppController,party/PartyController,party/RecordController,ledger/LedgerController,document/DocumentController}.java`, `backend/src/main/java/com/followwise/{ledger/LedgerStore,ledger/LedgerService,reminder/ReminderEventStore,reminder/ReminderEngineService}.java`, `backend/src/test/java/com/followwise/{security/TenantScopeGuardTest,identity/SignupGateAndRateLimitTest,reminder/ReminderApiTest}.java`
+  - Slice 1: `backend/src/main/java/com/followwise/document/DocumentService.java`, `backend/src/main/java/com/followwise/security/GlobalParameterExceptionHandler.java`, `backend/src/main/java/com/followwise/{app/AppExceptionHandler,document/DocumentExceptionHandler,identity/AuthExceptionHandler,ledger/LedgerExceptionHandler,party/PartyExceptionHandler,reminder/ReminderExceptionHandler,workspace/WorkspaceExceptionHandler}.java`, `backend/src/test/java/com/followwise/{app/AppApiTest,app/DashboardApiTest,document/DocumentApiTest,party/PartyApiTest}.java`
+  - Slice 2: `frontend/src/app/(auth)/register/page.tsx`, `docs/runbooks/INCIDENT.md`, `docs/runbooks/BACKUP.md`, `.github/dependabot.yml`, `docs/api/openapi.json`, `frontend/src/lib/api/schema.ts`, `docs/STATUS.md`, `docs/plans/PLAN-0030-fix-phase-3-gate-gaps.md`
 - Commands run and results (no git commands):
-- Deviations from the plan:
-- Follow-ups or new risks:
+  - `cd backend; mvn test "-Dtest=OpenApiExportTest" "-Dopenapi.export=true"` -> exited 0 (`Tests run: 1, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`)
+  - `cd frontend; npm.cmd run api:types` -> exited 0 (`../docs/api/openapi.json -> src/lib/api/schema.ts [1.1s]`)
+  - `& "C:\Program Files\Git\bin\bash.exe" scripts/verify.sh --names "registrationRejectedWithoutValidInviteCode registrationDisabledWhenNoInviteCodesConfigured globalUserCapEnforced hourlyRegistrationCapEnforced registrationStoresTermsVersionAndTime everyWriteEndpointHasABodyLimit authEndpointsReturn413ForOversizedAndChunkedBodies loginThrottledPerIpBeforeAccountLock spoofedForwardedForFromUntrustedPeerIsIgnored otherIpUnaffected registerAndForgotPasswordThrottled rlsEnabledOnAllPublicTables anonAndAuthenticatedCannotSelectAnyPublicTable ownerRoleStillReadsAndWritesAfterRls everyEndpointRequiresAuthenticationExceptAllowlist workspaceScopedEndpointsHideOtherWorkspaces portalUserIsForbiddenEverywhereInWorkspaceScope everyTenantTableQueryIsScopedOrAllowlisted noExceptionMessageBuiltFromParameters noRawExceptionMessageReachesResponses queryParametersAndPathVariablesNeverEchoed lastErrorNeverContainsRecipientAddress prodProfileHasSafeDefaults enablingRemindersWritesOneEventWithActor archiveAndDefinitionChangeWriteEvents deletionRemovesEveryRowAndStorageObject exportContainsOnlyOwnWorkspaceData"` -> exited 0:
+    - Static checks: all PASS (`branch: plan-0030`, `PASS no exception text copied outside parsers/logs`, `PASS no @Transactional in controllers`, `PASS migrations contiguous`, `PASS decision log contiguous`, `PASS no duplicate decision IDs`, `PASS STATUS has Next task`)
+    - Required test names: all 28 `FOUND`
+    - Backend tests: `Tests run: 420, Failures: 0, Errors: 0, Skipped: 0`, `PASS backend suite green`
+    - Frontend: `PASS lint`, `PASS typecheck`, `Tests 127 passed (127)`, `PASS frontend tests`, `PASS build`, `WARN schema.ts differs from generated (commit it or regenerate)` (uncommitted `schema.ts` change on branch)
+    - `RESULT: ALL CHECKS PASSED`
+- Deviations from the plan: Also set `pd.setInstance(URI.create("/api/error"))` in `GlobalParameterExceptionHandler` so Spring's default `ProblemDetail.instance` does not echo invalid path variable strings in `SecretMarkerTest`. Updated `ReminderApiTest.java:1330` for the new `workspaceId` parameter on `ReminderEventStore.countQueuedPartyToday`, and aligned legacy `400` `$.detail` assertions in `AppApiTest`, `DashboardApiTest`, `DocumentApiTest`, `PartyApiTest`, and `SignupGateAndRateLimitTest` per Risks.
+- Follow-ups or new risks: Founder ops items remaining: Phase 3 live probes, first live `pg_dump` + scratch `pg_restore` recorded in `docs/runbooks/BACKUP.md`, custom Brevo sender domain (`S5`), and error monitoring (`S6`).

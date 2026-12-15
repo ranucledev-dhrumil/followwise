@@ -219,22 +219,22 @@ class DashboardApiTest extends AbstractIntegrationTest {
         mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps/" + appId + "/dashboard?month=" + min25)
                         .header("Authorization", "Bearer " + ownerToken))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("month out of range"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
         mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps/" + appId + "/dashboard?month=" + max25)
                         .header("Authorization", "Bearer " + ownerToken))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("month out of range"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
 
         // 6. Malformed month format -> 400
         mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps/" + appId + "/dashboard?month=invalid")
                         .header("Authorization", "Bearer " + ownerToken))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("invalid month format"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
 
         mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps/" + appId + "/dashboard?month=2024-13")
                         .header("Authorization", "Bearer " + ownerToken))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("invalid month format"));
+                .andExpect(jsonPath("$.detail").value("Invalid request"));
     }
 
     @Test
