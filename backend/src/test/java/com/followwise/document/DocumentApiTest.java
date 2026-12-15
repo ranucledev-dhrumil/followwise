@@ -1616,7 +1616,7 @@ class DocumentApiTest extends AbstractIntegrationTest {
         mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps/" + app1Id + "/document-requests?status=unknown")
                         .header("Authorization", "Bearer " + ownerToken))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("Invalid status filter: unknown"));
+                .andExpect(jsonPath("$.detail").value("Invalid status filter"));
 
         // Invalid expiringWithinDays -> 400 (boundary 366)
         mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps/" + app1Id + "/document-requests?expiringWithinDays=366")

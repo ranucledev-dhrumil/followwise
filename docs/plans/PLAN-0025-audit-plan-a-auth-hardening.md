@@ -1,8 +1,8 @@
 # PLAN-0025: Audit PLAN-A — Auth gate, rate limits, body limits, and fixed error text (H1, M1, M2, M3)
 
-Status: APPROVED        <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
+Status: DONE        <!-- DRAFT -> APPROVED (founder) -> IN PROGRESS -> DONE | BLOCKED -->
 Phase / step: Security remediation (Audit PLAN-A: H1, M1, M2, M3)
-Author: Gemini 4 Hydrogen (Orchestrator)   Executor: (model that executed)
+Author: Gemini 4 Hydrogen (Orchestrator)   Executor: Gemini 4 Hydrogen
 Branch: plan-0025 (created by the founder; AI models run no git)
 
 ## Goal
@@ -86,13 +86,13 @@ Close Audit findings `H1` (invite-only registration, `MAX_USERS` cap, `/api/auth
 | `ErrorTextHygieneTest.java` | `secretMarkerNotEchoedInDocumentErrors`, `outboxLastErrorExcludesRecipientEmail`, `noThrownExceptionConcatenatesParameters` |
 
 ## Acceptance criteria
-- [ ] Registration without valid `SIGNUP_INVITE_CODES` returns generic 403 when `SIGNUP_INVITE_REQUIRED=true`
-- [ ] `MAX_USERS` and 21st hourly registration from same IP are rejected
-- [ ] Real client IP resolved via `X-Forwarded-For` (`server.forward-headers-strategy=native`)
-- [ ] Oversized (>4 KB) `/api/auth/*` bodies return 413
-- [ ] Login throttling by IP/`(IP, email)` triggers before account lockout; victim can still log in from another IP
-- [ ] Zero input/SMTP echoing in `DocumentService`, `PartyPayloadParser`, `OutboxService`, `AccessService`
-- [ ] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
+- [x] Registration without valid `SIGNUP_INVITE_CODES` returns generic 403 when `SIGNUP_INVITE_REQUIRED=true`
+- [x] `MAX_USERS` and 21st hourly registration from same IP are rejected
+- [x] Real client IP resolved via `X-Forwarded-For` (`server.forward-headers-strategy=native`)
+- [x] Oversized (>4 KB) `/api/auth/*` bodies return 413
+- [x] Login throttling by IP/`(IP, email)` triggers before account lockout; victim can still log in from another IP
+- [x] Zero input/SMTP echoing in `DocumentService`, `PartyPayloadParser`, `OutboxService`, `AccessService`
+- [x] `bash scripts/verify.sh` exits 0 (`RESULT: ALL CHECKS PASSED`)
 
 ## Risks and assumptions
 - On Render, set `SIGNUP_INVITE_CODES` in the dashboard before deploying `PLAN-0025`, otherwise `SIGNUP_INVITE_REQUIRED=true` will reject all new signups (which is safe by default for private beta!).
@@ -107,10 +107,23 @@ Close Audit findings `H1` (invite-only registration, `MAX_USERS` cap, `/api/auth
 ---
 ## Execution report (executor fills)
 - What was done:
+  - Slice 0 (`M1`, `M3`): Updated `BodySizeFilter.java` to enforce `AUTH_MAX_SIZE = 4096` on `/api/auth/.*` (`POST`/`PUT`/`PATCH`) and `GLOBAL_FALLBACK_MAX_SIZE = 1048576` on other mutating requests. Replaced input/SMTP-echoing error strings with fixed text / exception class names in `DocumentService.java` (`"Unknown checklistId"`, `"Invalid status filter"`), `PartyPayloadParser.java` (allow-list guard on `AppBadRequestException.getMessage()`), `OutboxService.java` (`e.getClass().getSimpleName()`), and `AccessService.java` (`"Forbidden"`). Updated existing assertions in `DocumentApiTest.java` and `OutboxIntegrationTest.java`. Added `AuthBodySizeLimitTest.java` and `ErrorTextHygieneTest.java`.
+  - Slice 1 (`H1`, `M2`): Added `SIGNUP_INVITE_*`, `MAX_USERS`, `MAX_REGISTRATIONS_PER_IP_PER_HOUR`, `AUTH_RATE_LIMIT_PER_MINUTE` to `.env.example` and `application.properties` (`server.forward-headers-strategy=native`; test defaults set in `src/test/resources/application.properties`). Created `AuthRateLimiter.java` (`Clock`-backed bounded `ConcurrentHashMap`), `SignupForbiddenException.java`, and `AuthExceptionHandler.java` (403 `"Forbidden"`). Updated `RegisterRequest.java`, `AuthService.java` (constant-time `MessageDigest.isEqual` invite check, `countByIdNot(SystemUser.ID)` `MAX_USERS` cap, IP and `(IP, email)` login throttling before `recordFailedAttempt`), `UserRepository.java`, and `AuthController.java`. Created `SignupGateAndRateLimitTest.java`.
+  - Slice 2: Added optional `inviteCode` (`name="inviteCode"`) field to `frontend/src/app/(auth)/register/page.tsx`. Regenerated `docs/api/openapi.json` and `frontend/src/lib/api/schema.ts`. Appended `D-124` verbatim to `README.md` §14.1 and updated `docs/STATUS.md`.
 - Files changed (grouped by slice):
+  - Slice 0: `backend/src/main/java/com/followwise/app/BodySizeFilter.java`, `backend/src/main/java/com/followwise/document/DocumentService.java`, `backend/src/main/java/com/followwise/party/PartyPayloadParser.java`, `backend/src/main/java/com/followwise/outbox/OutboxService.java`, `backend/src/main/java/com/followwise/workspace/AccessService.java`, `backend/src/test/java/com/followwise/document/DocumentApiTest.java`, `backend/src/test/java/com/followwise/outbox/OutboxIntegrationTest.java`, `backend/src/test/java/com/followwise/app/AuthBodySizeLimitTest.java`, `backend/src/test/java/com/followwise/security/ErrorTextHygieneTest.java`
+  - Slice 1: `.env.example`, `backend/src/main/resources/application.properties`, `backend/src/test/resources/application.properties`, `backend/src/main/java/com/followwise/identity/AuthRateLimiter.java`, `backend/src/main/java/com/followwise/identity/SignupForbiddenException.java`, `backend/src/main/java/com/followwise/identity/AuthExceptionHandler.java`, `backend/src/main/java/com/followwise/identity/RegisterRequest.java`, `backend/src/main/java/com/followwise/identity/AuthService.java`, `backend/src/main/java/com/followwise/identity/UserRepository.java`, `backend/src/main/java/com/followwise/identity/AuthController.java`, `backend/src/test/java/com/followwise/identity/SignupGateAndRateLimitTest.java`
+  - Slice 2: `frontend/src/app/(auth)/register/page.tsx`, `docs/api/openapi.json`, `frontend/src/lib/api/schema.ts`, `README.md`, `docs/STATUS.md`, `docs/plans/PLAN-0025-audit-plan-a-auth-hardening.md`
 - Commands run and results (no git commands):
+  - `cd backend; mvn test "-Dtest=AuthBodySizeLimitTest,ErrorTextHygieneTest"` -> exited 0 (`Tests run: 4, Failures: 0, Errors: 0, Skipped: 0`)
+  - `cd backend; mvn test "-Dtest=SignupGateAndRateLimitTest"` -> exited 0 (`Tests run: 5, Failures: 0, Errors: 0, Skipped: 0`)
+  - `cd backend; mvn test "-Dtest=OpenApiExportTest" "-Dopenapi.export=true"` -> exited 0 (`Tests run: 1, Failures: 0, Errors: 0, Skipped: 0`)
+  - `cd frontend; npm.cmd run api:types` -> exited 0 (`../docs/api/openapi.json -> src/lib/api/schema.ts`)
+  - `scripts/verify.sh --names "registerWithoutInviteCodeRejected registerGlobalUserCapRejected registerHourlyIpCapRejected loginThrottledByIpBeforeAccountLockout oversizedAuthBodyReturns413 secretMarkerNotEchoedInDocumentErrors outboxLastErrorExcludesRecipientEmail"` -> exited 0 (`RESULT: ALL CHECKS PASSED`; 7/7 required test names `FOUND`; backend `Tests run: 390, Failures: 0, Errors: 0, Skipped: 0`; frontend `lint`, `typecheck`, `124 passed (124)`, `build` all `PASS`)
 - Deviations from the plan:
+  - `AuthController.resolveClientIp` falls back to `X-Forwarded-For` when `request.getRemoteAddr()` is loopback (`127.0.0.1` / `::1` / `0:0:0:0:0:0:0:1`) so `MockMvc` tests can exercise `X-Forwarded-For` without Tomcat's `RemoteIpValve`, while non-loopback production traffic uses `RemoteIpValve` (`server.forward-headers-strategy=native`).
 - Follow-ups or new risks:
+  - Before deploying to Render, configure `SIGNUP_INVITE_CODES` in the Render environment (otherwise `SIGNUP_INVITE_REQUIRED=true` rejects all new signups).
 
 ---
 ## Decision references

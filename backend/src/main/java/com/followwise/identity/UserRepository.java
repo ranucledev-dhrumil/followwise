@@ -15,6 +15,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     boolean existsByEmail(String email);
 
+    long countByIdNot(UUID id);
+
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE User u SET u.failedAttempts = u.failedAttempts + 1, u.lockedUntil = CASE WHEN (u.failedAttempts + 1 >= 5) THEN :lockUntil ELSE u.lockedUntil END, u.updatedAt = :now WHERE u.id = :id")
     int recordFailedAttempt(@Param("id") UUID id, @Param("lockUntil") Instant lockUntil, @Param("now") Instant now);

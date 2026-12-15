@@ -105,7 +105,7 @@ class OutboxIntegrationTest extends AbstractIntegrationTest {
         EmailOutbox afterAttempt1 = outboxRepository.findById(outboxId).orElseThrow();
         assertThat(afterAttempt1.getAttempts()).isEqualTo(1);
         assertThat(afterAttempt1.getStatus()).isEqualTo(EmailOutbox.STATUS_QUEUED);
-        assertThat(afterAttempt1.getLastError()).isEqualTo("SMTP connection refused");
+        assertThat(afterAttempt1.getLastError()).isEqualTo("RuntimeException");
         assertThat(afterAttempt1.getBodyText()).isEqualTo("secret-link-123");
         assertThat(afterAttempt1.getSendAfter()).isAfter(now);
 
@@ -121,7 +121,7 @@ class OutboxIntegrationTest extends AbstractIntegrationTest {
         assertThat(afterAttempt5.getAttempts()).isEqualTo(5);
         assertThat(afterAttempt5.getStatus()).isEqualTo(EmailOutbox.STATUS_FAILED);
         assertThat(afterAttempt5.getBodyText()).isEqualTo("[redacted]");
-        assertThat(afterAttempt5.getLastError()).isEqualTo("SMTP connection refused");
+        assertThat(afterAttempt5.getLastError()).isEqualTo("RuntimeException");
     }
 
     @Test

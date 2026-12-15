@@ -16,6 +16,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -35,9 +37,19 @@ public class AuthService {
     private final JwtProperties jwtProperties;
     private final AuthTokenService authTokenService;
     private final OutboxRepository outboxRepository;
+    private final AuthRateLimiter authRateLimiter;
 
     @Value("${app.base-url:}")
     private String appBaseUrl;
+
+    @Value("${app.auth.signup-invite-required:true}")
+    private boolean signupInviteRequired;
+
+    @Value("${app.auth.signup-invite-codes:}")
+    private String signupInviteCodes;
+
+    @Value("${app.auth.max-users:50}")
+    private long maxUsers;
 
     public AuthService(UserRepository userRepository,
                        WorkspaceRepository workspaceRepository,
@@ -47,7 +59,8 @@ public class AuthService {
                        TokenService tokenService,
                        JwtProperties jwtProperties,
                        AuthTokenService authTokenService,
-                       OutboxRepository outboxRepository) {
+                       OutboxRepository outboxRepository,
+                       AuthRateLimiter authRateLimiter) {
         this.userRepository = userRepository;
         this.workspaceRepository = workspaceRepository;
         this.membershipRepository = membershipRepository;
@@ -57,10 +70,39 @@ public class AuthService {
         this.jwtProperties = jwtProperties;
         this.authTokenService = authTokenService;
         this.outboxRepository = outboxRepository;
+        this.authRateLimiter = authRateLimiter;
+    }
+
+    public void setSignupInviteRequired(boolean signupInviteRequired) {
+        this.signupInviteRequired = signupInviteRequired;
+    }
+
+    public void setSignupInviteCodes(String signupInviteCodes) {
+        this.signupInviteCodes = signupInviteCodes;
+    }
+
+    public void setMaxUsers(long maxUsers) {
+        this.maxUsers = maxUsers;
     }
 
     @Transactional
     public AuthResult register(RegisterRequest request) {
+        return register(request, "127.0.0.1");
+    }
+
+    @Transactional
+    public AuthResult register(RegisterRequest request, String clientIp) {
+        authRateLimiter.checkAuthBurst(clientIp);
+        authRateLimiter.checkRegistrationIpHourly(clientIp);
+
+        if (signupInviteRequired && !isValidInviteCode(request.inviteCode())) {
+            throw new SignupForbiddenException();
+        }
+
+        if (userRepository.countByIdNot(SystemUser.ID) >= maxUsers) {
+            throw new SignupForbiddenException();
+        }
+
         String normalizedEmail = normalizeEmail(request.email());
         passwordService.validatePassword(request.password());
 
@@ -125,11 +167,23 @@ public class AuthService {
 
     @Transactional(noRollbackFor = InvalidCredentialsException.class)
     public AuthResult login(LoginRequest request) {
+        return login(request, "127.0.0.1");
+    }
+
+    @Transactional(noRollbackFor = InvalidCredentialsException.class)
+    public AuthResult login(LoginRequest request, String clientIp) {
+        authRateLimiter.checkAuthBurst(clientIp);
         String normalizedEmail = normalizeEmail(request.email());
         Instant now = Instant.now();
 
+        if (authRateLimiter.isLoginThrottled(clientIp, normalizedEmail)) {
+            passwordService.runDummyMatch(request.password());
+            throw new InvalidCredentialsException();
+        }
+
         Optional<User> userOpt = userRepository.findByEmail(normalizedEmail);
         if (userOpt.isEmpty() || SystemUser.ID.equals(userOpt.get().getId())) {
+            authRateLimiter.recordLoginFailure(clientIp, normalizedEmail);
             passwordService.runDummyMatch(request.password());
             throw new InvalidCredentialsException();
         }
@@ -137,14 +191,17 @@ public class AuthService {
         User user = userOpt.get();
 
         if (user.getLockedUntil() != null && user.getLockedUntil().isAfter(now)) {
+            authRateLimiter.recordLoginFailure(clientIp, normalizedEmail);
             throw new InvalidCredentialsException();
         }
 
         if (!passwordService.matches(request.password(), user.getPasswordHash())) {
+            authRateLimiter.recordLoginFailure(clientIp, normalizedEmail);
             userRepository.recordFailedAttempt(user.getId(), now.plus(Duration.ofMinutes(15)), now);
             throw new InvalidCredentialsException();
         }
 
+        authRateLimiter.resetLoginFailure(clientIp, normalizedEmail);
         if (user.getFailedAttempts() > 0 || user.getLockedUntil() != null) {
             userRepository.resetFailedAttempts(user.getId(), now);
         }
@@ -165,6 +222,24 @@ public class AuthService {
         refreshTokenRepository.save(refreshToken);
 
         return new AuthResult(accessToken, rawRefreshToken, user.getId(), user.getEmail());
+    }
+
+    private boolean isValidInviteCode(String provided) {
+        if (provided == null || provided.isBlank() || signupInviteCodes == null || signupInviteCodes.isBlank()) {
+            return false;
+        }
+        byte[] candidateBytes = provided.trim().getBytes(StandardCharsets.UTF_8);
+        boolean matched = false;
+        for (String code : signupInviteCodes.split(",")) {
+            String trimmed = code.trim();
+            if (!trimmed.isEmpty()) {
+                byte[] expectedBytes = trimmed.getBytes(StandardCharsets.UTF_8);
+                if (MessageDigest.isEqual(candidateBytes, expectedBytes)) {
+                    matched = true;
+                }
+            }
+        }
+        return matched;
     }
 
     @Transactional(noRollbackFor = InvalidCredentialsException.class)

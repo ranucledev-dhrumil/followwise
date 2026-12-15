@@ -51,7 +51,7 @@ public class OutboxService {
             } catch (Exception e) {
                 int attempts = item.getAttempts() + 1;
                 item.setAttempts(attempts);
-                item.setLastError(e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
+                item.setLastError(e.getClass().getSimpleName());
                 if (attempts >= 5) {
                     item.setStatus(EmailOutbox.STATUS_FAILED);
                     item.setBodyText("[redacted]");
