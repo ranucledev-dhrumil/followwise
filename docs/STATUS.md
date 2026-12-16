@@ -1,16 +1,16 @@
 # STATUS (single status log)
 
 Update this file at the end of every task. It is the first thing every model and the founder reads.
-Last updated: 2026-12-16 by Orchestrator (D-127 build-first sequencing)
+Last updated: 2026-12-16 by Gemini 4 Hydrogen (PLAN-0031)
 
 ## Current
 | Item | Value |
 |---|---|
 | Product version | **0.3.0** (Phase 2 complete; tag v0.3.0 to be created on main) |
 | Docs baseline | README v1.2 (decision log D-01 to D-127) |
-| Current phase | **Phase 3: Monitoring, Portal & hardening** |
-| Current step | Starting Phase 3 development (beta/feedback moved to Phase 7 per D-127) |
-| Next task | PLAN-0031: C1 support contact + S6 error monitoring, then Tenant/Client Portal |
+| Current phase | **Phase 3: Tenant/Client Portal & v1 hardening** |
+| Current step | Phase 3, step 3a complete (C1 + S6 engineering wiring); Tenant/Client Portal next |
+| Next task | PLAN-0032: Tenant/Client Portal (PORTAL_USER) |
 
 ## Version scheme
 - 0.x while building: 0.1.0 = Phase 0 done, 0.2.0 = Phase 1 done, 0.3.0 = Phase 2 done.
@@ -23,11 +23,11 @@ Last updated: 2026-12-16 by Orchestrator (D-127 build-first sequencing)
 | 0. Foundations | 0.1.0 | DONE | All 5 steps built; live on Render, Supabase, Vercel |
 | 1. Engine core | 0.2.0 | DONE | All 7 steps (1a through 1g) built; deploy rehearsal next |
 | 2. The two templates | 0.3.0 | DONE | Rental Property Manager, Client Document Tracker |
-| 3. Monitoring, Portal & hardening | 0.4.0 | IN PROGRESS | C1 support contact, S6 error monitoring, Tenant/Client Portal (`PORTAL_USER`), v1 hardening |
+| 3. Portal & v1 hardening | 0.4.0 | IN PROGRESS | Tenant/Client Portal (`PORTAL_USER`), v1 hardening |
 | 4. Third template + billing | 0.5.0 | NOT STARTED | Tutor / Class Manager + billing |
 | 5. AI interview | 0.6.0 | NOT STARTED | Provider chosen by benchmark (README 10.5) |
 | 6. Growth features | 0.7.0 | NOT STARTED | UK, SMS/WhatsApp, payments, mobile |
-| 7. Private beta & feedback | 1.0.0 | NOT STARTED | Custom Brevo domain (S5), Gate R, beta invites, user interviews, paid upgrades, legal review (D-127) |
+| 7. Private beta & feedback | 1.0.0 | NOT STARTED | C1 support email, S5 custom Brevo domain, S6 error monitoring, Gate R, beta invites, user interviews, paid upgrades, legal review (D-127) |
 
 ## Phase 0 steps
 - [x] 1. Accounts and repository
@@ -76,6 +76,7 @@ Phase 0 (`PLAN-0006`) and Phase 1 (`PLAN-0016`) live checks passed on Render, Su
 ## Task log
 | Date | Task | Done by | Result |
 |---|---|---|---|
+| 2026-12-16 | PLAN-0031: support contact config (C1) and Sentry error monitoring (S6) | Gemini 4 Hydrogen | Done |
 | 2026-12-16 | D-127: sidelined Phase 3 beta invites/interviews to continue development first (C1+S6, Tenant/Client Portal, Phase 4–5) | Orchestrator | Done |
 | 2026-12-16 | Phase 3 private beta approved (limited <=5 users, subject to C1–C5); added `docs/runbooks/PHASE-GATE-REVIEW.md` and scheduled S6 error monitoring by 2026-12-30 | Orchestrator | Done |
 | 2026-12-15 | PLAN-0030: fix all Phase 3 gate gaps (G1-G3, G5-G7, G9, S1, S3, S4) | Gemini 4 Hydrogen | Done |

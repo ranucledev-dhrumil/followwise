@@ -54,9 +54,38 @@ describe("LandingLegal", () => {
       screen.getByRole("heading", { name: "Terms of Service" })
     ).toBeInTheDocument();
     expect(screen.getByText(/Draft for legal review/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back to home" })).toHaveAttribute(
-      "href",
-      "/"
-    );
+    expect(
+      screen.getByRole("link", { name: "Back to home" })
+    ).toHaveAttribute("href", "/");
+  });
+
+  it("supportEmailUsesEnvOverrideWhenSet", () => {
+    const prev = process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
+    try {
+      delete process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
+      const { unmount } = render(<PrivacyPage />);
+      expect(
+        screen.getByRole("link", { name: "support@followwise.app" })
+      ).toHaveAttribute("href", "mailto:support@followwise.app");
+      unmount();
+
+      process.env.NEXT_PUBLIC_SUPPORT_EMAIL = "help@acme-rentals.example";
+      const { unmount: unmountPrivacy } = render(<PrivacyPage />);
+      expect(
+        screen.getByRole("link", { name: "help@acme-rentals.example" })
+      ).toHaveAttribute("href", "mailto:help@acme-rentals.example");
+      unmountPrivacy();
+
+      render(<TermsPage />);
+      expect(
+        screen.getByRole("link", { name: "help@acme-rentals.example" })
+      ).toHaveAttribute("href", "mailto:help@acme-rentals.example");
+    } finally {
+      if (prev === undefined) {
+        delete process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
+      } else {
+        process.env.NEXT_PUBLIC_SUPPORT_EMAIL = prev;
+      }
+    }
   });
 });
