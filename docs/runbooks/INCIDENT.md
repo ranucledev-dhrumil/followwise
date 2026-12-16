@@ -33,5 +33,5 @@ If any secret is suspected compromised:
 Follow `docs/runbooks/BACKUP.md` to restore the latest verified `pg_dump` archive into a scratch database first, verify `flyway_schema_history` and row counts, and then restore or promote as needed.
 
 ## 5. Support & Escalation
-- Support contact: `support@followwise.app`
+- Support contact: configured via `NEXT_PUBLIC_SUPPORT_EMAIL` on Vercel (defaults to `support@followwise.app` when unset).
 - Check `audit_events` (`workspace_id`, `app_id`, `actor_user_id`, `action`, `created_at`) to attribute sensitive changes (`REMINDERS_ENABLED`, `APP_ARCHIVED`, `DEFINITION_UPDATED`).

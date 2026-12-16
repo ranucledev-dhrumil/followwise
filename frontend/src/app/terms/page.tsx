@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { getSupportEmail } from "@/lib/support";
 
 export default function TermsPage() {
+  const supportEmail = getSupportEmail();
   return (
     <div className="min-h-screen bg-[#F6F7F9] py-10 px-4">
       <main className="max-w-3xl mx-auto bg-white border border-[#E2E5EA] rounded-lg p-6 sm:p-8 space-y-6">
@@ -46,10 +48,10 @@ export default function TermsPage() {
             section. During private beta, features and limits may evolve as we
             gather feedback from early users. For support, email{" "}
             <a
-              href="mailto:support@followwise.app"
+              href={`mailto:${supportEmail}`}
               className="text-[#2F4BC0] hover:underline"
             >
-              support@followwise.app
+              {supportEmail}
             </a>
             .
           </p>
