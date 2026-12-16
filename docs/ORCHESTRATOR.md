@@ -47,5 +47,7 @@ Clean tree with no binaries; AGENTS.md untouched; backend suite green three time
 ## 7. Founder decisions waiting
 (a) Allow AI to run read-only git commands (status, diff, log) to cut round trips? Default: yes, commits/pushes/merges stay founder-only; edit AGENTS.md section 2 and 7 to say so. (b) Which model plans, executes, and reviews (any, but never the same session for execute and review). (c) A time box for Phase 2 (suggest 3 weeks, then show it to users). (d) Patch Next.js now (default: yes).
 
-## 8. Asking for an outside audit
+## 8. Asking for an outside audit or phase-gate review
 When the founder wants an independent quality and loophole review, prepare: `git archive HEAD -o followwise.zip` (never zip the working folder: it can contain .env), the output of `scripts/verify.sh`, docs/STATUS.md, and a list of the three areas of most concern. The reviewer should receive no secrets.
+
+Before moving to the next phase (or whenever the founder asks for an external Claude gate review), follow [docs/runbooks/PHASE-GATE-REVIEW.md](runbooks/PHASE-GATE-REVIEW.md) to produce the 10-point compact evidence block, plan-independence table, and founder live-probe list.
