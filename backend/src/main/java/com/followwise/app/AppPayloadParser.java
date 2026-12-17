@@ -26,6 +26,13 @@ public class AppPayloadParser {
     ) {
     }
 
+    public record ParsedCreateCustomAppRequest(
+            String name,
+            String timezone,
+            JsonNode definition
+    ) {
+    }
+
     public record ParsedPutDefinitionRequest(
             int expectedVersion,
             JsonNode definition,
@@ -98,6 +105,39 @@ public class AppPayloadParser {
         }
 
         return new ParsedCreateAppRequest(templateKey, name, timezone);
+    }
+
+    public ParsedCreateCustomAppRequest parseCreateCustomAppRequest(byte[] rawBody) {
+        JsonNode root = parseStrictJson(rawBody);
+        if (!root.isObject()) {
+            throw new AppBadRequestException("request body must be a JSON object");
+        }
+        ObjectNode obj = (ObjectNode) root;
+        Set<String> allowed = Set.of("name", "timezone", "definition");
+        for (var entry : obj.properties()) {
+            if (!allowed.contains(entry.getKey())) {
+                throw new AppBadRequestException("unknown property in request envelope");
+            }
+        }
+
+        if (!obj.hasNonNull("name") || !obj.get("name").isTextual()) {
+            throw new AppBadRequestException("missing or invalid name");
+        }
+        String name = obj.get("name").asText();
+
+        String timezone = null;
+        if (obj.hasNonNull("timezone")) {
+            if (!obj.get("timezone").isTextual()) {
+                throw new AppBadRequestException("invalid timezone");
+            }
+            timezone = obj.get("timezone").asText();
+        }
+
+        if (!obj.hasNonNull("definition") || !obj.get("definition").isObject()) {
+            throw new AppBadRequestException("missing or invalid definition");
+        }
+
+        return new ParsedCreateCustomAppRequest(name, timezone, obj.get("definition"));
     }
 
     public ParsedPutDefinitionRequest parsePutDefinitionRequest(byte[] rawBody) {

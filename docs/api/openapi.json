@@ -578,6 +578,43 @@
         "tags" : [ "workspace-controller" ]
       }
     },
+    "/api/workspaces/{workspaceId}/ai/interview" : {
+      "post" : {
+        "operationId" : "previewInterview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "workspaceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AiInterviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AiInterviewResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "ai-controller" ]
+      }
+    },
     "/api/workspaces/{workspaceId}/apps" : {
       "get" : {
         "operationId" : "listApps",
@@ -617,6 +654,44 @@
       },
       "post" : {
         "operationId" : "createApp",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "workspaceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "byte"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AppResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "app-controller" ]
+      }
+    },
+    "/api/workspaces/{workspaceId}/apps/custom" : {
+      "post" : {
+        "operationId" : "createCustomApp",
         "parameters" : [ {
           "in" : "path",
           "name" : "workspaceId",
@@ -3039,6 +3114,43 @@
   },
   "components" : {
     "schemas" : {
+      "AiInterviewRequest" : {
+        "type" : "object",
+        "properties" : {
+          "answers" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "businessDescription" : {
+            "type" : "string"
+          },
+          "currentDefinition" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          }
+        }
+      },
+      "AiInterviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "definition" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          },
+          "followUpQuestions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "provider" : {
+            "type" : "string"
+          },
+          "usedFallback" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "AppExport" : {
         "type" : "object",
         "properties" : {

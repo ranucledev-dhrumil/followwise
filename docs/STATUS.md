@@ -1,16 +1,16 @@
 # STATUS (single status log)
 
 Update this file at the end of every task. It is the first thing every model and the founder reads.
-Last updated: 2026-12-17 by Gemini 4 Hydrogen (PLAN-0037)
+Last updated: 2026-12-17 by Gemini 4 Hydrogen (PLAN-0038)
 
 ## Current
 | Item | Value |
 |---|---|
 | Product version | **0.5.0** (Phase 4 complete; tag v0.5.0 to be created on main) |
-| Docs baseline | README v1.2 (decision log D-01 to D-129) |
+| Docs baseline | README v1.2 (decision log D-01 to D-130) |
 | Current phase | **Phase 5: AI interview** |
-| Current step | Phase 4 complete (Tutor / Class Manager template + billing); AI interview next |
-| Next task | PLAN-0038: AI interview (App Definition generator) |
+| Current step | Phase 5, step 5a complete (AI interview backend); frontend wizard next |
+| Next task | PLAN-0039: AI interview frontend wizard |
 
 ## Version scheme
 - 0.x while building: 0.1.0 = Phase 0 done, 0.2.0 = Phase 1 done, 0.3.0 = Phase 2 done.
@@ -25,7 +25,7 @@ Last updated: 2026-12-17 by Gemini 4 Hydrogen (PLAN-0037)
 | 2. The two templates | 0.3.0 | DONE | Rental Property Manager, Client Document Tracker |
 | 3. Portal & v1 hardening | 0.4.0 | DONE | Tenant/Client Portal (`PORTAL_USER`), v1 hardening |
 | 4. Third template + billing | 0.5.0 | DONE | Tutor / Class Manager + billing |
-| 5. AI interview | 0.6.0 | NOT STARTED | Provider chosen by benchmark (README 10.5) |
+| 5. AI interview | 0.6.0 | IN PROGRESS | Provider-agnostic AI interview (`D-130`) |
 | 6. Growth features | 0.7.0 | NOT STARTED | UK, SMS/WhatsApp, payments, mobile |
 | 7. Private beta & feedback | 1.0.0 | NOT STARTED | C1 support email, S5 custom Brevo domain, S6 error monitoring, Gate R, beta invites, user interviews, paid upgrades, legal review (D-127) |
 
@@ -76,6 +76,7 @@ Phase 0 (`PLAN-0006`) and Phase 1 (`PLAN-0016`) live checks passed on Render, Su
 ## Task log
 | Date | Task | Done by | Result |
 |---|---|---|---|
+| 2026-12-17 | PLAN-0038: Provider-agnostic AI interview backend (D-130) | Gemini 4 Hydrogen | Done |
 | 2026-12-17 | PLAN-0037: Billing & plan frontend UI (closes Phase 4 / 0.5.0) | Gemini 4 Hydrogen | Done |
 | 2026-12-17 | PLAN-0036: Provider-agnostic billing backend (V19) | Gemini 4 Hydrogen | Done |
 | 2026-12-17 | PLAN-0035: Tutor / Class Manager template (Phase 4, step 4a) | Gemini 4 Hydrogen | Done |
