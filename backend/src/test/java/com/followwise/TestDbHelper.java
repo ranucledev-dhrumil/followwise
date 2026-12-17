@@ -19,6 +19,7 @@ public final class TestDbHelper {
             stmt.execute("DELETE FROM documents");
             stmt.execute("DELETE FROM document_requests");
             stmt.execute("DELETE FROM ledger_entries");
+            stmt.execute("DELETE FROM portal_invites");
             stmt.execute("DELETE FROM parties");
             stmt.execute("DELETE FROM records");
             stmt.execute("DELETE FROM app_definition_versions");

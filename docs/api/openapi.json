@@ -65,6 +65,60 @@
         "tags" : [ "auth-controller" ]
       }
     },
+    "/api/auth/portal-accept" : {
+      "post" : {
+        "operationId" : "acceptInvite",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PortalAcceptRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "portal-invite-controller" ]
+      }
+    },
+    "/api/auth/portal-invite" : {
+      "get" : {
+        "operationId" : "inspectInvite",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortalInviteInfoResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "portal-invite-controller" ]
+      }
+    },
     "/api/auth/refresh" : {
       "post" : {
         "operationId" : "refresh",
@@ -180,6 +234,150 @@
           }
         },
         "tags" : [ "user-controller" ]
+      }
+    },
+    "/api/portal/parties" : {
+      "get" : {
+        "operationId" : "listPortalParties",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PortalPartyItem"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "portal-controller" ]
+      }
+    },
+    "/api/portal/parties/{partyId}/documents/{requestId}/upload" : {
+      "post" : {
+        "operationId" : "uploadPortalDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "partyId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "requestId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "header",
+          "name" : "X-Filename",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "byte"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentVersionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "portal-controller" ]
+      }
+    },
+    "/api/portal/parties/{partyId}/documents/{requestId}/versions/{versionId}/download" : {
+      "get" : {
+        "operationId" : "downloadPortalDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "partyId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "requestId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "versionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StreamingResponseBody"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "portal-controller" ]
+      }
+    },
+    "/api/portal/parties/{partyId}/summary" : {
+      "get" : {
+        "operationId" : "getPortalPartySummary",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "partyId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortalSummaryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "portal-controller" ]
       }
     },
     "/api/templates" : {
@@ -1888,6 +2086,137 @@
           }
         },
         "tags" : [ "ledger-controller" ]
+      }
+    },
+    "/api/workspaces/{workspaceId}/apps/{appId}/parties/{partyId}/portal-access" : {
+      "delete" : {
+        "operationId" : "revokePortalAccess",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "workspaceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "appId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "partyId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "portal-invite-controller" ]
+      }
+    },
+    "/api/workspaces/{workspaceId}/apps/{appId}/parties/{partyId}/portal-invite" : {
+      "post" : {
+        "operationId" : "invitePortal",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "workspaceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "appId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "partyId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PortalInviteRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortalInviteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "portal-invite-controller" ]
+      }
+    },
+    "/api/workspaces/{workspaceId}/apps/{appId}/parties/{partyId}/portal-status" : {
+      "get" : {
+        "operationId" : "getPortalStatus",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "workspaceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "appId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "partyId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortalStatusResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "portal-invite-controller" ]
       }
     },
     "/api/workspaces/{workspaceId}/apps/{appId}/parties/{partyId}/reminders/pause" : {
@@ -3828,6 +4157,162 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "PortalAcceptRequest" : {
+        "type" : "object",
+        "properties" : {
+          "password" : {
+            "type" : "string"
+          },
+          "termsAccepted" : {
+            "type" : "boolean"
+          },
+          "token" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PortalDocumentRequestItem" : {
+        "type" : "object",
+        "properties" : {
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "expiresOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "required" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "statusReason" : {
+            "type" : "string"
+          },
+          "versions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DocumentVersionResponse"
+            }
+          }
+        }
+      },
+      "PortalInviteInfoResponse" : {
+        "type" : "object",
+        "properties" : {
+          "appName" : {
+            "type" : "string"
+          },
+          "emailMasked" : {
+            "type" : "string"
+          },
+          "existingAccount" : {
+            "type" : "boolean"
+          },
+          "partyDisplayName" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PortalInviteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PortalInviteResponse" : {
+        "type" : "object",
+        "properties" : {
+          "emailMasked" : {
+            "type" : "string"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "inviteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "PortalPartyItem" : {
+        "type" : "object",
+        "properties" : {
+          "appId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "appName" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "partyId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "partyType" : {
+            "type" : "string"
+          },
+          "workspaceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "PortalStatusResponse" : {
+        "type" : "object",
+        "properties" : {
+          "invitedEmailMasked" : {
+            "type" : "string"
+          },
+          "linked" : {
+            "type" : "boolean"
+          },
+          "pendingInvite" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PortalSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "charges" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChargeResponse"
+            }
+          },
+          "documentRequests" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PortalDocumentRequestItem"
+            }
+          },
+          "ledgerSummary" : {
+            "$ref" : "#/components/schemas/LedgerSummaryResponse"
+          },
+          "party" : {
+            "$ref" : "#/components/schemas/PortalPartyItem"
           }
         }
       },

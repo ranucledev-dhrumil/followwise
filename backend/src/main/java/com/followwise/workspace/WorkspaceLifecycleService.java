@@ -274,6 +274,7 @@ public class WorkspaceLifecycleService {
         jdbcClient.sql("DELETE FROM ledger_entries WHERE workspace_id = :wid AND entry_type = 'CHARGE'")
                 .param("wid", workspaceId)
                 .update();
+        jdbcClient.sql("DELETE FROM portal_invites WHERE workspace_id = :wid").param("wid", workspaceId).update();
         jdbcClient.sql("DELETE FROM parties WHERE workspace_id = :wid").param("wid", workspaceId).update();
         jdbcClient.sql("DELETE FROM records WHERE workspace_id = :wid").param("wid", workspaceId).update();
         jdbcClient.sql("DELETE FROM app_definition_versions WHERE app_id IN (SELECT id FROM apps WHERE workspace_id = :wid)")
