@@ -5,6 +5,7 @@ import com.followwise.appdef.TemplateRegistry;
 import com.followwise.appdef.TransitionValidator;
 import com.followwise.appdef.ValidationError;
 import com.followwise.audit.AuditEventStore;
+import com.followwise.billing.BillingProperties;
 import com.followwise.workspace.AccessService;
 import com.followwise.workspace.Permission;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,6 +29,7 @@ public class AppService {
     private final TransitionValidator transitionValidator;
     private final AppPayloadParser appPayloadParser;
     private final AuditEventStore auditEventStore;
+    private final BillingProperties billingProperties;
     private final int maxAppsPerWorkspace;
     private final int maxDefinitionVersionsPerApp;
 
@@ -39,6 +41,7 @@ public class AppService {
             TransitionValidator transitionValidator,
             AppPayloadParser appPayloadParser,
             AuditEventStore auditEventStore,
+            BillingProperties billingProperties,
             @Value("${app.max-apps-per-workspace:5}") int maxAppsPerWorkspace,
             @Value("${app.max-definition-versions-per-app:200}") int maxDefinitionVersionsPerApp
     ) {
@@ -49,6 +52,7 @@ public class AppService {
         this.transitionValidator = transitionValidator;
         this.appPayloadParser = appPayloadParser;
         this.auditEventStore = auditEventStore;
+        this.billingProperties = billingProperties;
         this.maxAppsPerWorkspace = maxAppsPerWorkspace;
         this.maxDefinitionVersionsPerApp = maxDefinitionVersionsPerApp;
     }
@@ -58,10 +62,14 @@ public class AppService {
         accessService.requirePermission(workspaceId, userId, Permission.MANAGE_APPS);
 
         appStore.lockWorkspace(workspaceId);
+        String planTier = appStore.findPlanTier(workspaceId);
+        int allowedActiveApps = "PRO".equals(planTier)
+                ? billingProperties.getProMaxApps()
+                : Math.min(maxAppsPerWorkspace, billingProperties.getFreeMaxApps());
 
         long active = appStore.countActiveApps(workspaceId);
         long total = appStore.countTotalApps(workspaceId);
-        if (active >= maxAppsPerWorkspace || total >= 5L * maxAppsPerWorkspace) {
+        if (active >= allowedActiveApps || total >= 5L * allowedActiveApps) {
             throw new AppConflictException("limit_exceeded", "Workspace has reached the maximum number of apps");
         }
 

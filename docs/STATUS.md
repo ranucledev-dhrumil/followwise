@@ -1,16 +1,16 @@
 # STATUS (single status log)
 
 Update this file at the end of every task. It is the first thing every model and the founder reads.
-Last updated: 2026-12-17 by Gemini 4 Hydrogen (PLAN-0035)
+Last updated: 2026-12-17 by Gemini 4 Hydrogen (PLAN-0036)
 
 ## Current
 | Item | Value |
 |---|---|
 | Product version | **0.4.0** (Phase 3 complete; tag v0.4.0 to be created on main) |
-| Docs baseline | README v1.2 (decision log D-01 to D-128) |
+| Docs baseline | README v1.2 (decision log D-01 to D-129) |
 | Current phase | **Phase 4: Third template + billing** |
-| Current step | Phase 4, step 4a complete (Tutor / Class Manager template); billing next |
-| Next task | PLAN-0036: Billing & subscription plans |
+| Current step | Phase 4, step 4b complete (Billing backend V19); billing frontend UI next |
+| Next task | PLAN-0037: Billing & plan frontend UI |
 
 ## Version scheme
 - 0.x while building: 0.1.0 = Phase 0 done, 0.2.0 = Phase 1 done, 0.3.0 = Phase 2 done.
@@ -76,6 +76,7 @@ Phase 0 (`PLAN-0006`) and Phase 1 (`PLAN-0016`) live checks passed on Render, Su
 ## Task log
 | Date | Task | Done by | Result |
 |---|---|---|---|
+| 2026-12-17 | PLAN-0036: Provider-agnostic billing backend (V19) | Gemini 4 Hydrogen | Done |
 | 2026-12-17 | PLAN-0035: Tutor / Class Manager template (Phase 4, step 4a) | Gemini 4 Hydrogen | Done |
 | 2026-12-17 | PLAN-0034: Phase 3 v1 hardening (retention, storage sweeper, CSP nonces) | Gemini 4 Hydrogen | Done |
 | 2026-12-17 | PLAN-0033: Tenant/Client Portal frontend | Gemini 4 Hydrogen | Done |

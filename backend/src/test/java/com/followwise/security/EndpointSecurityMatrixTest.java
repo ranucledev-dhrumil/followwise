@@ -47,6 +47,7 @@ class EndpointSecurityMatrixTest extends AbstractIntegrationTest {
             Map.entry("/api/auth/reset-password", "Public password reset completion"),
             Map.entry("/api/auth/portal-invite", "Public portal invite token inspection"),
             Map.entry("/api/auth/portal-accept", "Public portal invite token acceptance"),
+            Map.entry("/api/billing/webhook", "Public billing webhook verified by HMAC-SHA256 provider signature"),
             Map.entry("/error", "Spring Boot default error dispatch endpoint")
     );
 

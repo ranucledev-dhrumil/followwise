@@ -286,6 +286,7 @@ public class WorkspaceLifecycleService {
                 .param("wid", workspaceId)
                 .update();
         jdbcClient.sql("DELETE FROM apps WHERE workspace_id = :wid").param("wid", workspaceId).update();
+        jdbcClient.sql("DELETE FROM billing_events WHERE workspace_id = :wid").param("wid", workspaceId).update();
         jdbcClient.sql("DELETE FROM memberships WHERE workspace_id = :wid").param("wid", workspaceId).update();
         int deletedWs = jdbcClient.sql("DELETE FROM workspaces WHERE id = :wid").param("wid", workspaceId).update();
         if (deletedWs == 0) {
