@@ -60,7 +60,7 @@ export default function Home() {
           >
             Ready-to-use templates
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="bg-white border border-[#E2E5EA] rounded-lg p-6 space-y-2">
               <h3 className="text-lg font-semibold text-[#1B1F27]">
                 Rental Property Manager
@@ -77,6 +77,15 @@ export default function Home() {
               <p className="text-sm text-[#5B6472]">
                 Assign document checklists to clients, review uploaded files,
                 track expiry dates, and spot missing items at a glance.
+              </p>
+            </div>
+            <div className="bg-white border border-[#E2E5EA] rounded-lg p-6 space-y-2">
+              <h3 className="text-lg font-semibold text-[#1B1F27]">
+                Tutor / Class Manager
+              </h3>
+              <p className="text-sm text-[#5B6472]">
+                Organize students and class groups, automate monthly tuition
+                tracking, and collect enrollment documents in one place.
               </p>
             </div>
           </div>

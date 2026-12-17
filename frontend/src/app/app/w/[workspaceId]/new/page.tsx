@@ -25,6 +25,8 @@ const TEMPLATE_DESCRIPTIONS: Record<string, string> = {
     "Rental Property Manager: track rent, late fees and tenants",
   "client-document-tracker":
     "Client Document Tracker: collect and track documents from clients",
+  "tutor-class-manager":
+    "Tutor / Class Manager: track students, class groups, monthly tuition, and enrollment documents",
 };
 
 function validateAppName(name: string): string | null {

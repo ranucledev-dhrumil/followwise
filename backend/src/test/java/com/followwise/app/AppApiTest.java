@@ -128,12 +128,14 @@ class AppApiTest extends AbstractIntegrationTest {
         mockMvc.perform(get("/api/templates")
                         .header("Authorization", "Bearer " + ownerToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$", hasSize(3)))
                 .andExpect(jsonPath("$[0].key").value("client-document-tracker"))
                 .andExpect(jsonPath("$[0].name").value("Client Document Tracker"))
                 .andExpect(jsonPath("$[0].description").doesNotExist())
                 .andExpect(jsonPath("$[1].key").value("rental-property-manager"))
-                .andExpect(jsonPath("$[1].name").value("Rental Property Manager"));
+                .andExpect(jsonPath("$[1].name").value("Rental Property Manager"))
+                .andExpect(jsonPath("$[2].key").value("tutor-class-manager"))
+                .andExpect(jsonPath("$[2].name").value("Tutor / Class Manager"));
 
         mockMvc.perform(get("/api/templates/rental-property-manager")
                         .header("Authorization", "Bearer " + ownerToken))
@@ -1011,5 +1013,42 @@ class AppApiTest extends AbstractIntegrationTest {
         appStore.archiveApp(aid, workspace1Id, now);
         assertEquals(0, appStore.countActiveApps(workspace1Id));
         assertEquals(1, appStore.countTotalApps(workspace1Id));
+    }
+
+    @Test
+    void tutorClassManagerTemplateCreatesValidAppWithFormsAndDashboard() throws Exception {
+        String bodyTutor = """
+                {"templateKey":"tutor-class-manager","name":"Math & Science Studio","timezone":"America/New_York"}
+                """;
+
+        String createdRes = mockMvc.perform(post("/api/workspaces/" + workspace1Id + "/apps")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bodyTutor))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNotEmpty())
+                .andExpect(jsonPath("$.name").value("Math & Science Studio"))
+                .andExpect(jsonPath("$.templateKey").value("tutor-class-manager"))
+                .andExpect(jsonPath("$.currentVersion").value(1))
+                .andExpect(jsonPath("$.definition.partyTypes[0].id").value("student"))
+                .andExpect(jsonPath("$.definition.recordTypes[0].id").value("class_group"))
+                .andReturn().getResponse().getContentAsString();
+
+        String appId = appPayloadParser.getJsonMapper().readTree(createdRes).get("id").asText();
+
+        mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps/" + appId + "/forms")
+                        .header("Authorization", "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.appName").value("Math & Science Studio"))
+                .andExpect(jsonPath("$.partyTypes[0].id").value("student"))
+                .andExpect(jsonPath("$.recordTypes[0].id").value("class_group"))
+                .andExpect(jsonPath("$.chargeSchedules[0].id").value("monthly_tuition"))
+                .andExpect(jsonPath("$.checklists[0].id").value("enrollment_docs"));
+
+        mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps/" + appId + "/dashboard")
+                        .header("Authorization", "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.definitionVersion").value(1))
+                .andExpect(jsonPath("$.widgets", hasSize(5)));
     }
 }
