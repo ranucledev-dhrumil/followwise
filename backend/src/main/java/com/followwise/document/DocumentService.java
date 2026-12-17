@@ -305,7 +305,21 @@ public class DocumentService {
             throw new DocumentUploadBusyException();
         }
         try {
-            return doUploadDocument(workspaceId, appId, requestId, userId, bytes, rawFilename);
+            return doUploadDocument(workspaceId, appId, requestId, userId, bytes, rawFilename, true, null);
+        } finally {
+            uploadSemaphore.release();
+        }
+    }
+
+    public UploadDocumentResult uploadDocumentForPortal(
+            UUID workspaceId, UUID appId, UUID partyId, UUID requestId, UUID userId,
+            byte[] bytes, String rawFilename
+    ) {
+        if (!uploadSemaphore.tryAcquire()) {
+            throw new DocumentUploadBusyException();
+        }
+        try {
+            return doUploadDocument(workspaceId, appId, requestId, userId, bytes, rawFilename, false, partyId);
         } finally {
             uploadSemaphore.release();
         }
@@ -313,14 +327,17 @@ public class DocumentService {
 
     private UploadDocumentResult doUploadDocument(
             UUID workspaceId, UUID appId, UUID requestId, UUID userId,
-            byte[] bytes, String rawFilename
+            byte[] bytes, String rawFilename,
+            boolean checkEditPermission, UUID expectedPartyId
     ) {
         // (2) Cheap checks outside any transaction
         DocumentFileValidator.DetectedFile detected = DocumentFileValidator.detectFileType(bytes);
         String sha256 = DocumentFileValidator.computeSha256(bytes);
         String sanitizedFilename = DocumentFileValidator.sanitizeFilename(rawFilename, detected.extension());
 
-        accessService.requirePermission(workspaceId, userId, Permission.EDIT_DOCUMENTS);
+        if (checkEditPermission) {
+            accessService.requirePermission(workspaceId, userId, Permission.EDIT_DOCUMENTS);
+        }
 
         AppRecord app = appStore.findAppByIdAndWorkspaceId(appId, workspaceId)
                 .orElseThrow(() -> new DocumentNotFoundException("App not found"));
@@ -332,8 +349,16 @@ public class DocumentService {
         DocumentRequestRecord request = documentRequestStore.findById(workspaceId, appId, requestId)
                 .orElseThrow(() -> new DocumentNotFoundException("Document request not found"));
 
+        if (expectedPartyId != null && !expectedPartyId.equals(request.partyId())) {
+            throw new DocumentNotFoundException("Document request not found");
+        }
+
         if (request.cancelledAt() != null) {
             throw new DocumentConflictException("request_cancelled", "Cannot upload to a cancelled request");
+        }
+
+        if (expectedPartyId != null && !"PENDING".equals(request.status()) && !"REJECTED".equals(request.status())) {
+            throw new DocumentConflictException("invalid_state", "Document request is not accepting uploads");
         }
 
         PartyRecord party = partyStore.findById(workspaceId, appId, request.partyId())
@@ -464,6 +489,26 @@ public class DocumentService {
             DocumentRecord d = documentStore.findById(workspaceId, appId, docId)
                     .orElseThrow(() -> new DocumentNotFoundException("Document not found"));
 
+            if (d.purgedAt() != null) {
+                throw new DocumentGoneException("Document has been purged");
+            }
+            return d;
+        });
+
+        InputStream stream = documentStorage.open(doc.storageKey());
+        return new DocumentDownload(doc.originalFilename(), doc.contentType(), doc.sizeBytes(), stream);
+    }
+
+    public DocumentDownload getDocumentDownloadForPortal(
+            UUID workspaceId, UUID appId, UUID partyId, UUID requestId, UUID docId
+    ) {
+        DocumentRecord doc = transactionTemplate.execute(status -> {
+            DocumentRecord d = documentStore.findById(workspaceId, appId, docId)
+                    .orElseThrow(() -> new DocumentNotFoundException("Document not found"));
+
+            if (!partyId.equals(d.partyId()) || !requestId.equals(d.requestId())) {
+                throw new DocumentNotFoundException("Document not found");
+            }
             if (d.purgedAt() != null) {
                 throw new DocumentGoneException("Document has been purged");
             }

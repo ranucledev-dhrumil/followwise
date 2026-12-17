@@ -52,9 +52,10 @@ public class SecurityConfig {
                         "/api/auth/logout",
                         "/api/auth/verify-email",
                         "/api/auth/forgot-password",
-                        "/api/auth/reset-password"
+                        "/api/auth/reset-password",
+                        "/api/auth/portal-accept"
                 ).permitAll();
-                auth.requestMatchers(HttpMethod.GET, "/health").permitAll();
+                auth.requestMatchers(HttpMethod.GET, "/health", "/api/auth/portal-invite").permitAll();
                 if (isLocal) {
                     auth.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
                 }

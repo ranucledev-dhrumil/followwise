@@ -31,7 +31,8 @@ public class PartyStore {
             toInstant(rs.getTimestamp("created_at")),
             toInstant(rs.getTimestamp("updated_at")),
             toInstant(rs.getTimestamp("archived_at")),
-            toInstant(rs.getTimestamp("reminders_paused_at"))
+            toInstant(rs.getTimestamp("reminders_paused_at")),
+            rs.getObject("portal_user_id", UUID.class)
     );
 
     private static Instant toInstant(Timestamp ts) {
@@ -80,10 +81,10 @@ public class PartyStore {
         jdbcClient.sql("""
                 INSERT INTO parties (
                     id, workspace_id, app_id, party_type, display_name, data,
-                    definition_version, version, created_by, updated_by, created_at, updated_at, archived_at, reminders_paused_at
+                    definition_version, version, created_by, updated_by, created_at, updated_at, archived_at, reminders_paused_at, portal_user_id
                 ) VALUES (
                     :id, :wid, :aid, :partyType, :displayName, CAST(:data AS jsonb),
-                    :defVersion, 1, :createdBy, :createdBy, :createdAt, :updatedAt, NULL, NULL
+                    :defVersion, 1, :createdBy, :createdBy, :createdAt, :updatedAt, NULL, NULL, NULL
                 )
                 """)
                 .param("id", id)
@@ -102,7 +103,7 @@ public class PartyStore {
     public Optional<PartyRecord> findById(UUID workspaceId, UUID appId, UUID id) {
         return jdbcClient.sql("""
                 SELECT id, workspace_id, app_id, party_type, display_name, data::text AS data,
-                       definition_version, version, created_by, updated_by, created_at, updated_at, archived_at, reminders_paused_at
+                       definition_version, version, created_by, updated_by, created_at, updated_at, archived_at, reminders_paused_at, portal_user_id
                 FROM parties
                 WHERE id = :id AND workspace_id = :wid AND app_id = :aid
                 """)
@@ -117,7 +118,7 @@ public class PartyStore {
                                       boolean includeArchived, int page, int size) {
         StringBuilder sql = new StringBuilder("""
                 SELECT id, workspace_id, app_id, party_type, display_name, data::text AS data,
-                       definition_version, version, created_by, updated_by, created_at, updated_at, archived_at, reminders_paused_at
+                       definition_version, version, created_by, updated_by, created_at, updated_at, archived_at, reminders_paused_at, portal_user_id
                 FROM parties
                 WHERE workspace_id = :wid AND app_id = :aid AND party_type = :partyType
                 """);
@@ -261,7 +262,7 @@ public class PartyStore {
     public List<PartyRecord> findActiveByPartyType(UUID workspaceId, UUID appId, String partyType) {
         return jdbcClient.sql("""
                 SELECT id, workspace_id, app_id, party_type, display_name, data::text AS data,
-                       definition_version, version, created_by, updated_by, created_at, updated_at, archived_at, reminders_paused_at
+                       definition_version, version, created_by, updated_by, created_at, updated_at, archived_at, reminders_paused_at, portal_user_id
                 FROM parties
                 WHERE workspace_id = :wid AND app_id = :aid AND party_type = :partyType AND archived_at IS NULL
                 ORDER BY id ASC
@@ -397,5 +398,19 @@ public class PartyStore {
                         rs.getBoolean("reminders_paused")
                 ))
                 .list();
+    }
+
+    public int setPortalUserId(UUID workspaceId, UUID appId, UUID partyId, UUID portalUserId, Instant now) {
+        return jdbcClient.sql("""
+                UPDATE parties
+                SET portal_user_id = :uid, updated_at = :now
+                WHERE workspace_id = :wid AND app_id = :aid AND id = :pid
+                """)
+                .param("uid", portalUserId)
+                .param("now", Timestamp.from(now))
+                .param("wid", workspaceId)
+                .param("aid", appId)
+                .param("pid", partyId)
+                .update();
     }
 }

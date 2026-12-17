@@ -36,7 +36,13 @@ class TenantScopeGuardTest {
             "ReminderEngineService.java#apps",
             "Scheduled reminder batch iterates all active apps with reminders_enabled=true across workspaces",
             "DocumentStore.java#documents",
-            "Global storage cap across all apps per D-99"
+            "Global storage cap across all apps per D-99",
+            "PortalInviteStore.java#portal_invites",
+            "Public /api/auth/portal-invite and /api/auth/portal-accept redeem unauthenticated single-use SHA-256 token_hash",
+            "PortalStore.java#parties",
+            "Authenticated /api/portal/** endpoints scope parties strictly by portal_user_id = :uid",
+            "PortalStore.java#apps",
+            "Authenticated /api/portal/** endpoints join apps on workspace_id and app_id after scoping parties by portal_user_id"
     );
 
     private static final Pattern TEXT_BLOCK = Pattern.compile("\"\"\"([\\s\\S]*?)\"\"\"");

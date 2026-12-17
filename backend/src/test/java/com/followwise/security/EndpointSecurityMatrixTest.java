@@ -36,16 +36,18 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @AutoConfigureMockMvc
 class EndpointSecurityMatrixTest extends AbstractIntegrationTest {
 
-    private static final Map<String, String> UNAUTHENTICATED_ALLOWLIST = Map.of(
-            "/health", "Public lightweight health check without DB access",
-            "/api/auth/register", "Public account registration endpoint",
-            "/api/auth/login", "Public login endpoint",
-            "/api/auth/refresh", "Public refresh-token cookie exchange",
-            "/api/auth/logout", "Public logout endpoint clearing session cookie",
-            "/api/auth/verify-email", "Public email verification token redemption",
-            "/api/auth/forgot-password", "Public password reset request",
-            "/api/auth/reset-password", "Public password reset completion",
-            "/error", "Spring Boot default error dispatch endpoint"
+    private static final Map<String, String> UNAUTHENTICATED_ALLOWLIST = Map.ofEntries(
+            Map.entry("/health", "Public lightweight health check without DB access"),
+            Map.entry("/api/auth/register", "Public account registration endpoint"),
+            Map.entry("/api/auth/login", "Public login endpoint"),
+            Map.entry("/api/auth/refresh", "Public refresh-token cookie exchange"),
+            Map.entry("/api/auth/logout", "Public logout endpoint clearing session cookie"),
+            Map.entry("/api/auth/verify-email", "Public email verification token redemption"),
+            Map.entry("/api/auth/forgot-password", "Public password reset request"),
+            Map.entry("/api/auth/reset-password", "Public password reset completion"),
+            Map.entry("/api/auth/portal-invite", "Public portal invite token inspection"),
+            Map.entry("/api/auth/portal-accept", "Public portal invite token acceptance"),
+            Map.entry("/error", "Spring Boot default error dispatch endpoint")
     );
 
     @Autowired private MockMvc mockMvc;
