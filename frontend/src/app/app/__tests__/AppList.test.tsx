@@ -49,6 +49,23 @@ describe("AppList and /app redirect", () => {
     expect(consoleErrorSpy).not.toHaveBeenCalled();
   });
 
+  it("/app redirects PORTAL_USER-only account to /portal", async () => {
+    vi.spyOn(api, "getMe").mockResolvedValue({
+      id: "u-portal",
+      email: "portal@b.com",
+      emailVerified: true,
+      workspaces: [
+        { workspaceId: "ws-portal", workspaceName: "Portal WS", role: "PORTAL_USER" },
+      ],
+    });
+
+    render(<AppRedirectPage />);
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith("/portal");
+    });
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
+  });
+
   it("renders loading skeleton, then empty state with create action for OWNER", async () => {
     vi.spyOn(api, "getMe").mockResolvedValue({
       id: "u1",

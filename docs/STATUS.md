@@ -1,7 +1,7 @@
 # STATUS (single status log)
 
 Update this file at the end of every task. It is the first thing every model and the founder reads.
-Last updated: 2026-12-16 by Gemini 4 Hydrogen (PLAN-0032)
+Last updated: 2026-12-17 by Gemini 4 Hydrogen (PLAN-0033)
 
 ## Current
 | Item | Value |
@@ -9,8 +9,8 @@ Last updated: 2026-12-16 by Gemini 4 Hydrogen (PLAN-0032)
 | Product version | **0.3.0** (Phase 2 complete; tag v0.3.0 to be created on main) |
 | Docs baseline | README v1.2 (decision log D-01 to D-128) |
 | Current phase | **Phase 3: Tenant/Client Portal & v1 hardening** |
-| Current step | Phase 3, step 3a complete (Portal backend V17); Portal frontend next |
-| Next task | PLAN-0033: Tenant/Client Portal frontend |
+| Current step | Phase 3, step 3b complete (Tenant/Client Portal frontend); v1 hardening next |
+| Next task | PLAN-0034: v1 hardening |
 
 ## Version scheme
 - 0.x while building: 0.1.0 = Phase 0 done, 0.2.0 = Phase 1 done, 0.3.0 = Phase 2 done.
@@ -76,6 +76,7 @@ Phase 0 (`PLAN-0006`) and Phase 1 (`PLAN-0016`) live checks passed on Render, Su
 ## Task log
 | Date | Task | Done by | Result |
 |---|---|---|---|
+| 2026-12-17 | PLAN-0033: Tenant/Client Portal frontend | Gemini 4 Hydrogen | Done |
 | 2026-12-16 | PLAN-0032: Tenant/Client Portal backend (V17) | Gemini 4 Hydrogen | Done |
 | 2026-12-16 | PLAN-0031: support contact config (C1) and Sentry error monitoring (S6) | Gemini 4 Hydrogen | Done |
 | 2026-12-16 | D-127: sidelined Phase 3 beta invites/interviews to continue development first (C1+S6, Tenant/Client Portal, Phase 4–5) | Orchestrator | Done |

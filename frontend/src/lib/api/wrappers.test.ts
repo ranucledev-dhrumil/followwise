@@ -42,6 +42,15 @@ import {
   disableAppReminders,
   exportWorkspace,
   deleteWorkspace,
+  getPartyPortalStatus,
+  invitePartyToPortal,
+  revokePartyPortalAccess,
+  inspectPortalInvite,
+  acceptPortalInvite,
+  listPortalParties,
+  getPortalPartySummary,
+  uploadPortalDocument,
+  downloadPortalDocument,
   AppError,
 } from "./index";
 
@@ -923,5 +932,139 @@ describe("typed API wrappers", () => {
     expect(spy).toHaveBeenNthCalledWith(2, "/api/workspaces/w1", {
       method: "DELETE",
     });
+  });
+
+  it("portalWrappersCallExpectedEndpointsAndHeaders", async () => {
+    const spy = vi
+      .spyOn(apiModule, "apiFetch")
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ linked: false, pendingInvite: true }), {
+          status: 200,
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            inviteId: "inv-1",
+            emailMasked: "a***@example.com",
+            expiresAt: "2026-12-23T00:00:00Z",
+          }),
+          { status: 201 }
+        )
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            partyDisplayName: "Alice",
+            appName: "Rentals",
+            emailMasked: "a***@example.com",
+            existingAccount: false,
+          }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ accessToken: "tok", userId: "u1", email: "a@b.com" }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify([]), { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            party: { partyId: "p1", displayName: "Alice" },
+            ledgerSummary: { totalChargedCents: 0, totalPaidCents: 0, balanceCents: 0 },
+            charges: [],
+            documentRequests: [],
+          }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ id: "v1", versionNo: 1, originalFilename: "my doc.pdf" }),
+          { status: 201 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response("pdf-bytes", {
+          status: 200,
+          headers: { "Content-Disposition": 'attachment; filename="my doc.pdf"' },
+        })
+      );
+
+    await getPartyPortalStatus("w1", "a1", "p1");
+    expect(spy).toHaveBeenNthCalledWith(
+      1,
+      "/api/workspaces/w1/apps/a1/parties/p1/portal-status",
+      undefined
+    );
+
+    await invitePartyToPortal("w1", "a1", "p1", "a@b.com");
+    expect(spy).toHaveBeenNthCalledWith(
+      2,
+      "/api/workspaces/w1/apps/a1/parties/p1/portal-invite",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: "a@b.com" }),
+      }
+    );
+
+    await revokePartyPortalAccess("w1", "a1", "p1");
+    expect(spy).toHaveBeenNthCalledWith(
+      3,
+      "/api/workspaces/w1/apps/a1/parties/p1/portal-access",
+      { method: "DELETE" }
+    );
+
+    await inspectPortalInvite("tok 1");
+    expect(spy).toHaveBeenNthCalledWith(
+      4,
+      "/api/auth/portal-invite?token=tok%201",
+      undefined
+    );
+
+    await acceptPortalInvite({ token: "tok1", password: "Str0ngPass!123", termsAccepted: true });
+    expect(spy).toHaveBeenNthCalledWith(5, "/api/auth/portal-accept", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-FollowWise-Client": "web",
+      },
+      body: JSON.stringify({ token: "tok1", password: "Str0ngPass!123", termsAccepted: true }),
+    });
+
+    await listPortalParties();
+    expect(spy).toHaveBeenNthCalledWith(6, "/api/portal/parties", undefined);
+
+    await getPortalPartySummary("p1");
+    expect(spy).toHaveBeenNthCalledWith(7, "/api/portal/parties/p1/summary", undefined);
+
+    const file = new File(["%PDF-1.4"], "my doc.pdf", { type: "application/pdf" });
+    await uploadPortalDocument("p1", "r1", file);
+    expect(spy).toHaveBeenNthCalledWith(
+      8,
+      "/api/portal/parties/p1/documents/r1/upload",
+      {
+        method: "POST",
+        headers: {
+          "X-Filename": "my%20doc.pdf",
+          "Content-Type": "application/pdf",
+        },
+        body: file,
+      }
+    );
+
+    const dl = await downloadPortalDocument("p1", "r1", "v1");
+    expect(spy).toHaveBeenNthCalledWith(
+      9,
+      "/api/portal/parties/p1/documents/r1/versions/v1/download",
+      undefined
+    );
+    expect(dl.filename).toBe("my doc.pdf");
+    expect(await dl.blob.text()).toBe("pdf-bytes");
   });
 });
