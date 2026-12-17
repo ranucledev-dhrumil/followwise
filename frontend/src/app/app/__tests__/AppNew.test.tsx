@@ -203,4 +203,28 @@ describe("AppNew template picker and create form", () => {
     expect(createSpy).toHaveBeenCalledTimes(1);
     expect(consoleErrorSpy).not.toHaveBeenCalled();
   });
+
+  it("rendersTutorClassManagerDescriptionInTemplatePicker", async () => {
+    vi.spyOn(api, "getMe").mockResolvedValue({
+      id: "u1",
+      email: "a@b.com",
+      emailVerified: true,
+      workspaces: [{ workspaceId: "ws-1", workspaceName: "Main", role: "OWNER" }],
+    });
+    vi.spyOn(api, "listTemplates").mockResolvedValue([
+      { key: "client-document-tracker", name: "Client Document Tracker" },
+      { key: "rental-property-manager", name: "Rental Property Manager" },
+      { key: "tutor-class-manager", name: "Tutor / Class Manager" },
+    ]);
+
+    render(<NewAppPage />);
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          "Tutor / Class Manager: track students, class groups, monthly tuition, and enrollment documents"
+        )
+      ).toBeInTheDocument();
+    });
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
+  });
 });

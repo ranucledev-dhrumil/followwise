@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "template": "tutor-class-manager",
+  "name": "Tutor / Class Manager",
+  "currency": "USD",
+  "timezone": "America/New_York",
+  "partyTypes": [
+    {
+      "id": "student",
+      "label": "Student",
+      "archived": false,
+      "fields": [
+        { "id": "name", "label": "Full Name", "type": "text", "required": true },
+        { "id": "email", "label": "Email Address", "type": "email", "required": true },
+        { "id": "phone", "label": "Phone Number", "type": "phone", "required": false },
+        { "id": "guardian_name", "label": "Guardian Name", "type": "text", "required": false },
+        { "id": "monthly_tuition", "label": "Monthly Tuition", "type": "money", "required": true },
+        { "id": "due_day", "label": "Tuition Due Day", "type": "integer", "required": true },
+        { "id": "enrollment_start", "label": "Enrollment Start Date", "type": "date", "required": true },
+        { "id": "class_group", "label": "Class Group", "type": "record_ref", "target": "class_group", "required": false }
+      ]
+    }
+  ],
+  "recordTypes": [
+    {
+      "id": "class_group",
+      "label": "Class Group",
+      "archived": false,
+      "fields": [
+        { "id": "title", "label": "Class Title", "type": "text", "required": true },
+        { "id": "schedule", "label": "Schedule", "type": "text", "required": false },
+        { "id": "default_tuition", "label": "Default Tuition", "type": "money", "required": false },
+        {
+          "id": "status",
+          "label": "Status",
+          "type": "select",
+          "required": true,
+          "options": [
+            { "id": "active", "label": "Active", "archived": false },
+            { "id": "paused", "label": "Paused", "archived": false }
+          ]
+        }
+      ]
+    }
+  ],
+  "chargeSchedules": [
+    {
+      "id": "monthly_tuition",
+      "label": "Monthly Tuition",
+      "kind": "recurring",
+      "partyType": "student",
+      "amountSource": "field",
+      "amountField": "monthly_tuition",
+      "dueDaySource": "field",
+      "dueDayField": "due_day",
+      "enabled": true,
+      "archived": false
+    }
+  ],
+  "documentChecklists": [
+    {
+      "id": "enrollment_docs",
+      "label": "Enrollment Documents",
+      "partyType": "student",
+      "archived": false,
+      "items": [
+        { "id": "waiver", "label": "Signed Enrollment Waiver", "required": true, "dueOffsetDays": 7, "archived": false },
+        { "id": "emergency_contact", "label": "Emergency Contact Form", "required": false, "dueOffsetDays": 14, "archived": false }
+      ]
+    }
+  ],
+  "reminderRules": [
+    {
+      "id": "tuition_reminder_before_3",
+      "label": "Tuition Reminder (3 Days Before)",
+      "partyType": "student",
+      "trigger": "charge.due",
+      "offsetDays": -3,
+      "recipient": "party",
+      "messageKey": "charge_reminder_before",
+      "channel": "email",
+      "enabled": true,
+      "archived": false
+    },
+    {
+      "id": "tuition_reminder_due",
+      "label": "Tuition Reminder (Due Day)",
+      "partyType": "student",
+      "trigger": "charge.due",
+      "offsetDays": 0,
+      "recipient": "party",
+      "messageKey": "charge_reminder_due",
+      "channel": "email",
+      "enabled": true,
+      "archived": false
+    },
+    {
+      "id": "tuition_reminder_late_3",
+      "label": "Tuition Reminder (3 Days Late)",
+      "partyType": "student",
+      "trigger": "charge.due",
+      "offsetDays": 3,
+      "recipient": "party",
+      "messageKey": "charge_reminder_late",
+      "channel": "email",
+      "enabled": true,
+      "archived": false
+    },
+    {
+      "id": "tuition_overdue_owner_7",
+      "label": "Overdue Tuition Alert (7 Days)",
+      "partyType": "student",
+      "trigger": "charge.overdue",
+      "offsetDays": 7,
+      "recipient": "owner",
+      "messageKey": "charge_overdue_owner",
+      "channel": "email",
+      "enabled": true,
+      "archived": false
+    }
+  ],
+  "widgets": [
+    { "id": "sum_expected", "type": "sum_expected_period", "partyType": "student", "archived": false },
+    { "id": "sum_collected", "type": "sum_collected_period", "partyType": "student", "archived": false },
+    { "id": "count_overdue", "type": "count_overdue_charges", "partyType": "student", "archived": false },
+    { "id": "list_overdue", "type": "list_overdue_parties", "partyType": "student", "archived": false },
+    { "id": "completion_pct", "type": "completion_pct_by_party", "partyType": "student", "archived": false }
+  ]
+}

@@ -26,7 +26,8 @@ class TemplateRegistryTest {
 
         assertThat(registry.getTemplateIds()).containsExactlyInAnyOrder(
                 "rental-property-manager",
-                "client-document-tracker"
+                "client-document-tracker",
+                "tutor-class-manager"
         );
 
         Optional<JsonNode> rpm = registry.getTemplate("rental-property-manager");
@@ -36,6 +37,24 @@ class TemplateRegistryTest {
         Optional<JsonNode> cdt = registry.getTemplate("client-document-tracker");
         assertThat(cdt).isPresent();
         assertThat(cdt.get().get("template").asText()).isEqualTo("client-document-tracker");
+    }
+
+    @Test
+    void tutorClassManagerTemplateLoadsAndValidates() {
+        TemplateRegistry registry = new TemplateRegistry(validator);
+        registry.init();
+
+        Optional<JsonNode> tcm = registry.getTemplate("tutor-class-manager");
+        assertThat(tcm).isPresent();
+        assertThat(tcm.get().get("template").asText()).isEqualTo("tutor-class-manager");
+        assertThat(tcm.get().get("name").asText()).isEqualTo("Tutor / Class Manager");
+        assertThat(tcm.get().get("partyTypes")).hasSize(1);
+        assertThat(tcm.get().get("partyTypes").get(0).get("id").asText()).isEqualTo("student");
+        assertThat(tcm.get().get("recordTypes")).hasSize(1);
+        assertThat(tcm.get().get("recordTypes").get(0).get("id").asText()).isEqualTo("class_group");
+        assertThat(tcm.get().get("chargeSchedules")).hasSize(1);
+        assertThat(tcm.get().get("documentChecklists")).hasSize(1);
+        assertThat(tcm.get().get("widgets")).hasSize(5);
     }
 
     @Test
