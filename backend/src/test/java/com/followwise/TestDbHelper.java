@@ -16,6 +16,7 @@ public final class TestDbHelper {
             stmt.execute("SET session_replication_role = replica");
             stmt.execute("DELETE FROM audit_events");
             stmt.execute("DELETE FROM reminder_events");
+            stmt.execute("DELETE FROM storage_cleanup_queue");
             stmt.execute("DELETE FROM documents");
             stmt.execute("DELETE FROM document_requests");
             stmt.execute("DELETE FROM ledger_entries");
