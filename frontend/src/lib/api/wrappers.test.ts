@@ -51,6 +51,9 @@ import {
   getPortalPartySummary,
   uploadPortalDocument,
   downloadPortalDocument,
+  getBilling,
+  createBillingCheckout,
+  createBillingPortal,
   AppError,
 } from "./index";
 
@@ -1066,5 +1069,57 @@ describe("typed API wrappers", () => {
     );
     expect(dl.filename).toBe("my doc.pdf");
     expect(await dl.blob.text()).toBe("pdf-bytes");
+  });
+
+  it("billingWrappersCallExpectedEndpoints", async () => {
+    const spy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            planTier: "FREE",
+            billingStatus: "NONE",
+            provider: "stub",
+            maxActiveApps: 5,
+            activeAppsCount: 2,
+            portalAvailable: false,
+          }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ url: "https://checkout.example/session-1" }), {
+          status: 200,
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ url: "https://portal.example/session-2" }), {
+          status: 200,
+        })
+      );
+
+    const summary = await getBilling("ws 1");
+    expect(summary.planTier).toBe("FREE");
+    expect(spy).toHaveBeenNthCalledWith(
+      1,
+      "/api/workspaces/ws%201/billing",
+      expect.anything()
+    );
+
+    const checkout = await createBillingCheckout("ws 1");
+    expect(checkout.url).toBe("https://checkout.example/session-1");
+    expect(spy).toHaveBeenNthCalledWith(
+      2,
+      "/api/workspaces/ws%201/billing/checkout",
+      expect.objectContaining({ method: "POST" })
+    );
+
+    const portal = await createBillingPortal("ws 1");
+    expect(portal.url).toBe("https://portal.example/session-2");
+    expect(spy).toHaveBeenNthCalledWith(
+      3,
+      "/api/workspaces/ws%201/billing/portal",
+      expect.objectContaining({ method: "POST" })
+    );
   });
 });
