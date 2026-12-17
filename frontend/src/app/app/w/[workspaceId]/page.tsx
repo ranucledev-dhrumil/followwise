@@ -18,10 +18,12 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
+import { WorkspaceBillingCard } from "@/components/shared/WorkspaceBillingCard";
 
 const TEMPLATE_LABELS: Record<string, string> = {
   "rental-property-manager": "Rental Property Manager",
   "client-document-tracker": "Client Document Tracker",
+  "tutor-class-manager": "Tutor / Class Manager",
 };
 
 export default function WorkspaceAppsPage() {
@@ -251,6 +253,8 @@ export default function WorkspaceAppsPage() {
           ))}
         </div>
       )}
+
+      {isOwner && <WorkspaceBillingCard workspaceId={workspaceId} />}
 
       {isOwner && (
         <section

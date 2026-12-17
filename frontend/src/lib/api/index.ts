@@ -104,3 +104,10 @@ export {
   type PortalDocumentRequestItem,
   type PortalSummaryResponse,
 } from "./portal";
+export {
+  getBilling,
+  createBillingCheckout,
+  createBillingPortal,
+  type BillingSummaryResponse,
+  type BillingSessionResponse,
+} from "./billing";

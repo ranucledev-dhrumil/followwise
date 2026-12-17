@@ -61,6 +61,7 @@ export default function NewAppPage() {
 
   const [validationError, setValidationError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [appLimitReached, setAppLimitReached] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const loadData = useCallback(async () => {
@@ -137,6 +138,7 @@ export default function NewAppPage() {
     }
 
     setSubmitting(true);
+    setAppLimitReached(false);
     try {
       const created = await createApp(workspaceId, {
         templateKey: selectedTemplate,
@@ -145,7 +147,11 @@ export default function NewAppPage() {
       });
       router.push(`/app/w/${workspaceId}/apps/${created.id}`);
     } catch (err) {
-      setSubmitError(toAppError(err).message);
+      const appErr = toAppError(err);
+      setSubmitError(appErr.message);
+      setAppLimitReached(
+        appErr.status === 409 && appErr.type === "limit_exceeded"
+      );
       setSubmitting(false);
     }
   };
@@ -288,7 +294,19 @@ export default function NewAppPage() {
           {submitError && (
             <Alert variant="destructive" role="alert">
               <AlertTriangle className="h-4 w-4" />
-              <AlertDescription>{submitError}</AlertDescription>
+              <AlertDescription className="space-y-1">
+                <div>{submitError}</div>
+                {appLimitReached && (
+                  <div>
+                    <Link
+                      href={`/app/w/${workspaceId}`}
+                      className="font-medium underline text-[#2F4BC0]"
+                    >
+                      Upgrade to Pro on workspace billing
+                    </Link>
+                  </div>
+                )}
+              </AlertDescription>
             </Alert>
           )}
 
