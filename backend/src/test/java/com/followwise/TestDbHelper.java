@@ -25,6 +25,7 @@ public final class TestDbHelper {
             stmt.execute("DELETE FROM records");
             stmt.execute("DELETE FROM app_definition_versions");
             stmt.execute("DELETE FROM apps");
+            stmt.execute("DELETE FROM billing_events");
             stmt.execute("DELETE FROM memberships");
             stmt.execute("DELETE FROM workspaces");
             stmt.execute("DELETE FROM auth_tokens WHERE user_id <> '00000000-0000-0000-0000-000000000001'");

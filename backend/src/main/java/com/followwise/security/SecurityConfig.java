@@ -53,7 +53,8 @@ public class SecurityConfig {
                         "/api/auth/verify-email",
                         "/api/auth/forgot-password",
                         "/api/auth/reset-password",
-                        "/api/auth/portal-accept"
+                        "/api/auth/portal-accept",
+                        "/api/billing/webhook"
                 ).permitAll();
                 auth.requestMatchers(HttpMethod.GET, "/health", "/api/auth/portal-invite").permitAll();
                 if (isLocal) {

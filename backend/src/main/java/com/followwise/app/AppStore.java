@@ -61,6 +61,14 @@ public class AppStore {
                 .optional();
     }
 
+    public String findPlanTier(UUID workspaceId) {
+        return jdbcClient.sql("SELECT plan_tier FROM workspaces WHERE id = :wid")
+                .param("wid", workspaceId)
+                .query(String.class)
+                .optional()
+                .orElse("FREE");
+    }
+
     public long countActiveApps(UUID workspaceId) {
         return jdbcClient.sql("SELECT count(*) FROM apps WHERE workspace_id = :wid AND archived_at IS NULL")
                 .param("wid", workspaceId)

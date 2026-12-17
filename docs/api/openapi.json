@@ -218,6 +218,34 @@
         "tags" : [ "auth-controller" ]
       }
     },
+    "/api/billing/webhook" : {
+      "post" : {
+        "operationId" : "handleWebhook",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "byte"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BillingWebhookResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "billing-webhook-controller" ]
+      }
+    },
     "/api/me" : {
       "get" : {
         "operationId" : "getMe",
@@ -2906,6 +2934,87 @@
         "tags" : [ "app-controller" ]
       }
     },
+    "/api/workspaces/{workspaceId}/billing" : {
+      "get" : {
+        "operationId" : "getBilling",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "workspaceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BillingSummaryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "billing-controller" ]
+      }
+    },
+    "/api/workspaces/{workspaceId}/billing/checkout" : {
+      "post" : {
+        "operationId" : "createCheckout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "workspaceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BillingSessionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "billing-controller" ]
+      }
+    },
+    "/api/workspaces/{workspaceId}/billing/portal" : {
+      "post" : {
+        "operationId" : "createPortal",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "workspaceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BillingSessionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "billing-controller" ]
+      }
+    },
     "/health" : {
       "get" : {
         "operationId" : "health",
@@ -3129,6 +3238,54 @@
           "userId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "BillingSessionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "url" : {
+            "type" : "string"
+          }
+        }
+      },
+      "BillingSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "activeAppsCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "billingStatus" : {
+            "type" : "string"
+          },
+          "currentPeriodEnd" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "maxActiveApps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "planTier" : {
+            "type" : "string"
+          },
+          "portalAvailable" : {
+            "type" : "boolean"
+          },
+          "provider" : {
+            "type" : "string"
+          }
+        }
+      },
+      "BillingWebhookResponse" : {
+        "type" : "object",
+        "properties" : {
+          "duplicate" : {
+            "type" : "boolean"
+          },
+          "received" : {
+            "type" : "boolean"
           }
         }
       },
