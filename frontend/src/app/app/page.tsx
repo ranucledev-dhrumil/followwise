@@ -17,8 +17,16 @@ export default function AppRedirectPage() {
   const loadAndRedirect = useCallback(async () => {
     try {
       const me = await getMe();
-      if (me.workspaces && me.workspaces.length > 0) {
-        router.replace(`/app/w/${me.workspaces[0].workspaceId}`);
+      const workspaces = me.workspaces ?? [];
+      const staffOrOwner = workspaces.find(
+        (w) => w.role === "OWNER" || w.role === "STAFF"
+      );
+      if (staffOrOwner) {
+        router.replace(`/app/w/${staffOrOwner.workspaceId}`);
+      } else if (workspaces.some((w) => w.role === "PORTAL_USER")) {
+        router.replace("/portal");
+      } else if (workspaces.length > 0) {
+        router.replace(`/app/w/${workspaces[0].workspaceId}`);
       } else {
         setEmpty(true);
         setLoading(false);

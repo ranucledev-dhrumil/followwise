@@ -86,3 +86,21 @@ export {
   type ListReminderEventsParams,
 } from "./reminders";
 export { exportWorkspace, deleteWorkspace } from "./workspaces";
+export {
+  getPartyPortalStatus,
+  invitePartyToPortal,
+  revokePartyPortalAccess,
+  inspectPortalInvite,
+  acceptPortalInvite,
+  listPortalParties,
+  getPortalPartySummary,
+  uploadPortalDocument,
+  downloadPortalDocument,
+  type PortalInviteResponse,
+  type PortalStatusResponse,
+  type PortalInviteInfoResponse,
+  type PortalAcceptBody,
+  type PortalPartyItem,
+  type PortalDocumentRequestItem,
+  type PortalSummaryResponse,
+} from "./portal";

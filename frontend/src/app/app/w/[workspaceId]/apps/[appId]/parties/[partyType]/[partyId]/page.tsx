@@ -16,6 +16,7 @@ import {
 import {
   archiveParty,
   getForms,
+  getMe,
   getParty,
   pausePartyReminders,
   restoreParty,
@@ -24,10 +25,12 @@ import {
   updateParty,
   type FormsResponse,
   type PartyRecord,
+  type WorkspaceRole,
 } from "@/lib/api";
 import { DynamicPartyForm } from "@/components/shared/DynamicPartyForm";
 import { PartyDocumentsSection } from "@/components/shared/PartyDocumentsSection";
 import { PartyLedgerSection } from "@/components/shared/PartyLedgerSection";
+import { PartyPortalSection } from "@/components/shared/PartyPortalSection";
 import { formatPartyFieldValue } from "@/components/shared/party-field-format";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -48,6 +51,7 @@ export default function PartyDetailPage() {
 
   const [forms, setForms] = useState<FormsResponse | null>(null);
   const [party, setParty] = useState<PartyRecord | null>(null);
+  const [workspaceRole, setWorkspaceRole] = useState<WorkspaceRole | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
@@ -110,6 +114,23 @@ export default function PartyDetailPage() {
       active = false;
     };
   }, [loadDetail]);
+
+  useEffect(() => {
+    let active = true;
+    if (!workspaceId || typeof getMe !== "function") return;
+    Promise.resolve(getMe())
+      .then((meRes) => {
+        if (!active) return;
+        const ws = meRes?.workspaces?.find((w) => w.workspaceId === workspaceId);
+        setWorkspaceRole(ws?.role ?? null);
+      })
+      .catch(() => {
+        if (active) setWorkspaceRole(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [workspaceId]);
 
   const handleUpdate = async (data: Record<string, unknown>) => {
     if (!party) return;
@@ -439,6 +460,13 @@ export default function PartyDetailPage() {
           )}
         </Button>
       </section>
+
+      <PartyPortalSection
+        workspaceId={workspaceId}
+        appId={appId}
+        partyId={partyId}
+        workspaceRole={workspaceRole}
+      />
     </div>
   );
 }
