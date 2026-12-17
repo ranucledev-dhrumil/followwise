@@ -38,6 +38,19 @@ public class AppController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @PostMapping("/custom")
+    public ResponseEntity<AppResponse> createCustomApp(
+            @PathVariable("workspaceId") UUID workspaceId,
+            @RequestBody byte[] rawBody,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        UUID userId = UUID.fromString(jwt.getSubject());
+        accessService.requirePermission(workspaceId, userId, Permission.MANAGE_APPS);
+        AppPayloadParser.ParsedCreateCustomAppRequest parsed = appPayloadParser.parseCreateCustomAppRequest(rawBody);
+        AppResponse response = appService.createCustomApp(workspaceId, userId, parsed);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
     @GetMapping
     public ResponseEntity<List<AppSummaryResponse>> listApps(
             @PathVariable("workspaceId") UUID workspaceId,

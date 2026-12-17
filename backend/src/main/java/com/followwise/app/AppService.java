@@ -114,6 +114,63 @@ public class AppService {
         return new AppResponse(appId, workspaceId, req.name(), req.templateKey(), 1, now, now, null, false, copy);
     }
 
+    @Transactional
+    public AppResponse createCustomApp(UUID workspaceId, UUID userId, AppPayloadParser.ParsedCreateCustomAppRequest req) {
+        accessService.requirePermission(workspaceId, userId, Permission.MANAGE_APPS);
+
+        appStore.lockWorkspace(workspaceId);
+        String planTier = appStore.findPlanTier(workspaceId);
+        int allowedActiveApps = "PRO".equals(planTier)
+                ? billingProperties.getProMaxApps()
+                : Math.min(maxAppsPerWorkspace, billingProperties.getFreeMaxApps());
+
+        long active = appStore.countActiveApps(workspaceId);
+        long total = appStore.countTotalApps(workspaceId);
+        if (active >= allowedActiveApps || total >= 5L * allowedActiveApps) {
+            throw new AppConflictException("limit_exceeded", "Workspace has reached the maximum number of apps");
+        }
+
+        if (req.name() == null || req.name().isEmpty() || req.name().length() > 100 || !req.name().matches("^[^<>\\u0000-\\u001F\\u007F]+$")) {
+            throw new AppValidationException(List.of(new ValidationError("/name", "value does not match required format")));
+        }
+
+        if (req.timezone() != null && !ZoneId.getAvailableZoneIds().contains(req.timezone())) {
+            throw new AppValidationException(List.of(new ValidationError("/timezone", "value does not match required format")));
+        }
+
+        ObjectNode copy = (ObjectNode) req.definition().deepCopy();
+        copy.put("name", req.name());
+        if (req.timezone() != null) {
+            copy.put("timezone", req.timezone());
+        }
+        if (!copy.hasNonNull("template") || copy.get("template").asText("").isBlank()) {
+            copy.put("template", "custom");
+        }
+        String templateKey = copy.path("template").asText("custom");
+
+        String defJson;
+        try {
+            defJson = appPayloadParser.getJsonMapper().writeValueAsString(copy);
+        } catch (Exception e) {
+            throw new AppBadRequestException("failed to serialize custom definition");
+        }
+
+        List<ValidationError> errors = appDefinitionValidator.validate(defJson);
+        if (!errors.isEmpty()) {
+            throw new AppValidationException(errors);
+        }
+
+        UUID appId = UUID.randomUUID();
+        Instant now = Instant.now();
+        appStore.insertApp(appId, workspaceId, req.name(), templateKey, 1, now);
+
+        UUID versionId = UUID.randomUUID();
+        appStore.insertVersion(versionId, appId, 1, defJson, "Created from AI interview", userId, now);
+        auditEventStore.record(workspaceId, appId, userId, "APP_CREATED", appId);
+
+        return new AppResponse(appId, workspaceId, req.name(), templateKey, 1, now, now, null, false, copy);
+    }
+
     @Transactional(readOnly = true)
     public List<AppSummaryResponse> listApps(UUID workspaceId, UUID userId, boolean includeArchived) {
         accessService.requirePermission(workspaceId, userId, Permission.VIEW_APP);
