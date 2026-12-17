@@ -1,16 +1,16 @@
 # STATUS (single status log)
 
 Update this file at the end of every task. It is the first thing every model and the founder reads.
-Last updated: 2026-12-17 by Gemini 4 Hydrogen (PLAN-0033)
+Last updated: 2026-12-17 by Gemini 4 Hydrogen (PLAN-0034)
 
 ## Current
 | Item | Value |
 |---|---|
-| Product version | **0.3.0** (Phase 2 complete; tag v0.3.0 to be created on main) |
+| Product version | **0.4.0** (Phase 3 complete; tag v0.4.0 to be created on main) |
 | Docs baseline | README v1.2 (decision log D-01 to D-128) |
-| Current phase | **Phase 3: Tenant/Client Portal & v1 hardening** |
-| Current step | Phase 3, step 3b complete (Tenant/Client Portal frontend); v1 hardening next |
-| Next task | PLAN-0034: v1 hardening |
+| Current phase | **Phase 4: Third template + billing** |
+| Current step | Phase 3 complete (Portal & v1 hardening); Phase 4 (Tutor / Class Manager template) next |
+| Next task | PLAN-0035: Tutor / Class Manager template |
 
 ## Version scheme
 - 0.x while building: 0.1.0 = Phase 0 done, 0.2.0 = Phase 1 done, 0.3.0 = Phase 2 done.
@@ -23,7 +23,7 @@ Last updated: 2026-12-17 by Gemini 4 Hydrogen (PLAN-0033)
 | 0. Foundations | 0.1.0 | DONE | All 5 steps built; live on Render, Supabase, Vercel |
 | 1. Engine core | 0.2.0 | DONE | All 7 steps (1a through 1g) built; deploy rehearsal next |
 | 2. The two templates | 0.3.0 | DONE | Rental Property Manager, Client Document Tracker |
-| 3. Portal & v1 hardening | 0.4.0 | IN PROGRESS | Tenant/Client Portal (`PORTAL_USER`), v1 hardening |
+| 3. Portal & v1 hardening | 0.4.0 | DONE | Tenant/Client Portal (`PORTAL_USER`), v1 hardening |
 | 4. Third template + billing | 0.5.0 | NOT STARTED | Tutor / Class Manager + billing |
 | 5. AI interview | 0.6.0 | NOT STARTED | Provider chosen by benchmark (README 10.5) |
 | 6. Growth features | 0.7.0 | NOT STARTED | UK, SMS/WhatsApp, payments, mobile |
@@ -76,6 +76,7 @@ Phase 0 (`PLAN-0006`) and Phase 1 (`PLAN-0016`) live checks passed on Render, Su
 ## Task log
 | Date | Task | Done by | Result |
 |---|---|---|---|
+| 2026-12-17 | PLAN-0034: Phase 3 v1 hardening (retention, storage sweeper, CSP nonces) | Gemini 4 Hydrogen | Done |
 | 2026-12-17 | PLAN-0033: Tenant/Client Portal frontend | Gemini 4 Hydrogen | Done |
 | 2026-12-16 | PLAN-0032: Tenant/Client Portal backend (V17) | Gemini 4 Hydrogen | Done |
 | 2026-12-16 | PLAN-0031: support contact config (C1) and Sentry error monitoring (S6) | Gemini 4 Hydrogen | Done |

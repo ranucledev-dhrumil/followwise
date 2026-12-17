@@ -1,6 +1,7 @@
 package com.followwise.workspace;
 
 import com.followwise.document.DocumentStorage;
+import com.followwise.document.DocumentStorageSweeper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -28,6 +29,7 @@ public class WorkspaceLifecycleService {
     private final AccessService accessService;
     private final JdbcClient jdbcClient;
     private final DocumentStorage documentStorage;
+    private final DocumentStorageSweeper documentStorageSweeper;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
     private final JsonMapper jsonMapper;
@@ -36,12 +38,14 @@ public class WorkspaceLifecycleService {
             AccessService accessService,
             JdbcClient jdbcClient,
             DocumentStorage documentStorage,
+            DocumentStorageSweeper documentStorageSweeper,
             TransactionTemplate transactionTemplate,
             Clock clock
     ) {
         this.accessService = accessService;
         this.jdbcClient = jdbcClient;
         this.documentStorage = documentStorage;
+        this.documentStorageSweeper = documentStorageSweeper;
         this.transactionTemplate = transactionTemplate;
         this.clock = clock;
         this.jsonMapper = JsonMapper.builder().build();
@@ -240,6 +244,7 @@ public class WorkspaceLifecycleService {
                 documentStorage.delete(key);
                 deleted++;
             } catch (Exception e) {
+                documentStorageSweeper.enqueue(key);
                 failed++;
             }
         }

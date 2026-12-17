@@ -1,26 +1,6 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 
-const isDev = process.env.NODE_ENV !== "production";
-const scriptSrc = isDev
-  ? "'self' 'unsafe-inline' 'unsafe-eval'"
-  : "'self' 'unsafe-inline'";
-const connectSrc = process.env.NEXT_PUBLIC_SENTRY_DSN?.trim()
-  ? "'self' https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io"
-  : "'self'";
-
-const cspHeader = [
-  "default-src 'self'",
-  `script-src ${scriptSrc}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
-  "font-src 'self'",
-  `connect-src ${connectSrc}`,
-  "frame-ancestors 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-].join("; ");
-
 const baseHeaders = [
   {
     key: "X-Content-Type-Options",
@@ -29,10 +9,6 @@ const baseHeaders = [
   {
     key: "X-Frame-Options",
     value: "DENY",
-  },
-  {
-    key: "Content-Security-Policy",
-    value: cspHeader,
   },
 ];
 

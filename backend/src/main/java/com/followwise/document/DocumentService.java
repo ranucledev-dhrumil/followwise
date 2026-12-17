@@ -33,6 +33,7 @@ public class DocumentService {
     private final DocumentRequestStore documentRequestStore;
     private final DocumentStore documentStore;
     private final DocumentStorage documentStorage;
+    private final DocumentStorageSweeper documentStorageSweeper;
     private final PartyStore partyStore;
     private final AppStore appStore;
     private final AccessService accessService;
@@ -46,6 +47,7 @@ public class DocumentService {
             DocumentRequestStore documentRequestStore,
             DocumentStore documentStore,
             DocumentStorage documentStorage,
+            DocumentStorageSweeper documentStorageSweeper,
             PartyStore partyStore,
             AppStore appStore,
             AccessService accessService,
@@ -56,6 +58,7 @@ public class DocumentService {
         this.documentRequestStore = documentRequestStore;
         this.documentStore = documentStore;
         this.documentStorage = documentStorage;
+        this.documentStorageSweeper = documentStorageSweeper;
         this.partyStore = partyStore;
         this.appStore = appStore;
         this.accessService = accessService;
@@ -427,6 +430,7 @@ public class DocumentService {
                         try {
                             documentStorage.delete(storageKey);
                         } catch (Exception ignored) {
+                            documentStorageSweeper.enqueue(storageKey);
                         }
                         return new UploadDocumentResult(DocumentVersionResponse.from(currentDoc), true);
                     }
@@ -477,6 +481,7 @@ public class DocumentService {
             try {
                 documentStorage.delete(storageKey);
             } catch (Exception ignored) {
+                documentStorageSweeper.enqueue(storageKey);
             }
             throw ex;
         }
@@ -933,6 +938,7 @@ public class DocumentService {
             try {
                 documentStorage.delete(storageKeyToDelete);
             } catch (Exception ignored) {
+                documentStorageSweeper.enqueue(storageKeyToDelete);
             }
         }
 
