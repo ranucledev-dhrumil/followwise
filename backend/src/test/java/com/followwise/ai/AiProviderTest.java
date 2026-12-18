@@ -79,4 +79,13 @@ class AiProviderTest {
         assertTrue(errors.isEmpty(), "Expected valid definition, got: " + errors);
         assertTrue(result.definitionJson().contains("\"student\""));
     }
+
+    @Test
+    void systemPromptIncludesAppDefinitionSchema() {
+        assertTrue(AiHttpSupport.SYSTEM_PROMPT.contains("\"partyTypes\""));
+        assertTrue(AiHttpSupport.SYSTEM_PROMPT.contains("\"chargeSchedules\""));
+        assertTrue(AiHttpSupport.SYSTEM_PROMPT.contains("\"reminderRules\""));
+        assertTrue(AiHttpSupport.SYSTEM_PROMPT.contains("SEMANTIC RULES"));
+        assertTrue(AiHttpSupport.SYSTEM_PROMPT.contains("app-definition-v1.schema.json"));
+    }
 }

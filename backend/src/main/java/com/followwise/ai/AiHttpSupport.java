@@ -5,10 +5,12 @@ import org.slf4j.LoggerFactory;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,12 +21,41 @@ final class AiHttpSupport {
     private static final Logger log = LoggerFactory.getLogger(AiHttpSupport.class);
     private static final int MAX_REASON_LEN = 300;
 
-    static final String SYSTEM_PROMPT = """
-            You are a configuration assistant for FollowWise. Output ONLY valid JSON with this exact shape:
-            {"followUpQuestions":["..."],"definition":{...}}
-            The "definition" object must be a valid FollowWise App Definition v1 (schemaVersion: 1, name, currency, timezone, partyTypes, recordTypes, chargeSchedules, documentChecklists, reminderRules, widgets).
-            Never include markdown fences or prose outside the JSON object.
-            """;
+    static final String SYSTEM_PROMPT = buildSystemPrompt();
+
+    private static String buildSystemPrompt() {
+        String schemaJson = "";
+        try (InputStream is = AiHttpSupport.class.getResourceAsStream("/appdefinition/app-definition-v1.schema.json")) {
+            if (is != null) {
+                schemaJson = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        } catch (Exception ignored) {
+        }
+        return """
+                You are a configuration assistant for FollowWise. Output ONLY valid JSON with this exact shape:
+                {"followUpQuestions":["..."],"definition":{...}}
+                Never include markdown fences or prose outside the JSON object.
+
+                SEMANTIC RULES FOR "definition" (all enforced strictly):
+                - Root: schemaVersion=1, template="custom" (or lowercase slug ^[a-z][a-z0-9_-]{1,40}$), name (1..100 chars), currency (3-letter ISO, e.g. "USD"), timezone (valid IANA, e.g. "America/New_York").
+                - partyTypes (at least 1) & recordTypes: unique id per type and per field; archived=false; valid field types: text, email, phone, integer, money, date, select (must have non-empty options[{id,label,archived}]), party_ref, record_ref (must have valid target).
+                - chargeSchedules: partyType must exist; amountSource="field" requires amountField of type money (or "fixed" requires amountCents); kind="recurring" forbids graceDays and requires dueDaySource="field" (dueDayField of type integer, NO dueDay) or "fixed" (dueDay, NO dueDayField).
+                - documentChecklists: partyType must exist; unique item ids.
+                - reminderRules: partyType must exist; exact (trigger, recipient, offsetDays, messageKey) combinations:
+                  * charge.due + party: offsetDays<0 => "charge_reminder_before", 0 => "charge_reminder_due", >0 => "charge_reminder_late"
+                  * charge.overdue + owner (0..90) => "charge_overdue_owner"
+                  * document.due + party: offsetDays<0 => "doc_reminder_before", 0 => "doc_reminder_due", >0 => "doc_reminder_late"
+                  * document.due + owner (>0) => "doc_overdue_owner"
+                  * document.expiry + party (<0) => "doc_expiry_reminder"
+                  * lease.end + owner (<0, requires dateField of type date) => "lease_ending_owner"
+                - widgets: partyType must exist; charge widgets (count_overdue_charges, sum_overdue_charges, sum_expected_period, sum_collected_period) require non-empty chargeSchedules; doc widgets (count_overdue_docs, list_missing_docs, list_expiring_docs, completion_pct_by_party) require non-empty documentChecklists.
+
+                COMPACT VALID EXAMPLE:
+                {"followUpQuestions":["Do you charge monthly or per session?"],"definition":{"schemaVersion":1,"template":"custom","name":"Studio Tracker","currency":"USD","timezone":"America/New_York","partyTypes":[{"id":"student","label":"Student","archived":false,"fields":[{"id":"name","label":"Full Name","type":"text","required":true},{"id":"email","label":"Email","type":"email","required":true},{"id":"monthly_fee","label":"Monthly Fee","type":"money","required":true},{"id":"due_day","label":"Due Day","type":"integer","required":true}]}],"recordTypes":[],"chargeSchedules":[{"id":"monthly_fee","label":"Monthly Fee","kind":"recurring","partyType":"student","amountSource":"field","amountField":"monthly_fee","dueDaySource":"field","dueDayField":"due_day","enabled":true,"archived":false}],"documentChecklists":[],"reminderRules":[{"id":"fee_due","label":"Fee Due","partyType":"student","trigger":"charge.due","offsetDays":0,"recipient":"party","messageKey":"charge_reminder_due","channel":"email","enabled":true,"archived":false}],"widgets":[{"id":"sum_expected","type":"sum_expected_period","partyType":"student","archived":false}]}}
+
+                JSON SCHEMA (app-definition-v1.schema.json):
+                """ + schemaJson;
+    }
 
     private final HttpClient httpClient;
     private final JsonMapper jsonMapper;

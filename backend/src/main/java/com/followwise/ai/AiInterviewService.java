@@ -7,6 +7,8 @@ import com.followwise.appdef.ValidationError;
 import com.followwise.audit.AuditEventStore;
 import com.followwise.workspace.AccessService;
 import com.followwise.workspace.Permission;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
@@ -22,6 +24,7 @@ import java.util.stream.Collectors;
 @Service
 public class AiInterviewService {
 
+    private static final Logger log = LoggerFactory.getLogger(AiInterviewService.class);
     public static final String AI_INTERVIEW_RUN = "AI_INTERVIEW_RUN";
 
     private final Map<String, AiInterviewProvider> providersByKey;
@@ -112,17 +115,26 @@ public class AiInterviewService {
             try {
                 definitionNode = jsonMapper.readTree(raw.definitionJson());
             } catch (Exception e) {
+                log.warn("AI interview output failed JSON parsing after validation; falling back to template: provider={}",
+                        provider.providerKey());
                 definitionNode = fallbackTemplate(request.businessDescription());
                 usedFallback = true;
             }
         } else {
+            String errorSummary = errors.stream()
+                    .map(e -> e.path() + ": " + e.message())
+                    .collect(Collectors.joining("; "));
+            log.warn("AI interview output failed validation after retry; falling back to template: provider={}, errors={}",
+                    provider.providerKey(), errorSummary);
             definitionNode = fallbackTemplate(request.businessDescription());
             usedFallback = true;
         }
 
         auditEventStore.record(workspaceId, null, userId, AI_INTERVIEW_RUN, workspaceId);
 
-        List<String> questions = raw.followUpQuestions() == null ? List.of() : raw.followUpQuestions();
+        List<String> questions = usedFallback || raw.followUpQuestions() == null
+                ? List.of()
+                : raw.followUpQuestions();
         return new AiInterviewResponse(questions, definitionNode, usedFallback, provider.providerKey());
     }
 

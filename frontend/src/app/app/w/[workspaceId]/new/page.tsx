@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/shared/ErrorState";
+import { AiInterviewPanel } from "@/components/shared/AiInterviewPanel";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
 
@@ -51,6 +52,7 @@ export default function NewAppPage() {
   const [notFound, setNotFound] = useState(false);
 
   const [selectedTemplate, setSelectedTemplate] = useState<string>("");
+  const [mode, setMode] = useState<"template" | "ai">("template");
   const [name, setName] = useState("");
   const [timezoneOptions] = useState<string[]>(() => {
     const zones = getSupportedTimeZones();
@@ -227,7 +229,41 @@ export default function NewAppPage() {
         </Link>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Creation mode">
+        <Button
+          type="button"
+          variant={mode === "template" ? "default" : "outline"}
+          aria-pressed={mode === "template"}
+          onClick={() => setMode("template")}
+          className={`min-h-[44px] h-11 ${
+            mode === "template"
+              ? "bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+              : ""
+          }`}
+        >
+          Choose a template
+        </Button>
+        <Button
+          type="button"
+          variant={mode === "ai" ? "default" : "outline"}
+          aria-pressed={mode === "ai"}
+          onClick={() => setMode("ai")}
+          className={`min-h-[44px] h-11 ${
+            mode === "ai" ? "bg-[#2F4BC0] hover:bg-[#253ca0] text-white" : ""
+          }`}
+        >
+          Describe your business (AI)
+        </Button>
+      </div>
+
+      {mode === "ai" ? (
+        <AiInterviewPanel
+          workspaceId={workspaceId}
+          timezoneOptions={timezoneOptions}
+          defaultTimezone={timezone}
+        />
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-6">
         <div className="space-y-3">
           <Label>Template</Label>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -319,6 +355,7 @@ export default function NewAppPage() {
           </Button>
         </div>
       </form>
+      )}
     </div>
   );
 }

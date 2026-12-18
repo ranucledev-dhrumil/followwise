@@ -54,6 +54,8 @@ import {
   getBilling,
   createBillingCheckout,
   createBillingPortal,
+  previewAiInterview,
+  createCustomApp,
   AppError,
 } from "./index";
 
@@ -1121,5 +1123,74 @@ describe("typed API wrappers", () => {
       "/api/workspaces/ws%201/billing/portal",
       expect.objectContaining({ method: "POST" })
     );
+  });
+
+  it("aiWrappersCallExpectedEndpoints", async () => {
+    const spy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            followUpQuestions: ["What currency?"],
+            definition: { schemaVersion: 1, name: "Studio", partyTypes: [] },
+            usedFallback: false,
+            provider: "stub",
+          }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            id: "app-custom-1",
+            workspaceId: "ws 1",
+            name: "Studio",
+            templateKey: "custom",
+            currentVersion: 1,
+            createdAt: "2026-12-17T00:00:00Z",
+            updatedAt: "2026-12-17T00:00:00Z",
+            definition: {},
+          }),
+          { status: 201 }
+        )
+      );
+
+    const preview = await previewAiInterview("ws 1", {
+      businessDescription: "Music studio",
+    });
+    expect(preview.provider).toBe("stub");
+    expect(spy).toHaveBeenNthCalledWith(
+      1,
+      "/api/workspaces/ws%201/ai/interview",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ businessDescription: "Music studio" }),
+      })
+    );
+    expect(
+      new Headers(spy.mock.calls[0]?.[1]?.headers).get("Content-Type")
+    ).toBe("application/json");
+
+    const created = await createCustomApp("ws 1", {
+      name: "Studio",
+      timezone: "America/New_York",
+      definition: { schemaVersion: 1, name: "Studio", partyTypes: [] },
+    });
+    expect(created.id).toBe("app-custom-1");
+    expect(spy).toHaveBeenNthCalledWith(
+      2,
+      "/api/workspaces/ws%201/apps/custom",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({
+          name: "Studio",
+          timezone: "America/New_York",
+          definition: { schemaVersion: 1, name: "Studio", partyTypes: [] },
+        }),
+      })
+    );
+    expect(
+      new Headers(spy.mock.calls[1]?.[1]?.headers).get("Content-Type")
+    ).toBe("application/json");
   });
 });

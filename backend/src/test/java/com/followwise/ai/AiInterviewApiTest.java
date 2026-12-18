@@ -149,6 +149,7 @@ class AiInterviewApiTest extends AbstractIntegrationTest {
                         .content("{\"businessDescription\":\"I collect tax documents from clients\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.usedFallback").value(true))
+                .andExpect(jsonPath("$.followUpQuestions.length()").value(0))
                 .andExpect(jsonPath("$.definition.partyTypes[0].id").value("client"));
 
         verify(stubAiInterviewProvider, times(2)).generate(any());
