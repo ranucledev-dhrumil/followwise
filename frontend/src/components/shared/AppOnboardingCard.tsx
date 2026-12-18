@@ -179,14 +179,14 @@ export function AppOnboardingCard({
   return (
     <section
       aria-label="Getting started"
-      className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4"
+      className="bg-card rounded-lg border border-subtle p-6 space-y-4"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-lg font-semibold text-[#1B1F27]">
+          <h2 className="text-lg font-semibold text-ink">
             Get started with {forms.appName}
           </h2>
-          <p className="text-sm text-[#5B6472]">
+          <p className="text-sm text-ink-muted">
             Follow these three quick steps to set up your workspace.
           </p>
         </div>
@@ -196,7 +196,7 @@ export function AppOnboardingCard({
           size="sm"
           onClick={handleDismiss}
           aria-label="Dismiss"
-          className="min-h-[44px] h-11 text-[#5B6472]"
+          className="min-h-[44px] h-11 text-ink-muted"
         >
           <X className="h-4 w-4 mr-1" />
           Dismiss
@@ -210,50 +210,50 @@ export function AppOnboardingCard({
       )}
 
       <ol className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-        <li className="rounded-md border border-[#E2E5EA] bg-[#F6F7F9] p-4 space-y-1">
-          <span className="font-medium text-[#1B1F27]">
+        <li className="rounded-md border border-subtle bg-surface p-4 space-y-1">
+          <span className="font-medium text-ink">
             1. Add a {firstPartyType?.label ?? "person"}
           </span>
-          <p className="text-xs text-[#5B6472]">
+          <p className="text-xs text-ink-muted">
             Create your first entry to track balances or documents.
           </p>
           {firstPartyType?.id && (
             <Link
               href={`/app/w/${workspaceId}/apps/${appId}/parties/${firstPartyType.id}/new`}
-              className="inline-block text-xs font-medium text-[#2F4BC0] hover:underline pt-1"
+              className="inline-block text-xs font-medium text-primary hover:underline pt-1"
             >
               Add {firstPartyType.label}
             </Link>
           )}
         </li>
 
-        <li className="rounded-md border border-[#E2E5EA] bg-[#F6F7F9] p-4 space-y-1">
-          <span className="font-medium text-[#1B1F27]">
+        <li className="rounded-md border border-subtle bg-surface p-4 space-y-1">
+          <span className="font-medium text-ink">
             2. Track {hasCharges ? "charges" : "documents"}
           </span>
-          <p className="text-xs text-[#5B6472]">
+          <p className="text-xs text-ink-muted">
             {hasCharges
               ? "Generate scheduled charges or record payments."
               : "Assign a checklist and review uploaded files."}
           </p>
           <Link
             href={`/app/w/${workspaceId}/apps/${appId}/${hasCharges ? "charges" : "documents"}`}
-            className="inline-block text-xs font-medium text-[#2F4BC0] hover:underline pt-1"
+            className="inline-block text-xs font-medium text-primary hover:underline pt-1"
           >
             Open {hasCharges ? "Charges" : "Documents"}
           </Link>
         </li>
 
-        <li className="rounded-md border border-[#E2E5EA] bg-[#F6F7F9] p-4 space-y-1">
-          <span className="font-medium text-[#1B1F27]">
+        <li className="rounded-md border border-subtle bg-surface p-4 space-y-1">
+          <span className="font-medium text-ink">
             3. Review reminders
           </span>
-          <p className="text-xs text-[#5B6472]">
+          <p className="text-xs text-ink-muted">
             Preview due reminders and opt in when you are ready.
           </p>
           <Link
             href={`/app/w/${workspaceId}/apps/${appId}/reminders`}
-            className="inline-block text-xs font-medium text-[#2F4BC0] hover:underline pt-1"
+            className="inline-block text-xs font-medium text-primary hover:underline pt-1"
           >
             Open Reminders
           </Link>
@@ -266,7 +266,7 @@ export function AppOnboardingCard({
             type="button"
             disabled={seeding}
             onClick={() => void handleLoadSampleData()}
-            className="min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+            className="min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
           >
             <Sparkles className="h-4 w-4 mr-1.5" />
             {seeding ? "Loading sample data..." : "Load sample data"}

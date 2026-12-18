@@ -134,36 +134,36 @@ export default function RemindersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-[#1B1F27] tracking-tight">
+        <h1 className="text-2xl font-semibold text-ink tracking-tight">
           Reminders
         </h1>
-        <p className="text-sm text-[#5B6472]">
+        <p className="text-sm text-ink-muted">
           Preview upcoming reminders, manage app opt-in, and review delivery
           history.
         </p>
       </div>
 
       {/* Per-app opt-in card */}
-      <div className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4">
+      <div className="bg-card rounded-lg border border-subtle p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-semibold text-[#1B1F27]">
+              <h2 className="text-lg font-semibold text-ink">
                 App reminders
               </h2>
               {appEnabled ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46] dark:text-emerald-400 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300">
                   <Bell className="h-3.5 w-3.5" />
                   Enabled
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#F6F7F9] border border-[#E2E5EA] px-2.5 py-0.5 text-xs font-medium text-[#5B6472]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-surface border border-subtle px-2.5 py-0.5 text-xs font-medium text-ink-muted">
                   <BellOff className="h-3.5 w-3.5" />
                   Disabled
                 </span>
               )}
             </div>
-            <p className="text-sm text-[#5B6472]">
+            <p className="text-sm text-ink-muted">
               {appEnabled
                 ? "Automatic reminders are enabled for this app."
                 : "Automatic reminders are turned off for this app."}
@@ -179,7 +179,7 @@ export default function RemindersPage() {
               className={
                 appEnabled
                   ? "min-h-[44px] h-11"
-                  : "min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+                  : "min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
               }
             >
               {toggling
@@ -210,7 +210,7 @@ export default function RemindersPage() {
 
       {/* Preview section */}
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-[#1B1F27]">Preview</h2>
+        <h2 className="text-lg font-semibold text-ink">Preview</h2>
 
         {(preview.blockedByBacklog ||
           preview.capReached ||
@@ -235,28 +235,28 @@ export default function RemindersPage() {
             message="No reminders are due to be queued right now."
           />
         ) : (
-          <div className="bg-white rounded-lg border border-[#E2E5EA] divide-y divide-[#E2E5EA]">
+          <div className="bg-card rounded-lg border border-subtle divide-y divide-subtle">
             {preview.items.map((item, idx) => (
               <div
                 key={`${item.ruleId}-${item.partyId}-${item.subjectId ?? idx}`}
                 className="px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
               >
                 <div className="space-y-0.5">
-                  <p className="text-sm font-medium text-[#1B1F27]">
+                  <p className="text-sm font-medium text-ink">
                     {item.partyDisplayName} · {item.messageKey}
                   </p>
-                  <p className="text-xs text-[#5B6472]">
+                  <p className="text-xs text-ink-muted">
                     Rule: {item.ruleId} · Scheduled{" "}
                     {item.scheduledFor ? formatDate(item.scheduledFor) : "—"}
                   </p>
                 </div>
                 {item.skipReason ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-medium text-[#9A6200]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-medium text-[#9A6200] dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-300">
                     <SkipForward className="h-3.5 w-3.5" />
                     Skipped ({item.skipReason})
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-xs font-medium text-[#2F4BC0]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 text-xs font-medium text-primary dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:text-indigo-300">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Ready to queue
                   </span>
@@ -270,11 +270,11 @@ export default function RemindersPage() {
       {/* History section */}
       <section className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <h2 className="text-lg font-semibold text-[#1B1F27]">History</h2>
+          <h2 className="text-lg font-semibold text-ink">History</h2>
           <div className="flex items-center gap-2">
             <label
               htmlFor="reminder-history-status"
-              className="text-sm font-medium text-[#1B1F27]"
+              className="text-sm font-medium text-ink"
             >
               Status
             </label>
@@ -286,7 +286,7 @@ export default function RemindersPage() {
                 setPage(0);
                 setStatusFilter(e.target.value);
               }}
-              className="min-h-[44px] h-11 rounded-md border border-[#E2E5EA] bg-white px-3 text-sm text-[#1B1F27]"
+              className="min-h-[44px] h-11 rounded-md border border-subtle bg-card px-3 text-sm text-ink"
             >
               <option value="">All statuses</option>
               <option value="QUEUED">Queued</option>
@@ -302,28 +302,28 @@ export default function RemindersPage() {
           />
         ) : (
           <>
-            <div className="bg-white rounded-lg border border-[#E2E5EA] divide-y divide-[#E2E5EA]">
+            <div className="bg-card rounded-lg border border-subtle divide-y divide-subtle">
               {events.map((ev) => (
                 <div
                   key={ev.id}
                   className="px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
                 >
                   <div className="space-y-0.5">
-                    <p className="text-sm font-medium text-[#1B1F27]">
+                    <p className="text-sm font-medium text-ink">
                       {ev.messageKey} ({ev.recipientKind})
                     </p>
-                    <p className="text-xs text-[#5B6472]">
+                    <p className="text-xs text-ink-muted">
                       Rule: {ev.ruleId} · Scheduled{" "}
                       {ev.scheduledFor ? formatDate(ev.scheduledFor) : "—"}
                     </p>
                   </div>
                   {ev.status === "QUEUED" ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46] dark:text-emerald-400 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       Queued
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#F6F7F9] border border-[#E2E5EA] px-2.5 py-0.5 text-xs font-medium text-[#5B6472]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-surface border border-subtle px-2.5 py-0.5 text-xs font-medium text-ink-muted">
                       <SkipForward className="h-3.5 w-3.5" />
                       Skipped{ev.skipReason ? ` (${ev.skipReason})` : ""}
                     </span>
@@ -342,7 +342,7 @@ export default function RemindersPage() {
               >
                 Previous
               </Button>
-              <span className="text-sm text-[#5B6472]">Page {page + 1}</span>
+              <span className="text-sm text-ink-muted">Page {page + 1}</span>
               <Button
                 type="button"
                 variant="outline"

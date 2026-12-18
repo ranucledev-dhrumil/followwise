@@ -12,6 +12,8 @@ import {
 } from "@/lib/api";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
+import { AppIcon } from "@/components/shared/AppIcon";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -63,32 +65,35 @@ export default function PortalHomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F7F9]">
+    <div className="min-h-screen bg-surface">
       <div className="max-w-[760px] mx-auto p-6 space-y-6">
-        <header className="flex items-center justify-between gap-4 border-b border-[#E2E5EA] pb-4">
+        <header className="flex items-center justify-between gap-4 border-b border-subtle pb-4">
           <Link
             href="/portal"
-            className="text-xl font-semibold text-[#2F4BC0] tracking-tight"
+            className="text-xl font-semibold text-primary tracking-tight"
           >
             FollowWise Portal
           </Link>
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={signingOut}
-            onClick={() => void handleSignOut()}
-            className="text-[#5B6472] hover:text-[#B42318] min-h-[44px] h-11"
-          >
-            <LogOut className="h-4 w-4 mr-1.5" />
-            Sign out
-          </Button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={signingOut}
+              onClick={() => void handleSignOut()}
+              className="text-ink-muted hover:text-destructive min-h-[44px] h-11"
+            >
+              <LogOut className="h-4 w-4 mr-1.5" />
+              Sign out
+            </Button>
+          </div>
         </header>
 
         <div>
-          <h1 className="text-2xl font-bold text-[#1B1F27] tracking-tight">
+          <h1 className="text-2xl font-bold text-ink tracking-tight">
             Your portal
           </h1>
-          <p className="text-sm text-[#5B6472] mt-1">
+          <p className="text-sm text-ink-muted mt-1">
             View your balance, due dates, and requested documents.
           </p>
         </div>
@@ -111,17 +116,22 @@ export default function PortalHomePage() {
               <Link
                 key={p.partyId}
                 href={`/portal/${p.partyId}`}
-                className="flex items-center justify-between gap-4 bg-white rounded-lg border border-[#E2E5EA] p-5 hover:border-[#2F4BC0] transition-colors"
+                className="flex items-center justify-between gap-4 bg-card rounded-xl border border-subtle p-5 hover:border-primary transition-colors"
               >
-                <div>
-                  <h2 className="font-semibold text-base text-[#1B1F27]">
-                    {p.displayName}
-                  </h2>
-                  <p className="text-sm text-[#5B6472] mt-0.5">
-                    {p.appName} &middot; {p.partyType}
-                  </p>
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="h-10 w-10 rounded-lg bg-indigo-soft text-primary flex items-center justify-center shrink-0">
+                    <AppIcon icon={p.appIcon} className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="font-semibold text-base text-ink truncate">
+                      {p.displayName}
+                    </h2>
+                    <p className="text-sm text-ink-muted mt-0.5 truncate">
+                      {p.appName} &middot; {p.partyType}
+                    </p>
+                  </div>
                 </div>
-                <span className="inline-flex items-center text-sm font-medium text-[#2F4BC0]">
+                <span className="inline-flex items-center text-sm font-medium text-primary shrink-0">
                   Open
                   <ArrowRight className="h-4 w-4 ml-1" />
                 </span>

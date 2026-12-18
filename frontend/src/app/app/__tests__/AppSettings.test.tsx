@@ -331,4 +331,62 @@ describe("AppSettingsPage", () => {
     ).toBeInTheDocument();
     expect(consoleErrorSpy).not.toHaveBeenCalled();
   });
+
+  it("ownerCanUpdateAppIconViaSettings", async () => {
+    vi.spyOn(api, "getApp").mockResolvedValue({
+      id: "app-1",
+      workspaceId: "ws-1",
+      name: "Client Tracker",
+      templateKey: "custom",
+      appIcon: "folder",
+      currentVersion: 1,
+      definition: BASE_DEFINITION as unknown as api.AppDetail["definition"],
+    });
+    vi.spyOn(api, "getMe").mockResolvedValue({
+      id: "u1",
+      email: "owner@example.com",
+      emailVerified: true,
+      workspaces: [{ workspaceId: "ws-1", workspaceName: "Main", role: "OWNER" }],
+    });
+    const updateSpy = vi
+      .spyOn(api, "updateAppDefinition")
+      .mockResolvedValue({
+        id: "app-1",
+        workspaceId: "ws-1",
+        name: "Client Tracker",
+        templateKey: "custom",
+        appIcon: "wallet",
+        currentVersion: 2,
+        definition: {
+          ...BASE_DEFINITION,
+          icon: "wallet",
+        } as unknown as api.AppDetail["definition"],
+      });
+
+    render(<AppSettingsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByRole("group", { name: "App icon" })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Billing" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save app icon" }));
+
+    await waitFor(() => {
+      expect(updateSpy).toHaveBeenCalledWith(
+        "ws-1",
+        "app-1",
+        expect.objectContaining({
+          expectedVersion: 1,
+          definition: expect.objectContaining({
+            icon: "wallet",
+          }),
+        })
+      );
+    });
+    expect(
+      await screen.findByText(/App icon updated \(version 2\)\./i)
+    ).toBeInTheDocument();
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
+  });
 });

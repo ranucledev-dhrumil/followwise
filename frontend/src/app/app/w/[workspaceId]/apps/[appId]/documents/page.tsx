@@ -104,19 +104,19 @@ export default function DocumentsListPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-[#1B1F27] tracking-tight">
+        <h1 className="text-2xl font-semibold text-ink tracking-tight">
           Documents
         </h1>
-        <p className="text-sm text-[#5B6472]">
+        <p className="text-sm text-ink-muted">
           {data.total} {data.total === 1 ? "request" : "requests"}
         </p>
       </div>
 
-      <div className="bg-white p-4 rounded-lg border border-[#E2E5EA] flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
+      <div className="bg-card p-4 rounded-lg border border-subtle flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
         <div className="flex items-center gap-2">
           <label
             htmlFor="doc-status-filter"
-            className="text-sm font-medium text-[#1B1F27]"
+            className="text-sm font-medium text-ink"
           >
             Status
           </label>
@@ -128,7 +128,7 @@ export default function DocumentsListPage() {
               setPage(0);
               setStatus(e.target.value);
             }}
-            className="min-h-[44px] h-11 rounded-md border border-[#E2E5EA] bg-white px-3 text-sm text-[#1B1F27]"
+            className="min-h-[44px] h-11 rounded-md border border-subtle bg-card px-3 text-sm text-ink"
           >
             {STATUS_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -138,7 +138,7 @@ export default function DocumentsListPage() {
           </select>
         </div>
 
-        <label className="inline-flex items-center gap-2 text-sm text-[#1B1F27] min-h-[44px] px-2 cursor-pointer">
+        <label className="inline-flex items-center gap-2 text-sm text-ink min-h-[44px] px-2 cursor-pointer">
           <input
             type="checkbox"
             checked={overdue}
@@ -146,7 +146,7 @@ export default function DocumentsListPage() {
               setPage(0);
               setOverdue(e.target.checked);
             }}
-            className="h-4 w-4 rounded border-[#E2E5EA] text-[#2F4BC0]"
+            className="h-4 w-4 rounded border-subtle text-primary"
           />
           Overdue only
         </label>
@@ -154,7 +154,7 @@ export default function DocumentsListPage() {
         <div className="flex items-center gap-2">
           <label
             htmlFor="doc-expiring-filter"
-            className="text-sm font-medium text-[#1B1F27]"
+            className="text-sm font-medium text-ink"
           >
             Expiring
           </label>
@@ -166,7 +166,7 @@ export default function DocumentsListPage() {
               setPage(0);
               setExpiringWithinDays(e.target.value);
             }}
-            className="min-h-[44px] h-11 rounded-md border border-[#E2E5EA] bg-white px-3 text-sm text-[#1B1F27]"
+            className="min-h-[44px] h-11 rounded-md border border-subtle bg-card px-3 text-sm text-ink"
           >
             <option value="">Any expiry</option>
             <option value="30">Within 30 days</option>
@@ -181,39 +181,39 @@ export default function DocumentsListPage() {
         />
       ) : (
         <>
-          <div className="hidden md:block bg-white rounded-lg border border-[#E2E5EA] overflow-hidden">
+          <div className="hidden md:block bg-card rounded-lg border border-subtle overflow-hidden">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#F6F7F9] border-b border-[#E2E5EA]">
-                  <th className="px-4 py-3 text-xs font-semibold text-[#5B6472] uppercase tracking-wider">
+                <tr className="bg-surface border-b border-subtle">
+                  <th className="px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wider">
                     Document
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold text-[#5B6472] uppercase tracking-wider">
+                  <th className="px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wider">
                     Due date
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold text-[#5B6472] uppercase tracking-wider">
+                  <th className="px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wider">
                     Expires on
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold text-[#5B6472] uppercase tracking-wider">
+                  <th className="px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wider">
                     Status
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E5EA]">
+              <tbody className="divide-y divide-subtle">
                 {data.items.map((req) => (
-                  <tr key={req.id} className="hover:bg-[#F6F7F9]/60">
+                  <tr key={req.id} className="hover:bg-surface/60">
                     <td className="px-4 py-3 text-sm">
                       <Link
                         href={`/app/w/${workspaceId}/apps/${appId}/documents/${req.id}`}
-                        className="font-medium text-[#2F4BC0] hover:underline"
+                        className="font-medium text-primary hover:underline"
                       >
                         {req.label}
                       </Link>
                     </td>
-                    <td className="px-4 py-3 text-sm text-[#1B1F27] tabular-nums">
+                    <td className="px-4 py-3 text-sm text-ink tabular-nums">
                       {req.dueDate ? formatDate(req.dueDate) : "—"}
                     </td>
-                    <td className="px-4 py-3 text-sm text-[#1B1F27] tabular-nums">
+                    <td className="px-4 py-3 text-sm text-ink tabular-nums">
                       {req.expiresOn ? formatDate(req.expiresOn) : "—"}
                     </td>
                     <td className="px-4 py-3 text-sm">
@@ -234,17 +234,17 @@ export default function DocumentsListPage() {
               <Link
                 key={req.id}
                 href={`/app/w/${workspaceId}/apps/${appId}/documents/${req.id}`}
-                className="block bg-white rounded-lg border border-[#E2E5EA] p-4 space-y-2"
+                className="block bg-card rounded-lg border border-subtle p-4 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="font-medium text-[#2F4BC0]">{req.label}</span>
+                  <span className="font-medium text-primary">{req.label}</span>
                   <DocumentStatusBadge
                     status={req.status}
                     overdue={req.overdue}
                     expired={req.expired}
                   />
                 </div>
-                <div className="flex justify-between text-xs text-[#5B6472]">
+                <div className="flex justify-between text-xs text-ink-muted">
                   <span>Due: {req.dueDate ? formatDate(req.dueDate) : "—"}</span>
                   <span>
                     Expires: {req.expiresOn ? formatDate(req.expiresOn) : "—"}
@@ -265,7 +265,7 @@ export default function DocumentsListPage() {
               >
                 Previous
               </Button>
-              <span className="text-sm text-[#5B6472]">
+              <span className="text-sm text-ink-muted">
                 Page {page + 1} of {totalPages}
               </span>
               <Button

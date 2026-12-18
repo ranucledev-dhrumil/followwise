@@ -27,7 +27,7 @@ export function ErrorState({
         <Button
           type="button"
           onClick={onRetry}
-          className="min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+          className="min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
         >
           <RefreshCw className="h-4 w-4 mr-2" />
           Try again

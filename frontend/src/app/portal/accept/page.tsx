@@ -103,7 +103,7 @@ function PortalAcceptContent() {
   if (loadError || !info) {
     return (
       <div className="space-y-4">
-        <h1 className="text-xl font-semibold text-[#1B1F27] text-center">
+        <h1 className="text-xl font-semibold text-ink text-center">
           Portal invite unavailable
         </h1>
         <Alert variant="destructive" role="alert">
@@ -112,9 +112,9 @@ function PortalAcceptContent() {
             {loadError || "This invite link is invalid or has expired."}
           </AlertDescription>
         </Alert>
-        <p className="text-center text-sm text-[#5B6472]">
+        <p className="text-center text-sm text-ink-muted">
           Ask your account manager to send a new portal invite, or{" "}
-          <Link href="/login" className="text-[#2F4BC0] hover:underline font-medium">
+          <Link href="/login" className="text-primary hover:underline font-medium">
             sign in
           </Link>
           .
@@ -126,10 +126,10 @@ function PortalAcceptContent() {
   return (
     <div className="space-y-5">
       <div className="text-center space-y-1">
-        <h1 className="text-xl font-semibold text-[#1B1F27]">
+        <h1 className="text-xl font-semibold text-ink">
           Accept portal invite
         </h1>
-        <p className="text-sm text-[#5B6472]">
+        <p className="text-sm text-ink-muted">
           <strong>{info.appName}</strong> invited{" "}
           <strong>{info.partyDisplayName}</strong> ({info.emailMasked})
         </p>
@@ -148,7 +148,7 @@ function PortalAcceptContent() {
             <div>
               <Label
                 htmlFor="portal-password"
-                className="block text-sm font-medium text-[#1B1F27] mb-1"
+                className="block text-sm font-medium text-ink mb-1"
               >
                 Create password <span className="text-red-500">*</span>
               </Label>
@@ -162,7 +162,7 @@ function PortalAcceptContent() {
                 disabled={submitting}
                 className="min-h-[44px] h-11"
               />
-              <p className="text-xs text-[#5B6472] mt-1">
+              <p className="text-xs text-ink-muted mt-1">
                 At least 12 characters.
               </p>
             </div>
@@ -174,18 +174,18 @@ function PortalAcceptContent() {
                 checked={termsAccepted}
                 onChange={(e) => setTermsAccepted(e.target.checked)}
                 disabled={submitting}
-                className="mt-1 h-4 w-4 rounded border-[#E2E5EA] text-[#2F4BC0] focus:ring-[#2F4BC0]"
+                className="mt-1 h-4 w-4 rounded border-subtle text-primary focus:ring-[#2F4BC0]"
               />
               <Label
                 htmlFor="portal-terms"
-                className="text-xs text-[#5B6472] leading-snug font-normal"
+                className="text-xs text-ink-muted leading-snug font-normal"
               >
                 I agree to the{" "}
-                <Link href="/terms" className="text-[#2F4BC0] hover:underline">
+                <Link href="/terms" className="text-primary hover:underline">
                   Terms of Service
                 </Link>{" "}
                 and{" "}
-                <Link href="/privacy" className="text-[#2F4BC0] hover:underline">
+                <Link href="/privacy" className="text-primary hover:underline">
                   Privacy Policy
                 </Link>
                 .
@@ -193,7 +193,7 @@ function PortalAcceptContent() {
             </div>
           </>
         ) : (
-          <p className="text-sm text-[#5B6472] bg-[#F6F7F9] border border-[#E2E5EA] rounded-md p-3">
+          <p className="text-sm text-ink-muted bg-surface border border-subtle rounded-md p-3">
             An account already exists for {info.emailMasked}. Click below to link
             this portal to your account.
           </p>
@@ -202,7 +202,7 @@ function PortalAcceptContent() {
         <Button
           type="submit"
           disabled={submitting}
-          className="w-full min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+          className="w-full min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
         >
           {submitting ? "Activating..." : "Continue to portal"}
         </Button>
@@ -213,12 +213,12 @@ function PortalAcceptContent() {
 
 export default function PortalAcceptPage() {
   return (
-    <div className="min-h-screen bg-[#F6F7F9] flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-lg border border-[#E2E5EA] p-6 sm:p-8 space-y-6">
+    <div className="min-h-screen bg-surface flex flex-col items-center justify-center p-4">
+      <div className="w-full max-w-md bg-card rounded-lg border border-subtle p-6 sm:p-8 space-y-6">
         <div className="text-center">
           <Link
             href="/"
-            className="text-xl font-semibold text-[#2F4BC0] tracking-tight"
+            className="text-xl font-semibold text-primary tracking-tight"
           >
             FollowWise
           </Link>

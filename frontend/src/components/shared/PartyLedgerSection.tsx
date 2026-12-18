@@ -147,7 +147,7 @@ export function PartyLedgerSection({
   if (error || !ledger) {
     return (
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-[#1B1F27]">
+        <h2 className="text-lg font-semibold text-ink">
           {isPayroll ? "Payroll & Reimbursements" : "Ledger"}
         </h2>
         <ErrorState
@@ -162,39 +162,39 @@ export function PartyLedgerSection({
 
   return (
     <section className="space-y-6 pt-2">
-      <h2 className="text-lg font-semibold text-[#1B1F27]">
+      <h2 className="text-lg font-semibold text-ink">
         {isPayroll ? "Payroll & Reimbursements" : "Ledger"}
       </h2>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-4">
-          <p className="text-xs font-medium text-[#5B6472] uppercase">
+        <div className="bg-card rounded-lg border border-subtle p-4">
+          <p className="text-xs font-medium text-ink-muted uppercase">
             {isPayroll ? "Total accrued" : "Total charged"}
           </p>
-          <p className="text-xl font-semibold text-[#1B1F27] tabular-nums mt-1">
+          <p className="text-xl font-semibold text-ink tabular-nums mt-1">
             {formatMoney(ledger.summary.totalChargedCents, currency)}
           </p>
         </div>
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-4">
-          <p className="text-xs font-medium text-[#5B6472] uppercase">
+        <div className="bg-card rounded-lg border border-subtle p-4">
+          <p className="text-xs font-medium text-ink-muted uppercase">
             Total paid
           </p>
-          <p className="text-xl font-semibold text-[#1E7A46] tabular-nums mt-1">
+          <p className="text-xl font-semibold text-[#1E7A46] dark:text-emerald-400 tabular-nums mt-1">
             {formatMoney(ledger.summary.totalPaidCents, currency)}
           </p>
         </div>
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-4">
-          <p className="text-xs font-medium text-[#5B6472] uppercase">
+        <div className="bg-card rounded-lg border border-subtle p-4">
+          <p className="text-xs font-medium text-ink-muted uppercase">
             Balance
           </p>
-          <p className="text-xl font-semibold text-[#1B1F27] tabular-nums mt-1">
+          <p className="text-xl font-semibold text-ink tabular-nums mt-1">
             {formatMoney(ledger.summary.balanceCents, currency)}
           </p>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4">
-        <h3 className="text-base font-semibold text-[#1B1F27]">
+      <div className="bg-card rounded-lg border border-subtle p-6 space-y-4">
+        <h3 className="text-base font-semibold text-ink">
           {isPayroll ? "Add Payroll / Reimbursement" : "Add Charge"}
         </h3>
         {submitError && (
@@ -206,7 +206,7 @@ export function PartyLedgerSection({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="manual-charge-label">
-                Label <span className="text-[#B42318]">*</span>
+                Label <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="manual-charge-label"
@@ -223,7 +223,7 @@ export function PartyLedgerSection({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="manual-charge-amount">
-                Amount <span className="text-[#B42318]">*</span>
+                Amount <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="manual-charge-amount"
@@ -241,7 +241,7 @@ export function PartyLedgerSection({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="manual-charge-due">
-                Due date <span className="text-[#B42318]">*</span>
+                Due date <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="manual-charge-due"
@@ -259,7 +259,7 @@ export function PartyLedgerSection({
           <Button
             type="submit"
             disabled={submitting}
-            className="min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+            className="min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
           >
             {submitting ? "Adding..." : "Add charge"}
           </Button>
@@ -273,7 +273,7 @@ export function PartyLedgerSection({
         />
       ) : (
         <>
-          <div className="bg-white rounded-lg border border-[#E2E5EA] divide-y divide-[#E2E5EA]">
+          <div className="bg-card rounded-lg border border-subtle divide-y divide-subtle">
             {ledger.items.map((entry) => {
               const dateStr = entry.paidOn || entry.dueDate;
               const targetChargeId =
@@ -287,28 +287,28 @@ export function PartyLedgerSection({
                 >
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-medium text-[#5B6472]">
+                      <span className="text-xs font-medium text-ink-muted">
                         {entry.entryType}
                       </span>
                       {targetChargeId ? (
                         <Link
                           href={`/app/w/${workspaceId}/apps/${appId}/charges/${targetChargeId}`}
-                          className="text-sm font-medium text-[#2F4BC0] hover:underline"
+                          className="text-sm font-medium text-primary hover:underline"
                         >
                           {entry.label || "View charge"}
                         </Link>
                       ) : (
-                        <span className="text-sm font-medium text-[#1B1F27]">
+                        <span className="text-sm font-medium text-ink">
                           {entry.label || entry.entryType}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-[#5B6472]">
+                    <p className="text-xs text-ink-muted">
                       {dateStr ? formatDate(dateStr) : "—"}
                       {entry.note ? ` · ${entry.note}` : ""}
                     </p>
                   </div>
-                  <span className="text-sm font-semibold text-[#1B1F27] tabular-nums">
+                  <span className="text-sm font-semibold text-ink tabular-nums">
                     {formatMoney(entry.amountCents, entry.currency || currency)}
                   </span>
                 </div>
@@ -327,7 +327,7 @@ export function PartyLedgerSection({
               >
                 Previous
               </Button>
-              <span className="text-sm text-[#5B6472]">
+              <span className="text-sm text-ink-muted">
                 Page {page + 1} of {totalPages}
               </span>
               <Button

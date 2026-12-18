@@ -23,6 +23,8 @@ import {
 import { formatDate, formatMoney } from "@/lib/format";
 import { DocumentStatusBadge } from "@/components/shared/DocumentStatusBadge";
 import { ErrorState } from "@/components/shared/ErrorState";
+import { AppIcon } from "@/components/shared/AppIcon";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,7 +35,7 @@ function ChargeBadge({ status }: { status?: string }) {
   const norm = (status ?? "PENDING").toUpperCase();
   if (norm === "PAID") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46]">
+      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46] dark:text-emerald-400 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300">
         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
         Paid
       </span>
@@ -41,14 +43,14 @@ function ChargeBadge({ status }: { status?: string }) {
   }
   if (norm === "OVERDUE") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-red-50 border border-red-200 px-2.5 py-0.5 text-xs font-medium text-[#B42318]">
+      <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-xs font-medium text-destructive dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-300">
         <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
         Overdue
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-xs font-medium text-[#2F4BC0]">
+    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 text-xs font-medium text-primary dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:text-indigo-300">
       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
       Pending
     </span>
@@ -156,7 +158,7 @@ export default function PortalPartyDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F6F7F9]">
+      <div className="min-h-screen bg-surface">
         <div className="max-w-[760px] mx-auto p-6 space-y-4">
           <Skeleton className="h-10 w-48" />
           <Skeleton className="h-32 w-full" />
@@ -168,12 +170,12 @@ export default function PortalPartyDetailPage() {
 
   if (notFound) {
     return (
-      <div className="min-h-screen bg-[#F6F7F9]">
+      <div className="min-h-screen bg-surface">
         <div className="max-w-[760px] mx-auto p-6 space-y-4">
           <ErrorState title="Not found" message="Not found." />
           <Link
             href="/portal"
-            className="inline-flex items-center text-sm font-medium text-[#2F4BC0] hover:underline"
+            className="inline-flex items-center text-sm font-medium text-primary hover:underline"
           >
             Back to portal
           </Link>
@@ -184,7 +186,7 @@ export default function PortalPartyDetailPage() {
 
   if (error || !summary) {
     return (
-      <div className="min-h-screen bg-[#F6F7F9]">
+      <div className="min-h-screen bg-surface">
         <div className="max-w-[760px] mx-auto p-6">
           <ErrorState message={error || "Unable to load portal."} onRetry={handleRetry} />
         </div>
@@ -201,34 +203,42 @@ export default function PortalPartyDetailPage() {
     summary.hasChecklists !== false || summary.documentRequests.length > 0;
 
   return (
-    <div className="min-h-screen bg-[#F6F7F9]">
+    <div className="min-h-screen bg-surface">
       <div className="max-w-[760px] mx-auto p-6 space-y-6">
-        <header className="flex items-center justify-between gap-4 border-b border-[#E2E5EA] pb-4">
+        <header className="flex items-center justify-between gap-4 border-b border-subtle pb-4">
           <Link
             href="/portal"
-            className="inline-flex items-center text-sm font-medium text-[#2F4BC0] hover:underline min-h-[44px]"
+            className="inline-flex items-center text-sm font-medium text-primary hover:underline min-h-[44px]"
           >
             <ArrowLeft className="h-4 w-4 mr-1.5" />
             All portals
           </Link>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => void handleSignOut()}
-            className="text-[#5B6472] hover:text-[#B42318] min-h-[44px] h-11"
-          >
-            <LogOut className="h-4 w-4 mr-1.5" />
-            Sign out
-          </Button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => void handleSignOut()}
+              className="text-ink-muted hover:text-destructive min-h-[44px] h-11"
+            >
+              <LogOut className="h-4 w-4 mr-1.5" />
+              Sign out
+            </Button>
+          </div>
         </header>
 
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-[#5B6472]">
-            {summary.party.appName}
-          </p>
-          <h1 className="text-2xl font-bold text-[#1B1F27] tracking-tight mt-0.5">
-            {summary.party.displayName}
-          </h1>
+        <div className="flex items-center gap-3.5">
+          <div className="h-11 w-11 rounded-xl bg-indigo-soft text-primary flex items-center justify-center shrink-0">
+            <AppIcon icon={summary.party.appIcon} className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-ink-muted truncate">
+              {summary.party.appName}
+            </p>
+            <h1 className="text-2xl font-bold text-ink tracking-tight truncate">
+              {summary.party.displayName}
+            </h1>
+          </div>
         </div>
 
         {uploadError && (
@@ -240,21 +250,21 @@ export default function PortalPartyDetailPage() {
         {profileFields.length > 0 && (
           <section
             aria-label="Your details"
-            className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4"
+            className="bg-card rounded-lg border border-subtle p-6 space-y-4"
           >
-            <h2 className="text-lg font-semibold text-[#1B1F27]">
+            <h2 className="text-lg font-semibold text-ink">
               Your Details
             </h2>
-            <dl className="divide-y divide-[#E2E5EA]">
+            <dl className="divide-y divide-subtle">
               {profileFields.map((field) => (
                 <div
                   key={field.id}
                   className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1"
                 >
-                  <dt className="text-sm font-medium text-[#5B6472]">
+                  <dt className="text-sm font-medium text-ink-muted">
                     {field.label}
                   </dt>
-                  <dd className="text-sm text-[#1B1F27] tabular-nums">
+                  <dd className="text-sm text-ink tabular-nums">
                     {field.value}
                   </dd>
                 </div>
@@ -266,58 +276,58 @@ export default function PortalPartyDetailPage() {
         {showLedger && (
           <section
             aria-label="Balance and charges"
-            className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4"
+            className="bg-card rounded-lg border border-subtle p-6 space-y-4"
           >
-            <h2 className="text-lg font-semibold text-[#1B1F27]">
+            <h2 className="text-lg font-semibold text-ink">
               {isPayroll ? "Payroll & Reimbursements" : "Balance & Charges"}
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="rounded-md bg-[#F6F7F9] border border-[#E2E5EA] p-3">
-                <p className="text-xs text-[#5B6472]">
+              <div className="rounded-md bg-surface border border-subtle p-3">
+                <p className="text-xs text-ink-muted">
                   {isPayroll ? "Balance" : "Balance due"}
                 </p>
-                <p className="text-xl font-semibold text-[#1B1F27] tabular-nums mt-0.5">
+                <p className="text-xl font-semibold text-ink tabular-nums mt-0.5">
                   {formatMoney(summary.ledgerSummary.balanceCents ?? 0, currency)}
                 </p>
               </div>
-              <div className="rounded-md bg-[#F6F7F9] border border-[#E2E5EA] p-3">
-                <p className="text-xs text-[#5B6472]">
+              <div className="rounded-md bg-surface border border-subtle p-3">
+                <p className="text-xs text-ink-muted">
                   {isPayroll ? "Total accrued" : "Total charged"}
                 </p>
-                <p className="text-base font-medium text-[#1B1F27] tabular-nums mt-0.5">
+                <p className="text-base font-medium text-ink tabular-nums mt-0.5">
                   {formatMoney(summary.ledgerSummary.totalChargedCents ?? 0, currency)}
                 </p>
               </div>
-              <div className="rounded-md bg-[#F6F7F9] border border-[#E2E5EA] p-3">
-                <p className="text-xs text-[#5B6472]">Total paid</p>
-                <p className="text-base font-medium text-[#1E7A46] tabular-nums mt-0.5">
+              <div className="rounded-md bg-surface border border-subtle p-3">
+                <p className="text-xs text-ink-muted">Total paid</p>
+                <p className="text-base font-medium text-[#1E7A46] dark:text-emerald-400 tabular-nums mt-0.5">
                   {formatMoney(summary.ledgerSummary.totalPaidCents ?? 0, currency)}
                 </p>
               </div>
             </div>
 
             {summary.charges.length === 0 ? (
-              <p className="text-sm text-[#5B6472]">
+              <p className="text-sm text-ink-muted">
                 {isPayroll ? "No payroll entries yet." : "No charges yet."}
               </p>
             ) : (
-              <ul className="divide-y divide-[#E2E5EA]">
+              <ul className="divide-y divide-subtle">
                 {summary.charges.map((ch) => (
                   <li
                     key={ch.id}
                     className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
                   >
                     <div>
-                      <p className="text-sm font-medium text-[#1B1F27]">
+                      <p className="text-sm font-medium text-ink">
                         {ch.label}
                       </p>
-                      <p className="text-xs text-[#5B6472]">
+                      <p className="text-xs text-ink-muted">
                         Due {ch.dueDate ? formatDate(ch.dueDate) : "—"}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="text-sm font-medium text-[#1B1F27] tabular-nums">
+                      <span className="text-sm font-medium text-ink tabular-nums">
                         {formatMoney(ch.outstandingCents ?? ch.amountCents ?? 0, currency)}
                       </span>
                       <ChargeBadge status={ch.status} />
@@ -332,16 +342,16 @@ export default function PortalPartyDetailPage() {
         {showDocuments && (
           <section
             aria-label="Document requests"
-            className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4"
+            className="bg-card rounded-lg border border-subtle p-6 space-y-4"
           >
-          <h2 className="text-lg font-semibold text-[#1B1F27]">
+          <h2 className="text-lg font-semibold text-ink">
             Document Requests
           </h2>
 
           {summary.documentRequests.length === 0 ? (
-            <p className="text-sm text-[#5B6472]">No documents requested.</p>
+            <p className="text-sm text-ink-muted">No documents requested.</p>
           ) : (
-            <ul className="divide-y divide-[#E2E5EA]">
+            <ul className="divide-y divide-subtle">
               {summary.documentRequests.map((req) => {
                 const canUpload =
                   req.status === "PENDING" || req.status === "REJECTED";
@@ -350,21 +360,21 @@ export default function PortalPartyDetailPage() {
                   <li key={req.requestId} className="py-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="text-sm font-medium text-[#1B1F27]">
+                        <p className="text-sm font-medium text-ink">
                           {req.label}
                           {req.required && (
-                            <span className="ml-1 text-xs text-[#B42318]">
+                            <span className="ml-1 text-xs text-destructive">
                               *
                             </span>
                           )}
                         </p>
                         {req.dueDate && (
-                          <p className="text-xs text-[#5B6472]">
+                          <p className="text-xs text-ink-muted">
                             Due {formatDate(req.dueDate)}
                           </p>
                         )}
                         {req.status === "REJECTED" && req.statusReason && (
-                          <p className="text-xs text-[#B42318] mt-1">
+                          <p className="text-xs text-destructive mt-1">
                             Reason: {req.statusReason}
                           </p>
                         )}
@@ -401,8 +411,8 @@ export default function PortalPartyDetailPage() {
 
                     {canUpload && (
                       <div>
-                        <label className="inline-flex items-center gap-2 cursor-pointer rounded-md border border-[#E2E5EA] bg-[#F6F7F9] hover:bg-white px-3 py-2 text-sm font-medium text-[#1B1F27] min-h-[44px]">
-                          <Upload className="h-4 w-4 text-[#2F4BC0]" />
+                        <label className="inline-flex items-center gap-2 cursor-pointer rounded-md border border-subtle bg-surface hover:bg-card px-3 py-2 text-sm font-medium text-ink min-h-[44px]">
+                          <Upload className="h-4 w-4 text-primary" />
                           <span>
                             {isUploading ? "Uploading..." : `Upload ${req.label}`}
                           </span>
