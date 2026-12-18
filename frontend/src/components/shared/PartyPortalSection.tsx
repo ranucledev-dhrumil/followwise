@@ -115,7 +115,7 @@ export function PartyPortalSection({
             </h2>
             {!loading && status && (
               status.linked ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46] dark:text-emerald-400 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46] dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300">
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Linked
                 </span>
@@ -216,7 +216,7 @@ export function PartyPortalSection({
                     type="button"
                     disabled={pending}
                     onClick={() => void handleRevoke()}
-                    className="min-h-[44px] h-11 bg-[#B42318] hover:bg-[#912018] text-white"
+                    className="min-h-[44px] h-11 bg-destructive hover:bg-destructive/90 text-destructive-foreground"
                   >
                     {pending ? "Revoking..." : "Confirm revoke"}
                   </Button>

@@ -5,7 +5,7 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       data-testid="skeleton"
-      className={cn("animate-pulse rounded bg-[#E2E5EA]", className)}
+      className={cn("animate-pulse rounded bg-subtle dark:bg-slate-800", className)}
     />
   );
 }

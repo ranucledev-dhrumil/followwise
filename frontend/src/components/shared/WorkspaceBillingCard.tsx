@@ -106,7 +106,7 @@ export function WorkspaceBillingCard({
               Plan &amp; Billing
             </h2>
             {isPro ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46] dark:text-emerald-400 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46] dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 Pro
               </span>
