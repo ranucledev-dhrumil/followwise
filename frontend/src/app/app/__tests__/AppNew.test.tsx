@@ -227,4 +227,45 @@ describe("AppNew template picker and create form", () => {
     });
     expect(consoleErrorSpy).not.toHaveBeenCalled();
   });
+
+  it("newAppIconPickerSendsSelectedIconOnCreate", async () => {
+    vi.spyOn(api, "getMe").mockResolvedValue({
+      id: "u1",
+      email: "a@b.com",
+      emailVerified: true,
+      workspaces: [{ workspaceId: "ws-1", workspaceName: "Main", role: "OWNER" }],
+    });
+    vi.spyOn(api, "listTemplates").mockResolvedValue([
+      { key: "rental-property-manager", name: "Rental Property Manager" },
+    ]);
+    const createSpy = vi.spyOn(api, "createApp").mockResolvedValue({
+      id: "app-wallet",
+      workspaceId: "ws-1",
+      name: "Wallet Rentals",
+      templateKey: "rental-property-manager",
+      appIcon: "wallet",
+      currentVersion: 1,
+    });
+
+    render(<NewAppPage />);
+    await waitFor(() => {
+      expect(screen.getByLabelText("App name")).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText("App name"), {
+      target: { value: "Wallet Rentals" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Billing" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create app" }));
+
+    await waitFor(() => {
+      expect(createSpy).toHaveBeenCalledWith("ws-1", {
+        templateKey: "rental-property-manager",
+        name: "Wallet Rentals",
+        timezone: "America/New_York",
+        icon: "wallet",
+      });
+    });
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
+  });
 });

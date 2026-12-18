@@ -18,8 +18,23 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { AiInterviewPanel } from "@/components/shared/AiInterviewPanel";
+import { APP_ICON_OPTIONS, AppIcon } from "@/components/shared/AppIcon";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
+
+function defaultIconForTemplate(templateKey: string): string {
+  switch (templateKey) {
+    case "rental-property-manager":
+      return "building";
+    case "client-document-tracker":
+      return "file-text";
+    case "tutor-class-manager":
+      return "graduation-cap";
+    default:
+      return "folder";
+  }
+}
 
 const TEMPLATE_DESCRIPTIONS: Record<string, string> = {
   "rental-property-manager":
@@ -52,6 +67,8 @@ export default function NewAppPage() {
   const [notFound, setNotFound] = useState(false);
 
   const [selectedTemplate, setSelectedTemplate] = useState<string>("");
+  const [selectedIcon, setSelectedIcon] = useState<string>("building");
+  const [iconTouched, setIconTouched] = useState<boolean>(false);
   const [mode, setMode] = useState<"template" | "ai">("template");
   const [name, setName] = useState("");
   const [timezoneOptions] = useState<string[]>(() => {
@@ -73,7 +90,11 @@ export default function NewAppPage() {
       setMe(meData);
       setTemplates(tplData);
       if (tplData.length > 0) {
-        setSelectedTemplate((prev) => prev || tplData[0].key);
+        const firstKey = tplData[0].key;
+        setSelectedTemplate((prev) => prev || firstKey);
+        if (!iconTouched) {
+          setSelectedIcon(defaultIconForTemplate(firstKey));
+        }
       }
       const wsExists = meData.workspaces.some(
         (w) => w.workspaceId === workspaceId
@@ -146,6 +167,7 @@ export default function NewAppPage() {
         templateKey: selectedTemplate,
         name,
         timezone,
+        icon: selectedIcon,
       });
       router.push(`/app/w/${workspaceId}/apps/${created.id}`);
     } catch (err) {
@@ -212,21 +234,24 @@ export default function NewAppPage() {
 
   return (
     <div className="max-w-[760px] mx-auto p-6 space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#1B1F27] tracking-tight">
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">
             Create an app
           </h1>
-          <p className="text-sm text-[#5B6472] mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Choose a template and name your app.
           </p>
         </div>
-        <Link
-          href={`/app/w/${workspaceId}`}
-          className="text-sm font-medium text-[#2F4BC0] hover:underline"
-        >
-          Back to apps
-        </Link>
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <Link
+            href={`/app/w/${workspaceId}`}
+            className="text-sm font-medium text-primary hover:underline"
+          >
+            Back to apps
+          </Link>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Creation mode">
@@ -237,7 +262,7 @@ export default function NewAppPage() {
           onClick={() => setMode("template")}
           className={`min-h-[44px] h-11 ${
             mode === "template"
-              ? "bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+              ? "bg-primary hover:bg-indigo-hover text-primary-foreground"
               : ""
           }`}
         >
@@ -249,7 +274,7 @@ export default function NewAppPage() {
           aria-pressed={mode === "ai"}
           onClick={() => setMode("ai")}
           className={`min-h-[44px] h-11 ${
-            mode === "ai" ? "bg-[#2F4BC0] hover:bg-[#253ca0] text-white" : ""
+            mode === "ai" ? "bg-primary hover:bg-indigo-hover text-primary-foreground" : ""
           }`}
         >
           Describe your business (AI)
@@ -273,18 +298,23 @@ export default function NewAppPage() {
                 <button
                   key={tpl.key}
                   type="button"
-                  onClick={() => setSelectedTemplate(tpl.key)}
+                  onClick={() => {
+                    setSelectedTemplate(tpl.key);
+                    if (!iconTouched) {
+                      setSelectedIcon(defaultIconForTemplate(tpl.key));
+                    }
+                  }}
                   aria-pressed={selected}
-                  className={`text-left rounded-lg border p-4 transition-colors bg-white ${
+                  className={`text-left rounded-lg border p-4 transition-colors bg-card ${
                     selected
-                      ? "border-[#2F4BC0] ring-2 ring-[#2F4BC0]/20"
-                      : "border-[#E2E5EA] hover:border-[#2F4BC0]/50"
+                      ? "border-primary ring-2 ring-primary/20"
+                      : "border-border hover:border-primary/50"
                   }`}
                 >
-                  <div className="font-semibold text-base text-[#1B1F27]">
+                  <div className="font-semibold text-base text-foreground">
                     {tpl.name}
                   </div>
-                  <p className="text-sm text-[#5B6472] mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     {TEMPLATE_DESCRIPTIONS[tpl.key] ?? tpl.name}
                   </p>
                 </button>
@@ -293,7 +323,7 @@ export default function NewAppPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4">
+        <div className="bg-card rounded-lg border border-border p-6 space-y-4">
           <div className="space-y-2">
             <Label htmlFor="app-name">App name</Label>
             <Input
@@ -305,12 +335,45 @@ export default function NewAppPage() {
           </div>
 
           <div className="space-y-2">
+            <Label>App icon</Label>
+            <div
+              role="group"
+              aria-label="App icon"
+              className="grid grid-cols-5 sm:grid-cols-10 gap-2"
+            >
+              {APP_ICON_OPTIONS.map((opt) => {
+                const active = selectedIcon === opt.key;
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    aria-label={opt.label}
+                    aria-pressed={active}
+                    title={opt.label}
+                    onClick={() => {
+                      setSelectedIcon(opt.key);
+                      setIconTouched(true);
+                    }}
+                    className={`flex h-10 w-full items-center justify-center rounded-md border transition-colors ${
+                      active
+                        ? "border-primary bg-indigo-soft text-primary ring-2 ring-primary/20"
+                        : "border-border bg-background text-muted-foreground hover:text-foreground hover:border-primary/50"
+                    }`}
+                  >
+                    <AppIcon icon={opt.key} className="h-4 w-4" />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-2">
             <Label htmlFor="app-timezone">Time zone</Label>
             <select
               id="app-timezone"
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
-              className="w-full h-11 rounded-md border border-[#E2E5EA] bg-white px-3 text-sm text-[#1B1F27]"
+              className="w-full h-11 rounded-md border border-border bg-background px-3 text-sm text-foreground"
             >
               {timezoneOptions.map((tz) => (
                 <option key={tz} value={tz}>
@@ -349,7 +412,7 @@ export default function NewAppPage() {
           <Button
             type="submit"
             disabled={submitting}
-            className="min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+            className="min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
           >
             {submitting ? "Creating..." : "Create app"}
           </Button>
