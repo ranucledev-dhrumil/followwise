@@ -1,0 +1,5 @@
+# PLAN-0041 Decisions
+
+| ID | Decision | Rationale |
+|---|---|---|
+| D-131 | Configurable `ledgerMode` and dynamic portal profile details: add optional top-level `ledgerMode` (`"charges"` \| `"payroll"` \| `"hidden"`) to `app-definition-v1.schema.json` (backward-compatible default: `"charges"` when `chargeSchedules` is non-empty, `"hidden"` otherwise) and allow `ledgerMode` updates in `TransitionValidator`. Expose resolved `ledgerMode` in `FormsResponse` and `PortalSummaryResponse`, and expose non-hidden party custom fields (`profileFields` with field labels, types, select option labels, and `record_ref` display names) in `PortalSummaryResponse`. Frontend nav, `PartyLedgerSection`, and `/portal/[partyId]` hide ledger UI when `"hidden"`, use payroll/reimbursement labels when `"payroll"`, and render the portal user's own `Your Details` card on `/portal/[partyId]`. | Prevents billing/charge UI from appearing in non-billing apps (e.g., HR/employee management) and makes the portal immediately useful across all domains. |
