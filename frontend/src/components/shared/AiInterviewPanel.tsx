@@ -15,6 +15,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { APP_ICON_OPTIONS, AppIcon } from "@/components/shared/AppIcon";
 
 function validateAppName(name: string): string | null {
   if (name.length < 1 || name.length > 100) {
@@ -62,6 +63,8 @@ export function AiInterviewPanel({
   const [preview, setPreview] = useState<AiInterviewResponse | null>(null);
   const [answers, setAnswers] = useState<string[]>([]);
   const [appName, setAppName] = useState("");
+  const [selectedIcon, setSelectedIcon] = useState<string>("sparkles");
+  const [iconTouched, setIconTouched] = useState(false);
   const [timezone, setTimezone] = useState(defaultTimezone);
 
   const [generating, setGenerating] = useState(false);
@@ -107,6 +110,13 @@ export function AiInterviewPanel({
       if (typeof defName === "string" && defName.trim()) {
         setAppName(defName.trim());
       }
+      const defIcon = res.definition?.icon;
+      if (typeof defIcon === "string" && defIcon.trim()) {
+        setSelectedIcon(defIcon.trim());
+        setIconTouched(true);
+      } else {
+        setIconTouched(false);
+      }
     } catch (err) {
       setPreviewError(toAppError(err).message);
     } finally {
@@ -132,10 +142,16 @@ export function AiInterviewPanel({
 
     setCreating(true);
     try {
+      const nextDefinition = iconTouched
+        ? {
+            ...preview.definition,
+            icon: selectedIcon,
+          }
+        : preview.definition;
       const created = await createCustomApp(workspaceId, {
         name: appName,
         timezone,
-        definition: preview.definition,
+        definition: nextDefinition,
       });
       router.push(`/app/w/${workspaceId}/apps/${created.id}`);
     } catch (err) {
@@ -324,6 +340,39 @@ export function AiInterviewPanel({
                 onChange={(e) => setAppName(e.target.value)}
                 placeholder="e.g. Harmony Piano Studio"
               />
+            </div>
+
+            <div className="space-y-2">
+              <Label>App icon</Label>
+              <div
+                role="group"
+                aria-label="App icon"
+                className="grid grid-cols-5 sm:grid-cols-10 gap-2"
+              >
+                {APP_ICON_OPTIONS.map((opt) => {
+                  const active = selectedIcon === opt.key;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      aria-label={opt.label}
+                      aria-pressed={active}
+                      title={opt.label}
+                      onClick={() => {
+                        setSelectedIcon(opt.key);
+                        setIconTouched(true);
+                      }}
+                      className={`flex h-10 w-full items-center justify-center rounded-md border transition-colors ${
+                        active
+                          ? "border-primary bg-indigo-soft text-primary ring-2 ring-primary/20"
+                          : "border-border bg-background text-muted-foreground hover:text-foreground hover:border-primary/50"
+                      }`}
+                    >
+                      <AppIcon icon={opt.key} className="h-4 w-4" />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="space-y-2">

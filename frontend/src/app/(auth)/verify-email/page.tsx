@@ -61,14 +61,14 @@ function VerifyEmailContent() {
 
   return (
     <div className="text-center">
-      <h1 className="text-xl font-semibold text-[#1B1F27] mb-6">
+      <h1 className="text-xl font-semibold text-foreground mb-6">
         Email verification
       </h1>
 
       {status === "loading" && (
         <div className="flex flex-col items-center justify-center py-6">
-          <Loader2 className="h-8 w-8 text-[#2F4BC0] animate-spin mb-3" />
-          <p className="text-sm text-[#5B6472]">Verifying your email address...</p>
+          <Loader2 className="h-8 w-8 text-primary animate-spin mb-3" />
+          <p className="text-sm text-muted-foreground">Verifying your email address...</p>
         </div>
       )}
 
@@ -78,13 +78,13 @@ function VerifyEmailContent() {
             <CheckCircle2 className="h-10 w-10 mr-2" />
             <span className="text-lg font-medium">Email verified successfully!</span>
           </div>
-          <p className="text-sm text-[#5B6472]">
+          <p className="text-sm text-muted-foreground">
             Your email has been confirmed. You now have full access to FollowWise.
           </p>
           <div className="pt-4">
             <Link
               href="/app"
-              className="inline-flex items-center justify-center min-h-[44px] h-11 px-6 rounded-md bg-[#2F4BC0] text-white hover:bg-[#253ca0] font-medium"
+              className="inline-flex items-center justify-center min-h-[44px] h-11 px-6 rounded-md bg-primary text-primary-foreground hover:bg-indigo-hover font-medium"
             >
               Continue to Dashboard
             </Link>
@@ -98,13 +98,13 @@ function VerifyEmailContent() {
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>{errorMsg}</AlertDescription>
           </Alert>
-          <p className="text-sm text-[#5B6472]">
+          <p className="text-sm text-muted-foreground">
             If your link has expired, you can request a new verification email from your dashboard.
           </p>
           <div className="pt-2">
             <Link
               href="/login"
-              className="text-[#2F4BC0] hover:underline font-medium text-sm"
+              className="text-primary hover:underline font-medium text-sm"
             >
               Return to Sign in
             </Link>

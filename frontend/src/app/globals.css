@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -23,32 +25,83 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-rail: var(--bg-rail);
+  --color-subtle: var(--border-subtle);
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-muted);
+  --color-indigo-accent: var(--accent-color);
+  --color-indigo-hover: var(--accent-hover);
+  --color-indigo-soft: var(--accent-soft);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
 }
 
 :root {
-  --background: #FFFFFF;
-  --foreground: #1B1F27;
-  --card: #FFFFFF;
-  --card-foreground: #1B1F27;
-  --popover: #FFFFFF;
-  --popover-foreground: #1B1F27;
-  --primary: #2F4BC0;
+  --bg-canvas: #FFFFFF;
+  --bg-surface: #F8FAFC;
+  --bg-rail: #F1F5F9;
+  --border-subtle: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-muted: #475569;
+  --accent-color: #4F46E5;
+  --accent-hover: #4338CA;
+  --accent-soft: #EEF2FF;
+
+  --background: var(--bg-canvas);
+  --foreground: var(--text-primary);
+  --card: var(--bg-canvas);
+  --card-foreground: var(--text-primary);
+  --popover: var(--bg-canvas);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--accent-color);
   --primary-foreground: #FFFFFF;
-  --secondary: #F6F7F9;
-  --secondary-foreground: #1B1F27;
-  --muted: #F6F7F9;
-  --muted-foreground: #5B6472;
-  --accent: #F6F7F9;
-  --accent-foreground: #1B1F27;
+  --secondary: var(--bg-surface);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--bg-surface);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--bg-surface);
+  --accent-foreground: var(--text-primary);
   --destructive: #B42318;
   --destructive-foreground: #FFFFFF;
-  --border: #E2E5EA;
-  --input: #E2E5EA;
-  --ring: #2F4BC0;
+  --border: var(--border-subtle);
+  --input: var(--border-subtle);
+  --ring: var(--accent-color);
   --radius: 0.5rem;
+}
+
+.dark {
+  --bg-canvas: #0B0E14;
+  --bg-surface: #131822;
+  --bg-rail: #0F131B;
+  --border-subtle: #1E293B;
+  --text-primary: #F8FAFC;
+  --text-muted: #94A3B8;
+  --accent-color: #6366F1;
+  --accent-hover: #818CF8;
+  --accent-soft: rgba(99, 102, 241, 0.16);
+
+  --background: var(--bg-canvas);
+  --foreground: var(--text-primary);
+  --card: var(--bg-surface);
+  --card-foreground: var(--text-primary);
+  --popover: var(--bg-surface);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--accent-color);
+  --primary-foreground: #FFFFFF;
+  --secondary: var(--bg-rail);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--bg-rail);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--bg-rail);
+  --accent-foreground: var(--text-primary);
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
+  --border: var(--border-subtle);
+  --input: var(--border-subtle);
+  --ring: var(--accent-color);
 }
 
 @layer base {
@@ -59,4 +112,8 @@
     background-color: var(--background);
     color: var(--foreground);
   }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

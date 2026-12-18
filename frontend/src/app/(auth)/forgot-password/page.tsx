@@ -46,7 +46,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div>
-      <h1 className="text-xl font-semibold text-[#1B1F27] text-center mb-6">
+      <h1 className="text-xl font-semibold text-foreground text-center mb-6">
         Reset your password
       </h1>
 
@@ -56,13 +56,13 @@ export default function ForgotPasswordPage() {
             <CheckCircle2 className="h-10 w-10 mr-2" />
             <span className="text-lg font-medium">Check your email</span>
           </div>
-          <p className="text-sm text-[#5B6472]">
+          <p className="text-sm text-muted-foreground">
             If an account exists for {email}, we have sent a password reset link. Please check your inbox and spam folder.
           </p>
           <div className="pt-4">
             <Link
               href="/login"
-              className="inline-flex items-center justify-center min-h-[44px] h-11 px-6 rounded-md bg-[#2F4BC0] text-white hover:bg-[#253ca0] font-medium"
+              className="inline-flex items-center justify-center min-h-[44px] h-11 px-6 rounded-md bg-primary text-primary-foreground hover:bg-indigo-hover font-medium"
             >
               Back to Sign in
             </Link>
@@ -70,7 +70,7 @@ export default function ForgotPasswordPage() {
         </div>
       ) : (
         <>
-          <p className="text-sm text-[#5B6472] mb-6 text-center">
+          <p className="text-sm text-muted-foreground mb-6 text-center">
             Enter your email address and we will send you a link to reset your password.
           </p>
 
@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label htmlFor="email" className="block text-sm font-medium text-[#1B1F27] mb-1">
+              <Label htmlFor="email" className="block text-sm font-medium text-foreground mb-1">
                 Email address <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -100,15 +100,15 @@ export default function ForgotPasswordPage() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+              className="w-full min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
             >
               {loading ? "Sending link..." : "Send reset link"}
             </Button>
           </form>
 
-          <p className="text-center text-sm text-[#5B6472] mt-6">
+          <p className="text-center text-sm text-muted-foreground mt-6">
             Remember your password?{" "}
-            <Link href="/login" className="text-[#2F4BC0] hover:underline font-medium">
+            <Link href="/login" className="text-primary hover:underline font-medium">
               Sign in
             </Link>
           </p>

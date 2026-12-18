@@ -19,6 +19,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { WorkspaceBillingCard } from "@/components/shared/WorkspaceBillingCard";
+import { AppIcon } from "@/components/shared/AppIcon";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 
 const TEMPLATE_LABELS: Record<string, string> = {
   "rental-property-manager": "Rental Property Manager",
@@ -164,22 +166,22 @@ export default function WorkspaceAppsPage() {
 
   return (
     <div className="max-w-[1120px] mx-auto p-6 space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E5EA] pb-4">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
         <div className="flex items-center gap-4">
           <Link
             href="/app"
-            className="text-xl font-semibold text-[#2F4BC0] tracking-tight"
+            className="text-xl font-semibold text-primary tracking-tight"
           >
             FollowWise
           </Link>
           {hasMultipleWorkspaces && me && (
-            <label className="flex items-center gap-2 text-sm text-[#5B6472]">
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
               <span className="sr-only">Workspace</span>
               <select
                 aria-label="Workspace switcher"
                 value={workspaceId}
                 onChange={(e) => router.push(`/app/w/${e.target.value}`)}
-                className="h-10 rounded-md border border-[#E2E5EA] bg-white px-3 text-sm text-[#1B1F27]"
+                className="h-10 rounded-md border border-border bg-background px-3 text-sm text-foreground"
               >
                 {me.workspaces.map((ws) => (
                   <option key={ws.workspaceId} value={ws.workspaceId}>
@@ -192,10 +194,11 @@ export default function WorkspaceAppsPage() {
         </div>
 
         <div className="flex items-center gap-3">
+          <ThemeToggle />
           {isOwner && (
             <Link
               href={`/app/w/${workspaceId}/new`}
-              className="inline-flex items-center justify-center rounded-md bg-[#2F4BC0] hover:bg-[#253ca0] text-white text-sm font-medium px-4 min-h-[44px] h-11"
+              className="inline-flex items-center justify-center rounded-md bg-primary hover:bg-indigo-hover text-primary-foreground text-sm font-medium px-4 min-h-[44px] h-11"
             >
               <Plus className="h-4 w-4 mr-1.5" />
               Create app
@@ -205,7 +208,7 @@ export default function WorkspaceAppsPage() {
             type="button"
             variant="ghost"
             onClick={() => void signOut()}
-            className="text-[#5B6472] hover:text-[#B42318] min-h-[44px] h-11"
+            className="text-muted-foreground hover:text-destructive min-h-[44px] h-11"
           >
             <LogOut className="h-4 w-4 mr-1.5" />
             Sign out
@@ -214,10 +217,10 @@ export default function WorkspaceAppsPage() {
       </header>
 
       <div>
-        <h1 className="text-2xl font-bold text-[#1B1F27] tracking-tight">
+        <h1 className="text-2xl font-bold text-foreground tracking-tight">
           {currentWorkspace?.workspaceName || "Apps"}
         </h1>
-        <p className="text-sm text-[#5B6472] mt-1">
+        <p className="text-sm text-muted-foreground mt-1">
           Open an app to view its dashboard and records.
         </p>
       </div>
@@ -241,14 +244,19 @@ export default function WorkspaceAppsPage() {
             <Link
               key={app.id}
               href={`/app/w/${workspaceId}/apps/${app.id}`}
-              className="block bg-white rounded-lg border border-[#E2E5EA] p-5 hover:border-[#2F4BC0] transition-colors"
+              className="flex items-start gap-3.5 bg-card rounded-lg border border-border p-5 hover:border-primary transition-colors"
             >
-              <h2 className="font-semibold text-base text-[#1B1F27]">
-                {app.name}
-              </h2>
-              <p className="text-sm text-[#5B6472] mt-1">
-                {TEMPLATE_LABELS[app.templateKey] ?? app.templateKey}
-              </p>
+              <div className="h-10 w-10 rounded-lg bg-indigo-soft text-primary flex items-center justify-center shrink-0">
+                <AppIcon icon={app.appIcon} className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="font-semibold text-base text-foreground truncate">
+                  {app.name}
+                </h2>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {TEMPLATE_LABELS[app.templateKey] ?? app.templateKey}
+                </p>
+              </div>
             </Link>
           ))}
         </div>

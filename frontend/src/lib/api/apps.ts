@@ -21,6 +21,7 @@ export interface CreateAppBody {
   templateKey: string;
   name: string;
   timezone?: string;
+  icon?: string;
 }
 
 export async function listApps(

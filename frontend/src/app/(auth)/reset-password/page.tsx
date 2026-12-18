@@ -85,13 +85,13 @@ function ResetPasswordContent() {
           <CheckCircle2 className="h-10 w-10 mr-2" />
           <span className="text-lg font-medium">Password reset successfully</span>
         </div>
-        <p className="text-sm text-[#5B6472]">
+        <p className="text-sm text-muted-foreground">
           Your password has been changed. You can now sign in with your new password.
         </p>
         <div className="pt-4">
           <Link
             href="/login"
-            className="inline-flex items-center justify-center min-h-[44px] h-11 px-6 rounded-md bg-[#2F4BC0] text-white hover:bg-[#253ca0] font-medium"
+            className="inline-flex items-center justify-center min-h-[44px] h-11 px-6 rounded-md bg-primary text-primary-foreground hover:bg-indigo-hover font-medium"
           >
             Sign in
           </Link>
@@ -112,7 +112,7 @@ function ResetPasswordContent() {
         <div className="pt-2">
           <Link
             href="/forgot-password"
-            className="text-[#2F4BC0] hover:underline font-medium text-sm"
+            className="text-primary hover:underline font-medium text-sm"
           >
             Request a new reset link
           </Link>
@@ -123,7 +123,7 @@ function ResetPasswordContent() {
 
   return (
     <div>
-      <h1 className="text-xl font-semibold text-[#1B1F27] text-center mb-6">
+      <h1 className="text-xl font-semibold text-foreground text-center mb-6">
         Create new password
       </h1>
 
@@ -136,7 +136,7 @@ function ResetPasswordContent() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <Label htmlFor="password" className="block text-sm font-medium text-[#1B1F27] mb-1">
+          <Label htmlFor="password" className="block text-sm font-medium text-foreground mb-1">
             New password <span className="text-red-500">*</span>
           </Label>
           <Input
@@ -148,13 +148,13 @@ function ResetPasswordContent() {
             onChange={(e) => setPassword(e.target.value)}
             className="min-h-[44px] h-11"
           />
-          <p className="text-xs text-[#5B6472] mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             10 to 72 characters (UTF-8 bytes)
           </p>
         </div>
 
         <div>
-          <Label htmlFor="confirmPassword" className="block text-sm font-medium text-[#1B1F27] mb-1">
+          <Label htmlFor="confirmPassword" className="block text-sm font-medium text-foreground mb-1">
             Confirm new password <span className="text-red-500">*</span>
           </Label>
           <Input
@@ -171,7 +171,7 @@ function ResetPasswordContent() {
         <Button
           type="submit"
           disabled={loading}
-          className="w-full min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+          className="w-full min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
         >
           {loading ? "Resetting password..." : "Reset password"}
         </Button>
@@ -184,7 +184,7 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="text-center py-6 text-sm text-[#5B6472]">
+        <div className="text-center py-6 text-sm text-muted-foreground">
           Loading...
         </div>
       }

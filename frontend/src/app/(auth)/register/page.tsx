@@ -82,7 +82,7 @@ export default function RegisterPage() {
 
   return (
     <div>
-      <h1 className="text-xl font-semibold text-[#1B1F27] text-center mb-6">
+      <h1 className="text-xl font-semibold text-foreground text-center mb-6">
         Create your account
       </h1>
 
@@ -95,7 +95,7 @@ export default function RegisterPage() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <Label htmlFor="email" className="block text-sm font-medium text-[#1B1F27] mb-1">
+          <Label htmlFor="email" className="block text-sm font-medium text-foreground mb-1">
             Email address <span className="text-red-500">*</span>
           </Label>
           <Input
@@ -110,7 +110,7 @@ export default function RegisterPage() {
         </div>
 
         <div>
-          <Label htmlFor="password" className="block text-sm font-medium text-[#1B1F27] mb-1">
+          <Label htmlFor="password" className="block text-sm font-medium text-foreground mb-1">
             Password <span className="text-red-500">*</span>
           </Label>
           <Input
@@ -122,13 +122,13 @@ export default function RegisterPage() {
             onChange={(e) => setPassword(e.target.value)}
             className="min-h-[44px] h-11"
           />
-          <p className="text-xs text-[#5B6472] mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             10 to 72 characters (UTF-8 bytes)
           </p>
         </div>
 
         <div>
-          <Label htmlFor="workspaceName" className="block text-sm font-medium text-[#1B1F27] mb-1">
+          <Label htmlFor="workspaceName" className="block text-sm font-medium text-foreground mb-1">
             Workspace name (optional)
           </Label>
           <Input
@@ -142,7 +142,7 @@ export default function RegisterPage() {
         </div>
 
         <div>
-          <Label htmlFor="inviteCode" className="block text-sm font-medium text-[#1B1F27] mb-1">
+          <Label htmlFor="inviteCode" className="block text-sm font-medium text-foreground mb-1">
             Invite code (optional)
           </Label>
           <Input
@@ -165,15 +165,15 @@ export default function RegisterPage() {
             required
             checked={termsAccepted}
             onChange={(e) => setTermsAccepted(e.target.checked)}
-            className="mt-1 h-4 w-4 rounded border-[#E2E5EA] text-[#2F4BC0] focus:ring-[#2F4BC0]"
+            className="mt-1 h-4 w-4 rounded border-border text-primary focus:ring-ring"
           />
-          <Label htmlFor="termsAccepted" className="text-xs text-[#5B6472] leading-snug font-normal">
+          <Label htmlFor="termsAccepted" className="text-xs text-muted-foreground leading-snug font-normal">
             I agree to the{" "}
-            <Link href="/terms" className="text-[#2F4BC0] hover:underline">
+            <Link href="/terms" className="text-primary hover:underline">
               Terms of Service
             </Link>{" "}
             and{" "}
-            <Link href="/privacy" className="text-[#2F4BC0] hover:underline">
+            <Link href="/privacy" className="text-primary hover:underline">
               Privacy Policy
             </Link>
             .
@@ -183,15 +183,15 @@ export default function RegisterPage() {
         <Button
           type="submit"
           disabled={loading}
-          className="w-full min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+          className="w-full min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
         >
           {loading ? "Creating account..." : "Sign up"}
         </Button>
       </form>
 
-      <p className="text-center text-sm text-[#5B6472] mt-6">
+      <p className="text-center text-sm text-muted-foreground mt-6">
         Already have an account?{" "}
-        <Link href="/login" className="text-[#2F4BC0] hover:underline font-medium">
+        <Link href="/login" className="text-primary hover:underline font-medium">
           Sign in
         </Link>
       </p>

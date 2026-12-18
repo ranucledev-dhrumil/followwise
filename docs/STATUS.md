@@ -1,7 +1,7 @@
 # STATUS (single status log)
 
 Update this file at the end of every task. It is the first thing every model and the founder reads.
-Last updated: 2026-12-18 by Gemini 4 Hydrogen (PLAN-0043)
+Last updated: 2026-12-18 by Gemini 4 Hydrogen (PLAN-0044)
 
 ## Current
 | Item | Value |
@@ -9,8 +9,8 @@ Last updated: 2026-12-18 by Gemini 4 Hydrogen (PLAN-0043)
 | Product version | **0.6.0** (Phase 5 complete; tag v0.6.0 to be created on main) |
 | Docs baseline | README v1.2 (decision log D-01 to D-132) |
 | Current phase | **Phase 6: Growth features** |
-| Current step | App Icon backend support & OpenAPI (PLAN-0043) complete; UI redesign & polish next |
-| Next task | PLAN-0044: UI Redesign Part 1 (Dark Mode, Indigo, Shell, Landing, Auth) |
+| Current step | UI Redesign Part 1 (Dark Mode, Indigo, Shell, Landing, Auth, Icon Picker) complete |
+| Next task | PLAN-0045: UI Redesign Part 2 (Dashboard, App Pages & Portal Dark/Light) |
 
 ## Version scheme
 - 0.x while building: 0.1.0 = Phase 0 done, 0.2.0 = Phase 1 done, 0.3.0 = Phase 2 done.
@@ -76,6 +76,7 @@ Phase 0 (`PLAN-0006`) and Phase 1 (`PLAN-0016`) live checks passed on Render, Su
 ## Task log
 | Date | Task | Done by | Result |
 |---|---|---|---|
+| 2026-12-18 | PLAN-0044: UI Redesign Part 1 (Dark Mode, Indigo, Collapsible Shell, Landing, Auth, Icon Picker) | Gemini 4 Hydrogen | Done |
 | 2026-12-18 | PLAN-0043: App Icon backend support & OpenAPI (D-132) | Gemini 4 Hydrogen | Done |
 | 2026-12-18 | PLAN-0042: Post-creation App Configurator (`/settings`) | Gemini 4 Hydrogen | Done |
 | 2026-12-18 | PLAN-0041: Configurable ledgerMode and dynamic portal details (`D-131`) | Gemini 4 Hydrogen | Done |

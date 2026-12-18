@@ -68,7 +68,7 @@ export default function LoginPage() {
 
   return (
     <div>
-      <h1 className="text-xl font-semibold text-[#1B1F27] text-center mb-6">
+      <h1 className="text-xl font-semibold text-foreground text-center mb-6">
         Sign in to FollowWise
       </h1>
 
@@ -81,7 +81,7 @@ export default function LoginPage() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <Label htmlFor="email" className="block text-sm font-medium text-[#1B1F27] mb-1">
+          <Label htmlFor="email" className="block text-sm font-medium text-foreground mb-1">
             Email address <span className="text-red-500">*</span>
           </Label>
           <Input
@@ -97,12 +97,12 @@ export default function LoginPage() {
 
         <div>
           <div className="flex items-center justify-between mb-1">
-            <Label htmlFor="password" className="block text-sm font-medium text-[#1B1F27]">
+            <Label htmlFor="password" className="block text-sm font-medium text-foreground">
               Password <span className="text-red-500">*</span>
             </Label>
             <Link
               href="/forgot-password"
-              className="text-xs text-[#2F4BC0] hover:underline"
+              className="text-xs text-primary hover:underline"
             >
               Forgot password?
             </Link>
@@ -121,15 +121,15 @@ export default function LoginPage() {
         <Button
           type="submit"
           disabled={loading}
-          className="w-full min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+          className="w-full min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
         >
           {loading ? "Signing in..." : "Sign in"}
         </Button>
       </form>
 
-      <p className="text-center text-sm text-[#5B6472] mt-6">
+      <p className="text-center text-sm text-muted-foreground mt-6">
         Don&apos;t have an account?{" "}
-        <Link href="/register" className="text-[#2F4BC0] hover:underline font-medium">
+        <Link href="/register" className="text-primary hover:underline font-medium">
           Sign up
         </Link>
       </p>

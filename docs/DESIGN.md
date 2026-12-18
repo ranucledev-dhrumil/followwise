@@ -1,6 +1,6 @@
 # DESIGN.md: UI/UX design system for FollowWise
 
-Status: PROPOSED. Values below are starting defaults. Confirm or change them at Phase 0, step 4, then keep this file as the single source for UI decisions. Do not introduce new colors, fonts, or components without updating this file.
+Status: ACTIVE (updated in PLAN-0044 / D-132). Values below are the single source for UI decisions. Do not introduce new colors, fonts, or components without updating this file.
 
 ## 1. Principles
 1. **Calm and trustworthy.** These screens hold money and documents. Plain, quiet, no decoration for its own sake.
@@ -14,21 +14,24 @@ Status: PROPOSED. Values below are starting defaults. Confirm or change them at 
 Tailwind CSS plus shadcn/ui components (accessible, free, copied into the repo). Icons: lucide-react. Charts: keep to simple bars and numbers in v1. Confirm in Phase 0, step 4.
 
 ## 3. Design tokens
-### Color
-| Token | Value | Use |
-|---|---|---|
-| `primary` | `#2F4BC0` | Main buttons, links, active nav |
-| `primary-foreground` | `#FFFFFF` | Text on primary |
-| `background` | `#FFFFFF` | Page |
-| `surface` | `#F6F7F9` | Cards, table headers |
-| `border` | `#E2E5EA` | Dividers |
-| `text` | `#1B1F27` | Body |
-| `text-muted` | `#5B6472` | Secondary text |
-| `success` | `#1E7A46` | Paid, approved, complete |
-| `warning` | `#9A6200` | Due soon, expiring |
-| `danger` | `#B42318` | Overdue, rejected, destructive actions |
-| `info` | `#2F4BC0` | Pending, received |
-Contrast target: WCAG AA (4.5:1 for text). Dark mode is not in v1.
+### Color (Light + Dark Mode, Modern Indigo)
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `primary` (`--accent`) | `#4F46E5` | `#6366F1` | Main buttons, links, active nav |
+| `primary-hover` (`--accent-hover`) | `#4338CA` | `#818CF8` | Hover state for primary actions |
+| `accent-soft` (`--accent-soft`) | `#EEF2FF` | `rgba(99, 102, 241, 0.16)` | Active nav pill, selected icon tile |
+| `primary-foreground` | `#FFFFFF` | `#FFFFFF` | Text on primary |
+| `background` (`--bg-canvas`) | `#FFFFFF` | `#0B0E14` | Page canvas |
+| `surface` (`--bg-surface`) | `#F8FAFC` | `#131822` | Cards, elevated panels |
+| `rail` (`--bg-rail`) | `#F1F5F9` | `#0F131B` | Sidebar rail, table headers |
+| `border` (`--border-subtle`) | `#E2E8F0` | `#1E293B` | Hairline dividers |
+| `text` (`--text-primary`) | `#0F172A` | `#F8FAFC` | Primary copy |
+| `text-muted` (`--text-muted`) | `#475569` | `#94A3B8` | Secondary text |
+| `success` | `#1E7A46` | `#22C55E` | Paid, approved, complete |
+| `warning` | `#9A6200` | `#F59E0B` | Due soon, expiring |
+| `danger` | `#B42318` | `#EF4444` | Overdue, rejected, destructive actions |
+| `info` | `#4F46E5` | `#6366F1` | Pending, received |
+Contrast target: WCAG AA (4.5:1 for text). Theme defaults to OS `prefers-color-scheme` and persists manual toggles in `localStorage("fw_theme")` with a CSP-nonce pre-paint script in `layout.tsx`.
 
 ### Typography
 Inter (via `next/font`), system fallback. Base 16 px. Scale: 12, 14, 16, 18, 20, 24, 30. Headings semibold, body regular. Numbers in tables use tabular figures.
@@ -40,7 +43,7 @@ Inter (via `next/font`), system fallback. Base 16 px. Scale: 12, 14, 16, 18, 20,
 Mobile under 640 px, tablet 640 to 1024 px, desktop over 1024 px.
 
 ## 4. Layout
-- **Owner app:** desktop has a left sidebar (app switcher at top, then Dashboard, People, Charges or Requests, Documents, Settings). Mobile has a bottom bar with the same top four items and a menu.
+- **Owner app:** desktop has a collapsible left sidebar (`248px` expanded ↔ `68px` icon-only rail, persisted in `localStorage("fw_sidebar_collapsed")`) with `AppIcon` + app switcher at top-left, then Dashboard, People, Charges or Requests, Documents, Reminders, Settings, and `ThemeToggle`. Mobile has a bottom bar / header drawer with `>= 44px` tap targets.
 - **Portal (tenant or client):** single column, no sidebar, big buttons. Shows only their own items, in order of what is due first.
 - **App switcher:** one account can hold several apps; the current app name is always visible.
 - **Content width:** max 1120 px on desktop.
