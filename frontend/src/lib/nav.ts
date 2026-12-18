@@ -13,6 +13,7 @@ export const DEFAULT_IMPLEMENTED_SCREENS: ReadonlySet<string> = new Set([
   "charges",
   "documents",
   "reminders",
+  "settings",
 ]);
 
 export function buildAppNavItems(
@@ -67,6 +68,12 @@ export function buildAppNavItems(
       screen: "reminders",
       label: "Reminders",
       href: `/app/w/${workspaceId}/apps/${appId}/reminders`,
+    },
+    {
+      id: "settings",
+      screen: "settings",
+      label: "Settings",
+      href: `/app/w/${workspaceId}/apps/${appId}/settings`,
     },
   ];
 

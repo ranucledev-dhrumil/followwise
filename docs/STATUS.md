@@ -1,7 +1,7 @@
 # STATUS (single status log)
 
 Update this file at the end of every task. It is the first thing every model and the founder reads.
-Last updated: 2026-12-18 by Gemini 4 Hydrogen (PLAN-0041)
+Last updated: 2026-12-18 by Gemini 4 Hydrogen (PLAN-0042)
 
 ## Current
 | Item | Value |
@@ -9,8 +9,8 @@ Last updated: 2026-12-18 by Gemini 4 Hydrogen (PLAN-0041)
 | Product version | **0.6.0** (Phase 5 complete; tag v0.6.0 to be created on main) |
 | Docs baseline | README v1.2 (decision log D-01 to D-131) |
 | Current phase | **Phase 6: Growth features** |
-| Current step | Configurable ledgerMode & dynamic portal details (`D-131`) complete; Post-creation App Configurator next |
-| Next task | PLAN-0042: Post-creation App Configurator |
+| Current step | Post-creation App Configurator (`/settings`) complete; UI redesign & polish next |
+| Next task | PLAN-0043: UI redesign & polish |
 
 ## Version scheme
 - 0.x while building: 0.1.0 = Phase 0 done, 0.2.0 = Phase 1 done, 0.3.0 = Phase 2 done.
@@ -76,6 +76,7 @@ Phase 0 (`PLAN-0006`) and Phase 1 (`PLAN-0016`) live checks passed on Render, Su
 ## Task log
 | Date | Task | Done by | Result |
 |---|---|---|---|
+| 2026-12-18 | PLAN-0042: Post-creation App Configurator (`/settings`) | Gemini 4 Hydrogen | Done |
 | 2026-12-18 | PLAN-0041: Configurable ledgerMode and dynamic portal details (`D-131`) | Gemini 4 Hydrogen | Done |
 | 2026-12-18 | PLAN-0040: Fix missing Content-Type JSON header in AI client | Gemini 4 Hydrogen | Done |
 | 2026-12-17 | PLAN-0039: AI interview frontend wizard (closes Phase 5 / 0.6.0) | Gemini 4 Hydrogen | Done |
