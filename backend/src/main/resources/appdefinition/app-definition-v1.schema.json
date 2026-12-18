@@ -32,6 +32,21 @@
       "type": "string",
       "enum": ["charges", "payroll", "hidden"]
     },
+    "icon": {
+      "type": "string",
+      "enum": [
+        "building",
+        "file-text",
+        "graduation-cap",
+        "users",
+        "briefcase",
+        "wallet",
+        "calendar",
+        "sparkles",
+        "folder",
+        "shield"
+      ]
+    },
     "timezone": {
       "type": "string",
       "minLength": 1,

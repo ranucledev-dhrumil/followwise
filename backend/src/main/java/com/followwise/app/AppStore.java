@@ -15,6 +15,20 @@ public class AppStore {
 
     private final JdbcClient jdbcClient;
 
+    public record AppSummaryRow(
+            UUID id,
+            UUID workspaceId,
+            String name,
+            String templateKey,
+            String appIcon,
+            int currentVersion,
+            Instant createdAt,
+            Instant updatedAt,
+            Instant archivedAt,
+            boolean remindersEnabled
+    ) {
+    }
+
     private static final RowMapper<AppRecord> APP_ROW_MAPPER = (rs, rowNum) -> new AppRecord(
             rs.getObject("id", UUID.class),
             rs.getObject("workspace_id", UUID.class),
@@ -133,6 +147,34 @@ public class AppStore {
         return jdbcClient.sql(sql)
                 .param("wid", workspaceId)
                 .query(APP_ROW_MAPPER)
+                .list();
+    }
+
+    public List<AppSummaryRow> findAppSummariesByWorkspaceId(UUID workspaceId, boolean includeArchived) {
+        String archivedFilter = includeArchived ? "" : "AND a.archived_at IS NULL";
+        String sql = """
+                SELECT a.id, a.workspace_id, a.name, a.template_key, v.definition->>'icon' AS app_icon,
+                       a.current_version, a.created_at, a.updated_at, a.archived_at, a.reminders_enabled
+                FROM apps a
+                LEFT JOIN app_definition_versions v ON v.app_id = a.id AND v.version = a.current_version
+                WHERE a.workspace_id = :wid %s
+                ORDER BY a.created_at ASC
+                """.formatted(archivedFilter);
+
+        return jdbcClient.sql(sql)
+                .param("wid", workspaceId)
+                .query((rs, rowNum) -> new AppSummaryRow(
+                        rs.getObject("id", UUID.class),
+                        rs.getObject("workspace_id", UUID.class),
+                        rs.getString("name"),
+                        rs.getString("template_key"),
+                        rs.getString("app_icon"),
+                        rs.getInt("current_version"),
+                        toInstant(rs.getTimestamp("created_at")),
+                        toInstant(rs.getTimestamp("updated_at")),
+                        toInstant(rs.getTimestamp("archived_at")),
+                        rs.getBoolean("reminders_enabled")
+                ))
                 .list();
     }
 

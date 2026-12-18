@@ -22,8 +22,12 @@ public class AppPayloadParser {
     public record ParsedCreateAppRequest(
             String templateKey,
             String name,
-            String timezone
+            String timezone,
+            String icon
     ) {
+        public ParsedCreateAppRequest(String templateKey, String name, String timezone) {
+            this(templateKey, name, timezone, null);
+        }
     }
 
     public record ParsedCreateCustomAppRequest(
@@ -79,7 +83,7 @@ public class AppPayloadParser {
             throw new AppBadRequestException("request body must be a JSON object");
         }
         ObjectNode obj = (ObjectNode) root;
-        Set<String> allowed = Set.of("templateKey", "name", "timezone");
+        Set<String> allowed = Set.of("templateKey", "name", "timezone", "icon");
         for (var entry : obj.properties()) {
             if (!allowed.contains(entry.getKey())) {
                 throw new AppBadRequestException("unknown property in request envelope");
@@ -104,7 +108,15 @@ public class AppPayloadParser {
             timezone = obj.get("timezone").asText();
         }
 
-        return new ParsedCreateAppRequest(templateKey, name, timezone);
+        String icon = null;
+        if (obj.hasNonNull("icon")) {
+            if (!obj.get("icon").isTextual()) {
+                throw new AppBadRequestException("invalid icon");
+            }
+            icon = obj.get("icon").asText();
+        }
+
+        return new ParsedCreateAppRequest(templateKey, name, timezone, icon);
     }
 
     public ParsedCreateCustomAppRequest parseCreateCustomAppRequest(byte[] rawBody) {

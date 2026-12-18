@@ -91,6 +91,9 @@ public class AppService {
         if (req.timezone() != null) {
             copy.put("timezone", req.timezone());
         }
+        if (req.icon() != null) {
+            copy.put("icon", req.icon());
+        }
 
         String defJson;
         try {
@@ -111,7 +114,7 @@ public class AppService {
         UUID versionId = UUID.randomUUID();
         appStore.insertVersion(versionId, appId, 1, defJson, null, userId, now);
 
-        return new AppResponse(appId, workspaceId, req.name(), req.templateKey(), 1, now, now, null, false, copy);
+        return new AppResponse(appId, workspaceId, req.name(), req.templateKey(), FormsService.resolveAppIcon(copy, req.templateKey()), 1, now, now, null, false, copy);
     }
 
     @Transactional
@@ -168,19 +171,20 @@ public class AppService {
         appStore.insertVersion(versionId, appId, 1, defJson, "Created from AI interview", userId, now);
         auditEventStore.record(workspaceId, appId, userId, "APP_CREATED", appId);
 
-        return new AppResponse(appId, workspaceId, req.name(), templateKey, 1, now, now, null, false, copy);
+        return new AppResponse(appId, workspaceId, req.name(), templateKey, FormsService.resolveAppIcon(copy, templateKey), 1, now, now, null, false, copy);
     }
 
     @Transactional(readOnly = true)
     public List<AppSummaryResponse> listApps(UUID workspaceId, UUID userId, boolean includeArchived) {
         accessService.requirePermission(workspaceId, userId, Permission.VIEW_APP);
 
-        return appStore.findAppsByWorkspaceId(workspaceId, includeArchived).stream()
+        return appStore.findAppSummariesByWorkspaceId(workspaceId, includeArchived).stream()
                 .map(app -> new AppSummaryResponse(
                         app.id(),
                         app.workspaceId(),
                         app.name(),
                         app.templateKey(),
+                        FormsService.resolveAppIcon(app.appIcon(), app.templateKey()),
                         app.currentVersion(),
                         app.createdAt(),
                         app.updatedAt(),
@@ -212,6 +216,7 @@ public class AppService {
                 app.workspaceId(),
                 app.name(),
                 app.templateKey(),
+                FormsService.resolveAppIcon(defNode, app.templateKey()),
                 app.currentVersion(),
                 app.createdAt(),
                 app.updatedAt(),
@@ -301,6 +306,7 @@ public class AppService {
                     app.workspaceId(),
                     app.name(),
                     app.templateKey(),
+                    FormsService.resolveAppIcon(currentDefNode, app.templateKey()),
                     app.currentVersion(),
                     app.createdAt(),
                     app.updatedAt(),
@@ -355,6 +361,7 @@ public class AppService {
                 app.workspaceId(),
                 nameFromDef,
                 app.templateKey(),
+                FormsService.resolveAppIcon(newDefNode, app.templateKey()),
                 newVersion,
                 app.createdAt(),
                 now,

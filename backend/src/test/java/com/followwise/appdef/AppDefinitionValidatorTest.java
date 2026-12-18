@@ -647,4 +647,27 @@ class AppDefinitionValidatorTest {
         assertThat(transitionValidator.validateTransition(chargesJson, payrollJson)).isEmpty();
         assertThat(transitionValidator.validateTransition(payrollJson, hiddenJson)).isEmpty();
     }
+
+    @Test
+    void appIconSchemaAndTransitionValidation() {
+        List<String> validIcons = List.of(
+                "building", "file-text", "graduation-cap", "users", "briefcase",
+                "wallet", "calendar", "sparkles", "folder", "shield"
+        );
+        for (String icon : validIcons) {
+            String json = validDefinition().replace("\"currency\": \"USD\"", "\"currency\": \"USD\", \"icon\": \"" + icon + "\"");
+            assertThat(validator.validate(json)).isEmpty();
+        }
+
+        String invalidIconJson = validDefinition().replace("\"currency\": \"USD\"", "\"currency\": \"USD\", \"icon\": \"rocket\"");
+        assertThat(validator.validate(invalidIconJson)).anyMatch(e -> e.path().equals("/icon"));
+
+        String buildingJson = validDefinition().replace("\"currency\": \"USD\"", "\"currency\": \"USD\", \"icon\": \"building\"");
+        String walletJson = validDefinition().replace("\"currency\": \"USD\"", "\"currency\": \"USD\", \"icon\": \"wallet\"");
+        TransitionValidator transitionValidator = new TransitionValidator();
+        assertThat(transitionValidator.validateTransition(validDefinition(), buildingJson)).isEmpty();
+        assertThat(transitionValidator.validateTransition(buildingJson, walletJson)).isEmpty();
+        assertThat(transitionValidator.validateTransition(buildingJson, validDefinition())).isEmpty();
+        assertThat(transitionValidator.validateTransition(buildingJson, invalidIconJson)).anyMatch(e -> e.path().equals("/icon"));
+    }
 }

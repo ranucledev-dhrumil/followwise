@@ -49,6 +49,7 @@ public class FormsService {
         List<FormsResponse.ChecklistForm> checklists = buildChecklists(def.path("documentChecklists"));
         List<FormsResponse.ChargeScheduleForm> chargeSchedules = buildChargeSchedules(def.path("chargeSchedules"));
         String ledgerMode = resolveLedgerMode(def, !chargeSchedules.isEmpty());
+        String appIcon = resolveAppIcon(def, app.templateKey());
 
         return new FormsResponse(
                 ver.version(),
@@ -59,7 +60,8 @@ public class FormsService {
                 recordTypes,
                 checklists,
                 chargeSchedules,
-                ledgerMode
+                ledgerMode,
+                appIcon
         );
     }
 
@@ -69,6 +71,27 @@ public class FormsService {
             return raw;
         }
         return hasChargeSchedules ? "charges" : "hidden";
+    }
+
+    public static String resolveAppIcon(JsonNode def, String templateKey) {
+        String raw = def != null ? def.path("icon").asText("") : "";
+        return resolveAppIcon(raw, templateKey);
+    }
+
+    public static String resolveAppIcon(String rawIcon, String templateKey) {
+        if (rawIcon != null && !rawIcon.isBlank()) {
+            return rawIcon;
+        }
+        if ("rental-property-manager".equals(templateKey)) {
+            return "building";
+        }
+        if ("client-document-tracker".equals(templateKey)) {
+            return "file-text";
+        }
+        if ("tutor-class-manager".equals(templateKey)) {
+            return "graduation-cap";
+        }
+        return "folder";
     }
 
     private List<FormsResponse.PartyTypeForm> buildPartyTypes(JsonNode node) {

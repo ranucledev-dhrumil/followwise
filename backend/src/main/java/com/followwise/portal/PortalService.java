@@ -334,6 +334,7 @@ public class PortalService {
                         r.workspaceId(),
                         r.appId(),
                         r.appName(),
+                        FormsService.resolveAppIcon(r.appIcon(), r.templateKey()),
                         r.partyType(),
                         r.displayName(),
                         "USD"
@@ -391,6 +392,7 @@ public class PortalService {
                 workspaceId,
                 appId,
                 partyRow.appName(),
+                FormsService.resolveAppIcon(partyRow.appIcon(), partyRow.templateKey()),
                 partyRow.partyType(),
                 partyRow.displayName(),
                 "USD"

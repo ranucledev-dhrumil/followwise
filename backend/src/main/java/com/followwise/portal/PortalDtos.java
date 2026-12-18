@@ -37,6 +37,7 @@ public final class PortalDtos {
             UUID workspaceId,
             UUID appId,
             String appName,
+            String appIcon,
             String partyType,
             String displayName,
             String currency
