@@ -193,6 +193,12 @@ export default function PortalPartyDetailPage() {
   }
 
   const currency = summary.party.currency || "USD";
+  const ledgerMode = summary.ledgerMode ?? "charges";
+  const showLedger = ledgerMode !== "hidden";
+  const isPayroll = ledgerMode === "payroll";
+  const profileFields = summary.profileFields ?? [];
+  const showDocuments =
+    summary.hasChecklists !== false || summary.documentRequests.length > 0;
 
   return (
     <div className="min-h-screen bg-[#F6F7F9]">
@@ -231,68 +237,103 @@ export default function PortalPartyDetailPage() {
           </Alert>
         )}
 
-        <section
-          aria-label="Balance and charges"
-          className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4"
-        >
-          <h2 className="text-lg font-semibold text-[#1B1F27]">
-            Balance &amp; Charges
-          </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-md bg-[#F6F7F9] border border-[#E2E5EA] p-3">
-              <p className="text-xs text-[#5B6472]">Balance due</p>
-              <p className="text-xl font-semibold text-[#1B1F27] tabular-nums mt-0.5">
-                {formatMoney(summary.ledgerSummary.balanceCents ?? 0, currency)}
-              </p>
-            </div>
-            <div className="rounded-md bg-[#F6F7F9] border border-[#E2E5EA] p-3">
-              <p className="text-xs text-[#5B6472]">Total charged</p>
-              <p className="text-base font-medium text-[#1B1F27] tabular-nums mt-0.5">
-                {formatMoney(summary.ledgerSummary.totalChargedCents ?? 0, currency)}
-              </p>
-            </div>
-            <div className="rounded-md bg-[#F6F7F9] border border-[#E2E5EA] p-3">
-              <p className="text-xs text-[#5B6472]">Total paid</p>
-              <p className="text-base font-medium text-[#1E7A46] tabular-nums mt-0.5">
-                {formatMoney(summary.ledgerSummary.totalPaidCents ?? 0, currency)}
-              </p>
-            </div>
-          </div>
-
-          {summary.charges.length === 0 ? (
-            <p className="text-sm text-[#5B6472]">No charges yet.</p>
-          ) : (
-            <ul className="divide-y divide-[#E2E5EA]">
-              {summary.charges.map((ch) => (
-                <li
-                  key={ch.id}
-                  className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+        {profileFields.length > 0 && (
+          <section
+            aria-label="Your details"
+            className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4"
+          >
+            <h2 className="text-lg font-semibold text-[#1B1F27]">
+              Your Details
+            </h2>
+            <dl className="divide-y divide-[#E2E5EA]">
+              {profileFields.map((field) => (
+                <div
+                  key={field.id}
+                  className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1"
                 >
-                  <div>
-                    <p className="text-sm font-medium text-[#1B1F27]">
-                      {ch.label}
-                    </p>
-                    <p className="text-xs text-[#5B6472]">
-                      Due {ch.dueDate ? formatDate(ch.dueDate) : "—"}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm font-medium text-[#1B1F27] tabular-nums">
-                      {formatMoney(ch.outstandingCents ?? ch.amountCents ?? 0, currency)}
-                    </span>
-                    <ChargeBadge status={ch.status} />
-                  </div>
-                </li>
+                  <dt className="text-sm font-medium text-[#5B6472]">
+                    {field.label}
+                  </dt>
+                  <dd className="text-sm text-[#1B1F27] tabular-nums">
+                    {field.value}
+                  </dd>
+                </div>
               ))}
-            </ul>
-          )}
-        </section>
+            </dl>
+          </section>
+        )}
 
-        <section
-          aria-label="Document requests"
-          className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4"
-        >
+        {showLedger && (
+          <section
+            aria-label="Balance and charges"
+            className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4"
+          >
+            <h2 className="text-lg font-semibold text-[#1B1F27]">
+              {isPayroll ? "Payroll & Reimbursements" : "Balance & Charges"}
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="rounded-md bg-[#F6F7F9] border border-[#E2E5EA] p-3">
+                <p className="text-xs text-[#5B6472]">
+                  {isPayroll ? "Balance" : "Balance due"}
+                </p>
+                <p className="text-xl font-semibold text-[#1B1F27] tabular-nums mt-0.5">
+                  {formatMoney(summary.ledgerSummary.balanceCents ?? 0, currency)}
+                </p>
+              </div>
+              <div className="rounded-md bg-[#F6F7F9] border border-[#E2E5EA] p-3">
+                <p className="text-xs text-[#5B6472]">
+                  {isPayroll ? "Total accrued" : "Total charged"}
+                </p>
+                <p className="text-base font-medium text-[#1B1F27] tabular-nums mt-0.5">
+                  {formatMoney(summary.ledgerSummary.totalChargedCents ?? 0, currency)}
+                </p>
+              </div>
+              <div className="rounded-md bg-[#F6F7F9] border border-[#E2E5EA] p-3">
+                <p className="text-xs text-[#5B6472]">Total paid</p>
+                <p className="text-base font-medium text-[#1E7A46] tabular-nums mt-0.5">
+                  {formatMoney(summary.ledgerSummary.totalPaidCents ?? 0, currency)}
+                </p>
+              </div>
+            </div>
+
+            {summary.charges.length === 0 ? (
+              <p className="text-sm text-[#5B6472]">
+                {isPayroll ? "No payroll entries yet." : "No charges yet."}
+              </p>
+            ) : (
+              <ul className="divide-y divide-[#E2E5EA]">
+                {summary.charges.map((ch) => (
+                  <li
+                    key={ch.id}
+                    className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+                  >
+                    <div>
+                      <p className="text-sm font-medium text-[#1B1F27]">
+                        {ch.label}
+                      </p>
+                      <p className="text-xs text-[#5B6472]">
+                        Due {ch.dueDate ? formatDate(ch.dueDate) : "—"}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-medium text-[#1B1F27] tabular-nums">
+                        {formatMoney(ch.outstandingCents ?? ch.amountCents ?? 0, currency)}
+                      </span>
+                      <ChargeBadge status={ch.status} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {showDocuments && (
+          <section
+            aria-label="Document requests"
+            className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4"
+          >
           <h2 className="text-lg font-semibold text-[#1B1F27]">
             Document Requests
           </h2>
@@ -385,7 +426,8 @@ export default function PortalPartyDetailPage() {
               })}
             </ul>
           )}
-        </section>
+          </section>
+        )}
       </div>
     </div>
   );

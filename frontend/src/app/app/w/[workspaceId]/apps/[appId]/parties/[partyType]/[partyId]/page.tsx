@@ -402,12 +402,15 @@ export default function PartyDetailPage() {
         </div>
       )}
 
-      <PartyLedgerSection
-        workspaceId={workspaceId}
-        appId={appId}
-        partyId={partyId}
-        currency={forms.currency}
-      />
+      {forms.ledgerMode !== "hidden" && (
+        <PartyLedgerSection
+          workspaceId={workspaceId}
+          appId={appId}
+          partyId={partyId}
+          currency={forms.currency}
+          mode={forms.ledgerMode === "payroll" ? "payroll" : "charges"}
+        />
+      )}
 
       <PartyDocumentsSection
         workspaceId={workspaceId}

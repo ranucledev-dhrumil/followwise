@@ -195,5 +195,6 @@
       "partyType": "tenant",
       "enabled": false
     }
-  ]
+  ],
+  "ledgerMode": "charges"
 }

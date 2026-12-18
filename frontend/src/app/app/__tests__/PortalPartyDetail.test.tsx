@@ -121,4 +121,43 @@ describe("PortalPartyDetailPage", () => {
       expect(screen.getByText(/v1: id\.pdf/)).toBeInTheDocument();
     });
   });
+
+  it("portalDetailRendersOwnProfileFieldsAndHidesHiddenLedger", async () => {
+    vi.spyOn(api, "getPortalPartySummary").mockResolvedValueOnce({
+      party: {
+        partyId: "p1",
+        workspaceId: "w1",
+        appId: "a1",
+        appName: "HR Portal",
+        partyType: "employee",
+        displayName: "Jordan Lee",
+        currency: "USD",
+      },
+      ledgerMode: "hidden",
+      hasChecklists: false,
+      profileFields: [
+        { id: "department", label: "Department", type: "select", value: "Engineering" },
+        { id: "start_date", label: "Start Date", type: "date", value: "2026-01-15" },
+      ],
+      ledgerSummary: {
+        totalChargedCents: 0,
+        totalPaidCents: 0,
+        balanceCents: 0,
+      },
+      charges: [],
+      documentRequests: [],
+    });
+
+    render(<PortalPartyDetailPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Your Details")).toBeInTheDocument();
+    });
+    expect(screen.getByText("Department")).toBeInTheDocument();
+    expect(screen.getByText("Engineering")).toBeInTheDocument();
+    expect(screen.getByText("Start Date")).toBeInTheDocument();
+    expect(screen.getByText("2026-01-15")).toBeInTheDocument();
+    expect(screen.queryByText("Balance & Charges")).not.toBeInTheDocument();
+    expect(screen.queryByText("Document Requests")).not.toBeInTheDocument();
+  });
 });

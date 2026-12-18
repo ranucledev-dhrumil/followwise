@@ -55,8 +55,18 @@ export type PortalDocumentRequestItem = {
   versions: DocumentVersionItem[];
 };
 
+export type PortalFieldItem = {
+  id: string;
+  label: string;
+  type: string;
+  value: string;
+};
+
 export type PortalSummaryResponse = {
   party: PortalPartyItem;
+  ledgerMode?: string;
+  hasChecklists?: boolean;
+  profileFields?: PortalFieldItem[];
   ledgerSummary: LedgerSummary;
   charges: ChargeItem[];
   documentRequests: PortalDocumentRequestItem[];

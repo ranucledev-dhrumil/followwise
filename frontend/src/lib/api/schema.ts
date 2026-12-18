@@ -1483,6 +1483,7 @@ export interface components {
             currency?: string;
             /** Format: int32 */
             definitionVersion?: number;
+            ledgerMode?: string;
             partyTypes?: components["schemas"]["PartyTypeForm"][];
             recordTypes?: components["schemas"]["RecordTypeForm"][];
             timezone?: string;
@@ -1680,6 +1681,12 @@ export interface components {
             statusReason?: string;
             versions?: components["schemas"]["DocumentVersionResponse"][];
         };
+        PortalFieldItem: {
+            id?: string;
+            label?: string;
+            type?: string;
+            value?: string;
+        };
         PortalInviteInfoResponse: {
             appName?: string;
             emailMasked?: string;
@@ -1716,8 +1723,11 @@ export interface components {
         PortalSummaryResponse: {
             charges?: components["schemas"]["ChargeResponse"][];
             documentRequests?: components["schemas"]["PortalDocumentRequestItem"][];
+            hasChecklists?: boolean;
+            ledgerMode?: string;
             ledgerSummary?: components["schemas"]["LedgerSummaryResponse"];
             party?: components["schemas"]["PortalPartyItem"];
+            profileFields?: components["schemas"]["PortalFieldItem"][];
         };
         RecordExport: {
             /** Format: uuid */

@@ -48,6 +48,7 @@ public class FormsService {
         List<FormsResponse.RecordTypeForm> recordTypes = buildRecordTypes(def.path("recordTypes"));
         List<FormsResponse.ChecklistForm> checklists = buildChecklists(def.path("documentChecklists"));
         List<FormsResponse.ChargeScheduleForm> chargeSchedules = buildChargeSchedules(def.path("chargeSchedules"));
+        String ledgerMode = resolveLedgerMode(def, !chargeSchedules.isEmpty());
 
         return new FormsResponse(
                 ver.version(),
@@ -57,8 +58,17 @@ public class FormsService {
                 partyTypes,
                 recordTypes,
                 checklists,
-                chargeSchedules
+                chargeSchedules,
+                ledgerMode
         );
+    }
+
+    public static String resolveLedgerMode(JsonNode def, boolean hasChargeSchedules) {
+        String raw = def.path("ledgerMode").asText("");
+        if ("charges".equals(raw) || "payroll".equals(raw) || "hidden".equals(raw)) {
+            return raw;
+        }
+        return hasChargeSchedules ? "charges" : "hidden";
     }
 
     private List<FormsResponse.PartyTypeForm> buildPartyTypes(JsonNode node) {

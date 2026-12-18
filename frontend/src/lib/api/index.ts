@@ -101,6 +101,7 @@ export {
   type PortalInviteInfoResponse,
   type PortalAcceptBody,
   type PortalPartyItem,
+  type PortalFieldItem,
   type PortalDocumentRequestItem,
   type PortalSummaryResponse,
 } from "./portal";

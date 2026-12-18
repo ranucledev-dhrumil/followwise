@@ -28,6 +28,10 @@
       "type": "string",
       "const": "USD"
     },
+    "ledgerMode": {
+      "type": "string",
+      "enum": ["charges", "payroll", "hidden"]
+    },
     "timezone": {
       "type": "string",
       "minLength": 1,

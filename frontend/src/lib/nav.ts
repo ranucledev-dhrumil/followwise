@@ -19,11 +19,16 @@ export function buildAppNavItems(
   forms: Pick<FormsResponse, "partyTypes"> & {
     chargeSchedules?: FormsResponse["chargeSchedules"];
     checklists?: FormsResponse["checklists"];
+    ledgerMode?: FormsResponse["ledgerMode"];
   },
   workspaceId: string,
   appId: string,
   implementedScreens: ReadonlySet<string> = DEFAULT_IMPLEMENTED_SCREENS
 ): AppNavItem[] {
+  const resolvedLedgerMode =
+    forms.ledgerMode ??
+    ((forms.chargeSchedules ?? []).length > 0 ? "charges" : "hidden");
+
   const candidates: AppNavItem[] = [
     {
       id: "dashboard",
@@ -37,12 +42,12 @@ export function buildAppNavItems(
       label: pt.label ?? pt.id ?? "",
       href: `/app/w/${workspaceId}/apps/${appId}/parties/${pt.id}`,
     })),
-    ...((forms.chargeSchedules ?? []).length > 0
+    ...(resolvedLedgerMode !== "hidden"
       ? [
           {
             id: "charges",
             screen: "charges",
-            label: "Charges",
+            label: resolvedLedgerMode === "payroll" ? "Payroll" : "Charges",
             href: `/app/w/${workspaceId}/apps/${appId}/charges`,
           },
         ]

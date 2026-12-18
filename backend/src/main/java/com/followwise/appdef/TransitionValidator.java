@@ -40,6 +40,7 @@ public class TransitionValidator {
         }
 
         validateCurrency(oldDef, newDef, errors);
+        validateLedgerMode(newDef, errors);
         validateTimezone(newDef, errors);
         validatePartyTypes(oldDef, newDef, errors);
         validateRecordTypes(oldDef, newDef, errors);
@@ -60,6 +61,15 @@ public class TransitionValidator {
             String newCur = newDef.get("currency").asText();
             if (!Objects.equals(oldCur, newCur)) {
                 errors.add(new ValidationError("/currency", "currency cannot be changed"));
+            }
+        }
+    }
+
+    private void validateLedgerMode(JsonNode newDef, List<ValidationError> errors) {
+        if (newDef.has("ledgerMode") && !newDef.get("ledgerMode").isNull()) {
+            String mode = newDef.get("ledgerMode").asText("");
+            if (!"charges".equals(mode) && !"payroll".equals(mode) && !"hidden".equals(mode)) {
+                errors.add(new ValidationError("/ledgerMode", "value not allowed"));
             }
         }
     }

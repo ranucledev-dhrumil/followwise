@@ -37,7 +37,7 @@ final class AiHttpSupport {
                 Never include markdown fences or prose outside the JSON object.
 
                 SEMANTIC RULES FOR "definition" (all enforced strictly):
-                - Root: schemaVersion=1, template="custom" (or lowercase slug ^[a-z][a-z0-9_-]{1,40}$), name (1..100 chars), currency (3-letter ISO, e.g. "USD"), timezone (valid IANA, e.g. "America/New_York").
+                - Root: schemaVersion=1, template="custom" (or lowercase slug ^[a-z][a-z0-9_-]{1,40}$), name (1..100 chars), currency (3-letter ISO, e.g. "USD"), timezone (valid IANA, e.g. "America/New_York"), optional ledgerMode: "charges" (rent, tuition, invoices, fees), "payroll" (employee compensation/reimbursements), or "hidden" (non-financial tracking such as HR rosters, document collection, or onboarding without payments).
                 - partyTypes (at least 1) & recordTypes: unique id per type and per field; archived=false; valid field types: text, email, phone, integer, money, date, select (must have non-empty options[{id,label,archived}]), party_ref, record_ref (must have valid target).
                 - chargeSchedules: partyType must exist; amountSource="field" requires amountField of type money (or "fixed" requires amountCents); kind="recurring" forbids graceDays and requires dueDaySource="field" (dueDayField of type integer, NO dueDay) or "fixed" (dueDay, NO dueDayField).
                 - documentChecklists: partyType must exist; unique item ids.
