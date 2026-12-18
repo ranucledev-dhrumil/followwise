@@ -25,6 +25,7 @@ export interface PartyLedgerSectionProps {
   appId: string;
   partyId: string;
   currency: string;
+  mode?: "charges" | "payroll";
 }
 
 export function PartyLedgerSection({
@@ -32,7 +33,9 @@ export function PartyLedgerSection({
   appId,
   partyId,
   currency,
+  mode = "charges",
 }: PartyLedgerSectionProps) {
+  const isPayroll = mode === "payroll";
   const [ledger, setLedger] = useState<PartyLedger | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -144,7 +147,9 @@ export function PartyLedgerSection({
   if (error || !ledger) {
     return (
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-[#1B1F27]">Ledger</h2>
+        <h2 className="text-lg font-semibold text-[#1B1F27]">
+          {isPayroll ? "Payroll & Reimbursements" : "Ledger"}
+        </h2>
         <ErrorState
           message={error || "Something went wrong. Please try again."}
           onRetry={handleRetry}
@@ -157,12 +162,14 @@ export function PartyLedgerSection({
 
   return (
     <section className="space-y-6 pt-2">
-      <h2 className="text-lg font-semibold text-[#1B1F27]">Ledger</h2>
+      <h2 className="text-lg font-semibold text-[#1B1F27]">
+        {isPayroll ? "Payroll & Reimbursements" : "Ledger"}
+      </h2>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white rounded-lg border border-[#E2E5EA] p-4">
           <p className="text-xs font-medium text-[#5B6472] uppercase">
-            Total charged
+            {isPayroll ? "Total accrued" : "Total charged"}
           </p>
           <p className="text-xl font-semibold text-[#1B1F27] tabular-nums mt-1">
             {formatMoney(ledger.summary.totalChargedCents, currency)}
@@ -187,7 +194,9 @@ export function PartyLedgerSection({
       </div>
 
       <div className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4">
-        <h3 className="text-base font-semibold text-[#1B1F27]">Add Charge</h3>
+        <h3 className="text-base font-semibold text-[#1B1F27]">
+          {isPayroll ? "Add Payroll / Reimbursement" : "Add Charge"}
+        </h3>
         {submitError && (
           <Alert variant="destructive" role="alert">
             <AlertDescription>{submitError}</AlertDescription>

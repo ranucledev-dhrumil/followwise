@@ -3971,6 +3971,9 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "ledgerMode" : {
+            "type" : "string"
+          },
           "partyTypes" : {
             "type" : "array",
             "items" : {
@@ -4478,6 +4481,23 @@
           }
         }
       },
+      "PortalFieldItem" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "string"
+          }
+        }
+      },
       "PortalInviteInfoResponse" : {
         "type" : "object",
         "properties" : {
@@ -4577,11 +4597,23 @@
               "$ref" : "#/components/schemas/PortalDocumentRequestItem"
             }
           },
+          "hasChecklists" : {
+            "type" : "boolean"
+          },
+          "ledgerMode" : {
+            "type" : "string"
+          },
           "ledgerSummary" : {
             "$ref" : "#/components/schemas/LedgerSummaryResponse"
           },
           "party" : {
             "$ref" : "#/components/schemas/PortalPartyItem"
+          },
+          "profileFields" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PortalFieldItem"
+            }
           }
         }
       },

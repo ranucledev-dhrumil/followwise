@@ -223,4 +223,16 @@ class PortalApiTest extends AbstractIntegrationTest {
 
         return jsonMapper.readTree(resp).get("accessToken").asText();
     }
+
+    @Test
+    void portalSummaryIncludesProfileFieldsAndLedgerMode() throws Exception {
+        mockMvc.perform(get("/api/portal/parties/" + party1Id + "/summary")
+                        .header("Authorization", "Bearer " + portal1Token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ledgerMode").value("hidden"))
+                .andExpect(jsonPath("$.hasChecklists").value(true))
+                .andExpect(jsonPath("$.profileFields").isArray())
+                .andExpect(jsonPath("$.profileFields[?(@.id=='name')].value").value("Client One"))
+                .andExpect(jsonPath("$.profileFields[?(@.id=='email')].value").value("client1@example.com"));
+    }
 }

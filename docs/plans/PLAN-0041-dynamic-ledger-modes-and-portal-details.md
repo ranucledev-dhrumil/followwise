@@ -1,8 +1,8 @@
 # PLAN-0041: Configurable ledger modes and dynamic portal details
 
-Status: APPROVED
+Status: DONE
 Phase / step: Phase 5+ QA enhancement (dynamic ledgerMode & domain-aware portal)
-Author: Orchestrator   Executor: (separate Executor session)
+Author: Orchestrator   Executor: Gemini 4 Hydrogen
 Branch: plan-0041 (created by the founder from committed `main`; AI models run no git)
 
 ## Goal
@@ -65,9 +65,9 @@ Make financial/ledger UI configurable per app via `ledgerMode` (`"charges"` | `"
 - `bash scripts/verify.sh --names "ledgerModeSchemaAndTransitionValidation portalSummaryIncludesProfileFieldsAndLedgerMode hidesLedgerWhenLedgerModeIsHiddenAndLabelsPayroll portalDetailRendersOwnProfileFieldsAndHidesHiddenLedger"` -> exits 0 (`RESULT: ALL CHECKS PASSED`), all 4 test names `FOUND`, `OpenApiDriftTest` and `api:types` pass.
 
 ## Acceptance criteria
-- [ ] Non-billing apps (e.g., HR / Employee Management) hide `Charges` nav and `PartyLedgerSection` when `ledgerMode === "hidden"`, or use `Payroll` labels when `"payroll"`.
-- [ ] `/portal/[partyId]` renders the person's own non-hidden custom fields (`Your Details`) and respects `ledgerMode`.
-- [ ] Existing templates and tests continue working without requiring `ledgerMode` to be present in older fixtures.
+- [x] Non-billing apps (e.g., HR / Employee Management) hide `Charges` nav and `PartyLedgerSection` when `ledgerMode === "hidden"`, or use `Payroll` labels when `"payroll"`.
+- [x] `/portal/[partyId]` renders the person's own non-hidden custom fields (`Your Details`) and respects `ledgerMode`.
+- [x] Existing templates and tests continue working without requiring `ledgerMode` to be present in older fixtures.
 
 ## Risks and assumptions
 - Ensure `FormsResponse` and `PortalSummaryResponse` remain backward-compatible for existing frontend mocks that omit `ledgerMode` or `profileFields`.
@@ -81,7 +81,42 @@ Make financial/ledger UI configurable per app via `ledgerMode` (`"charges"` | `"
 ---
 ## Execution report (executor fills)
 - What was done:
+  - **Slice 0:** Added optional `ledgerMode` (`"charges" | "payroll" | "hidden"`) to `app-definition-v1.schema.json`, added `validateLedgerMode` to `TransitionValidator.java`, documented `ledgerMode` in `AiHttpSupport.java` `SYSTEM_PROMPT`, exposed `ledgerMode` on `FormsResponse`/`FormsService` (backward-compatible default: `"charges"` if `chargeSchedules` non-empty, else `"hidden"`), and exposed `ledgerMode`, `hasChecklists`, and non-hidden `profileFields` (formatting `select` option labels, `record_ref` display names via `RecordStore`, and integer-cents `money`) on `PortalDtos`/`PortalService`. Updated form fixtures (`client-document-tracker-forms.json`, `rental-property-manager-forms.json`), added `ledgerModeSchemaAndTransitionValidation` (`AppDefinitionValidatorTest`) and `portalSummaryIncludesProfileFieldsAndLedgerMode` (`PortalApiTest`), and regenerated `docs/api/openapi.json` and `frontend/src/lib/api/schema.ts`.
+  - **Slice 1:** Updated `frontend/src/lib/api/{portal.ts,index.ts}` (`PortalFieldItem`, `ledgerMode`, `hasChecklists`, `profileFields`), updated `frontend/src/lib/nav.ts` (`Charges` vs `Payroll` vs omitted on `"hidden"`), updated `PartyLedgerSection.tsx` (`mode="charges" | "payroll"`) and `parties/[partyType]/[partyId]/page.tsx` (hides ledger when `forms.ledgerMode === "hidden"`, passes `"payroll"` when `"payroll"`), and updated `frontend/src/app/portal/[partyId]/page.tsx` to render `Your Details` (`profileFields`), adapt ledger card by `ledgerMode`, and hide empty `Document Requests` when `hasChecklists === false && documentRequests.length === 0`. Added `hidesLedgerWhenLedgerModeIsHiddenAndLabelsPayroll` (`PartyLedger.test.tsx`) and `portalDetailRendersOwnProfileFieldsAndHidesHiddenLedger` (`PortalPartyDetail.test.tsx`), appended `D-131` verbatim to `README.md` §14.1, and updated `docs/STATUS.md`.
 - Files changed (grouped by slice):
+  - **Slice 0:**
+    - `backend/src/main/resources/appdefinition/app-definition-v1.schema.json`
+    - `backend/src/main/java/com/followwise/appdef/TransitionValidator.java`
+    - `backend/src/main/java/com/followwise/ai/AiHttpSupport.java`
+    - `backend/src/main/java/com/followwise/app/FormsResponse.java`
+    - `backend/src/main/java/com/followwise/app/FormsService.java`
+    - `backend/src/main/java/com/followwise/portal/PortalDtos.java`
+    - `backend/src/main/java/com/followwise/portal/PortalService.java`
+    - `backend/src/test/java/com/followwise/appdef/AppDefinitionValidatorTest.java`
+    - `backend/src/test/java/com/followwise/portal/PortalApiTest.java`
+    - `backend/src/test/resources/fixtures/forms/client-document-tracker-forms.json`
+    - `backend/src/test/resources/fixtures/forms/rental-property-manager-forms.json`
+    - `docs/api/openapi.json`
+    - `frontend/src/lib/api/schema.ts`
+  - **Slice 1:**
+    - `frontend/src/lib/api/portal.ts`
+    - `frontend/src/lib/api/index.ts`
+    - `frontend/src/lib/nav.ts`
+    - `frontend/src/components/shared/PartyLedgerSection.tsx`
+    - `frontend/src/app/app/w/[workspaceId]/apps/[appId]/parties/[partyType]/[partyId]/page.tsx`
+    - `frontend/src/app/portal/[partyId]/page.tsx`
+    - `frontend/src/app/app/__tests__/PartyLedger.test.tsx`
+    - `frontend/src/app/app/__tests__/PortalPartyDetail.test.tsx`
+    - `README.md`
+    - `docs/STATUS.md`
+    - `docs/plans/PLAN-0041-dynamic-ledger-modes-and-portal-details.md`
 - Commands run and results (no git commands):
-- Deviations from the plan:
-- Follow-ups or new risks:
+  - `cd backend; mvn test "-Dtest=FormsApiTest,OpenApiExportTest" "-Dopenapi.export=true"; if ($LASTEXITCODE -eq 0) { cd ../frontend; npm.cmd run api:types }` -> exited 0 (`Tests run: 12, Failures: 0, Errors: 0, Skipped: 0`, `schema.ts` regenerated).
+  - `bash scripts/verify.sh --names "ledgerModeSchemaAndTransitionValidation portalSummaryIncludesProfileFieldsAndLedgerMode hidesLedgerWhenLedgerModeIsHiddenAndLabelsPayroll portalDetailRendersOwnProfileFieldsAndHidesHiddenLedger"` -> exited 0:
+    - `== static checks ==`: all `PASS` (`branch: plan-0041`)
+    - `== required test names ==`: all 4 `FOUND` (`ledgerModeSchemaAndTransitionValidation`, `portalSummaryIncludesProfileFieldsAndLedgerMode`, `hidesLedgerWhenLedgerModeIsHiddenAndLabelsPayroll`, `portalDetailRendersOwnProfileFieldsAndHidesHiddenLedger`)
+    - `== backend tests ==`: `[INFO] Tests run: 450, Failures: 0, Errors: 0, Skipped: 0`, `PASS backend suite green`
+    - `== frontend ==`: `PASS lint`, `PASS typecheck`, `Tests 147 passed (147)`, `PASS frontend tests`, `PASS build`, `WARN schema.ts differs from generated (commit it or regenerate)` (reflecting uncommitted regenerated `schema.ts`)
+    - `RESULT: ALL CHECKS PASSED`
+- Deviations from the plan: Updated `client-document-tracker-forms.json` and `rental-property-manager-forms.json` test fixtures to include the new `ledgerMode` field returned by `FormsService`; `AppShell.test.tsx` needed no changes because `sampleForms` already had `chargeSchedules` populated.
+- Follow-ups or new risks: None.

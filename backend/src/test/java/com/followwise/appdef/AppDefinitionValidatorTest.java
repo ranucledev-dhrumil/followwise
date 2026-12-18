@@ -630,4 +630,21 @@ class AppDefinitionValidatorTest {
         }
         throw new IllegalArgumentException("Unknown category: " + category);
     }
+
+    @Test
+    void ledgerModeSchemaAndTransitionValidation() {
+        String chargesJson = validDefinition().replace("\"currency\": \"USD\"", "\"currency\": \"USD\", \"ledgerMode\": \"charges\"");
+        String payrollJson = validDefinition().replace("\"currency\": \"USD\"", "\"currency\": \"USD\", \"ledgerMode\": \"payroll\"");
+        String hiddenJson = validDefinition().replace("\"currency\": \"USD\"", "\"currency\": \"USD\", \"ledgerMode\": \"hidden\"");
+        String invalidJson = validDefinition().replace("\"currency\": \"USD\"", "\"currency\": \"USD\", \"ledgerMode\": \"invalid\"");
+
+        assertThat(validator.validate(chargesJson)).isEmpty();
+        assertThat(validator.validate(payrollJson)).isEmpty();
+        assertThat(validator.validate(hiddenJson)).isEmpty();
+        assertThat(validator.validate(invalidJson)).anyMatch(e -> e.path().equals("/ledgerMode"));
+
+        TransitionValidator transitionValidator = new TransitionValidator();
+        assertThat(transitionValidator.validateTransition(chargesJson, payrollJson)).isEmpty();
+        assertThat(transitionValidator.validateTransition(payrollJson, hiddenJson)).isEmpty();
+    }
 }

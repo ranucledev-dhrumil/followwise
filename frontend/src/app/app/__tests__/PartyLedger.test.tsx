@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import PartyDetailPage from "../w/[workspaceId]/apps/[appId]/parties/[partyType]/[partyId]/page";
 import * as api from "@/lib/api";
+import { buildAppNavItems } from "@/lib/nav";
 
 vi.mock("next/navigation", () => ({
   useParams: () => ({
@@ -178,6 +179,89 @@ describe("PartyLedger", () => {
       expect(screen.getByText("$1,250.00")).toBeInTheDocument();
       expect(screen.getByText("$750.00")).toBeInTheDocument();
     });
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
+  });
+
+  it("hidesLedgerWhenLedgerModeIsHiddenAndLabelsPayroll", async () => {
+    const hiddenNav = buildAppNavItems(
+      {
+        partyTypes: [{ id: "employee", label: "Employees" }],
+        chargeSchedules: [],
+        checklists: [],
+        ledgerMode: "hidden",
+      },
+      "ws-1",
+      "app-1"
+    );
+    expect(hiddenNav.some((item) => item.screen === "charges")).toBe(false);
+
+    const payrollNav = buildAppNavItems(
+      {
+        partyTypes: [{ id: "employee", label: "Employees" }],
+        chargeSchedules: [],
+        checklists: [],
+        ledgerMode: "payroll",
+      },
+      "ws-1",
+      "app-1"
+    );
+    expect(payrollNav.find((item) => item.screen === "charges")?.label).toBe(
+      "Payroll"
+    );
+
+    vi.spyOn(api, "getForms").mockResolvedValueOnce({
+      ...sampleForms,
+      ledgerMode: "hidden",
+    });
+    vi.spyOn(api, "getParty").mockResolvedValueOnce({
+      id: "p1",
+      type: "tenant",
+      displayName: "Ada Lovelace",
+      version: 1,
+      archived: false,
+      remindersPaused: false,
+      data: { full_name: "Ada Lovelace" },
+    });
+    vi.spyOn(api, "listPartyDocumentRequests").mockResolvedValueOnce([]);
+
+    const { unmount } = render(<PartyDetailPage />);
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", { name: "Ada Lovelace" })
+      ).toBeInTheDocument();
+    });
+    expect(screen.queryByText("Ledger")).not.toBeInTheDocument();
+    unmount();
+
+    vi.spyOn(api, "getForms").mockResolvedValueOnce({
+      ...sampleForms,
+      ledgerMode: "payroll",
+    });
+    vi.spyOn(api, "getParty").mockResolvedValueOnce({
+      id: "p1",
+      type: "tenant",
+      displayName: "Ada Lovelace",
+      version: 1,
+      archived: false,
+      remindersPaused: false,
+      data: { full_name: "Ada Lovelace" },
+    });
+    vi.spyOn(api, "getPartyLedger").mockResolvedValueOnce({
+      items: [],
+      summary: { totalChargedCents: 0, totalPaidCents: 0, balanceCents: 0 },
+      page: 0,
+      size: 20,
+      total: 0,
+    });
+    vi.spyOn(api, "listPartyDocumentRequests").mockResolvedValueOnce([]);
+
+    render(<PartyDetailPage />);
+    await waitFor(() => {
+      expect(
+        screen.getByText("Payroll & Reimbursements")
+      ).toBeInTheDocument();
+    });
+    expect(screen.getByText("Total accrued")).toBeInTheDocument();
     expect(consoleErrorSpy).not.toHaveBeenCalled();
   });
 });

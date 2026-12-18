@@ -3,6 +3,7 @@ package com.followwise.portal;
 import com.followwise.app.AppDefinitionVersionRecord;
 import com.followwise.app.AppRecord;
 import com.followwise.app.AppStore;
+import com.followwise.app.FormsService;
 import com.followwise.audit.AuditEventStore;
 import com.followwise.document.DocumentDownload;
 import com.followwise.document.DocumentRequestRecord;
@@ -26,6 +27,8 @@ import com.followwise.outbox.EmailOutbox;
 import com.followwise.outbox.OutboxRepository;
 import com.followwise.party.PartyRecord;
 import com.followwise.party.PartyStore;
+import com.followwise.party.RecordRow;
+import com.followwise.party.RecordStore;
 import com.followwise.security.JwtProperties;
 import com.followwise.security.TokenService;
 import com.followwise.workspace.AccessService;
@@ -48,6 +51,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
@@ -66,6 +70,7 @@ public class PortalService {
     private final AccessService accessService;
     private final AppStore appStore;
     private final PartyStore partyStore;
+    private final RecordStore recordStore;
     private final PortalInviteStore portalInviteStore;
     private final PortalStore portalStore;
     private final AuditEventStore auditEventStore;
@@ -91,6 +96,7 @@ public class PortalService {
             AccessService accessService,
             AppStore appStore,
             PartyStore partyStore,
+            RecordStore recordStore,
             PortalInviteStore portalInviteStore,
             PortalStore portalStore,
             AuditEventStore auditEventStore,
@@ -111,6 +117,7 @@ public class PortalService {
         this.accessService = accessService;
         this.appStore = appStore;
         this.partyStore = partyStore;
+        this.recordStore = recordStore;
         this.portalInviteStore = portalInviteStore;
         this.portalStore = portalStore;
         this.auditEventStore = auditEventStore;
@@ -389,7 +396,137 @@ public class PortalService {
                 "USD"
         );
 
-        return new PortalDtos.PortalSummaryResponse(partyItem, summary, charges, docItems);
+        String ledgerMode = "charges";
+        boolean hasChecklists = !docItems.isEmpty();
+        List<PortalDtos.PortalFieldItem> profileFields = List.of();
+
+        Optional<AppRecord> appOpt = appStore.findAppByIdAndWorkspaceId(appId, workspaceId);
+        if (appOpt.isPresent()) {
+            Optional<AppDefinitionVersionRecord> verOpt = appStore.findVersion(appId, appOpt.get().currentVersion());
+            if (verOpt.isPresent()) {
+                try {
+                    JsonNode def = jsonMapper.readTree(verOpt.get().definition());
+                    boolean hasSchedules = hasNonArchivedItem(def.path("chargeSchedules"), null);
+                    ledgerMode = FormsService.resolveLedgerMode(def, hasSchedules);
+                    hasChecklists = hasNonArchivedItem(def.path("documentChecklists"), partyRow.partyType()) || !docItems.isEmpty();
+                    PartyRecord partyRecord = partyStore.findById(workspaceId, appId, partyId).orElse(null);
+                    profileFields = buildProfileFields(def, partyRow.partyType(), partyRecord, workspaceId, appId);
+                } catch (Exception ignored) {
+                }
+            }
+        }
+
+        return new PortalDtos.PortalSummaryResponse(
+                partyItem,
+                ledgerMode,
+                hasChecklists,
+                profileFields,
+                summary,
+                charges,
+                docItems
+        );
+    }
+
+    private static boolean hasNonArchivedItem(JsonNode arrayNode, String partyTypeFilter) {
+        if (arrayNode == null || !arrayNode.isArray()) {
+            return false;
+        }
+        for (JsonNode item : arrayNode) {
+            if (item.path("archived").asBoolean(false)) {
+                continue;
+            }
+            if (partyTypeFilter == null || partyTypeFilter.equals(item.path("partyType").asText(""))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private List<PortalDtos.PortalFieldItem> buildProfileFields(
+            JsonNode def,
+            String partyTypeId,
+            PartyRecord partyRecord,
+            UUID workspaceId,
+            UUID appId
+    ) {
+        if (partyRecord == null || partyRecord.dataJson() == null) {
+            return List.of();
+        }
+        JsonNode partyData;
+        try {
+            partyData = jsonMapper.readTree(partyRecord.dataJson());
+        } catch (Exception e) {
+            return List.of();
+        }
+        JsonNode partyTypes = def.path("partyTypes");
+        if (!partyTypes.isArray()) {
+            return List.of();
+        }
+        List<PortalDtos.PortalFieldItem> result = new ArrayList<>();
+        for (JsonNode pt : partyTypes) {
+            if (!partyTypeId.equals(pt.path("id").asText(""))) {
+                continue;
+            }
+            JsonNode fields = pt.path("fields");
+            if (!fields.isArray()) {
+                break;
+            }
+            for (JsonNode field : fields) {
+                if (field.path("hidden").asBoolean(false) || field.path("archived").asBoolean(false)) {
+                    continue;
+                }
+                String fieldId = field.path("id").asText("");
+                String label = field.path("label").asText(fieldId);
+                String type = field.path("type").asText("text");
+                JsonNode valNode = partyData.get(fieldId);
+                if (valNode == null || valNode.isNull()) {
+                    continue;
+                }
+                String formatted = formatFieldValue(type, valNode, field, workspaceId, appId);
+                if (formatted != null && !formatted.isBlank()) {
+                    result.add(new PortalDtos.PortalFieldItem(fieldId, label, type, formatted));
+                }
+            }
+            break;
+        }
+        return result;
+    }
+
+    private String formatFieldValue(
+            String type,
+            JsonNode valNode,
+            JsonNode fieldDef,
+            UUID workspaceId,
+            UUID appId
+    ) {
+        if ("money".equals(type) && valNode.isNumber()) {
+            long cents = valNode.asLong();
+            long abs = Math.abs(cents);
+            String sign = cents < 0 ? "-" : "";
+            return sign + "$" + (abs / 100) + "." + String.format("%02d", abs % 100);
+        }
+        String raw = valNode.asText("");
+        if (raw.isBlank()) {
+            return "";
+        }
+        if ("select".equals(type) && fieldDef.path("options").isArray()) {
+            for (JsonNode opt : fieldDef.path("options")) {
+                if (raw.equals(opt.path("id").asText(""))) {
+                    return opt.path("label").asText(raw);
+                }
+            }
+        }
+        if ("record_ref".equals(type)) {
+            try {
+                UUID targetId = UUID.fromString(raw);
+                return recordStore.findById(workspaceId, appId, targetId)
+                        .map(RecordRow::displayName)
+                        .orElse(raw);
+            } catch (IllegalArgumentException ignored) {
+                return raw;
+            }
+        }
+        return raw;
     }
 
     public UploadDocumentResult uploadPortalDocument(
