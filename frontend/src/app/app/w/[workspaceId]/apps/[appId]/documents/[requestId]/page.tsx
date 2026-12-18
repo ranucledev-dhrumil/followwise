@@ -315,13 +315,13 @@ export default function DocumentDetailPage() {
       <div>
         <Link
           href={`/app/w/${workspaceId}/apps/${appId}/documents`}
-          className="inline-flex items-center text-sm text-[#5B6472] hover:text-[#2F4BC0] mb-2"
+          className="inline-flex items-center text-sm text-ink-muted hover:text-primary mb-2"
         >
           <ArrowLeft className="h-4 w-4 mr-1" />
           Back to Documents
         </Link>
         <div className="flex items-center gap-3 flex-wrap">
-          <h1 className="text-2xl font-semibold text-[#1B1F27] tracking-tight">
+          <h1 className="text-2xl font-semibold text-ink tracking-tight">
             {request.label}
           </h1>
           <DocumentStatusBadge
@@ -331,7 +331,7 @@ export default function DocumentDetailPage() {
           />
         </div>
         {request.statusReason && (
-          <p className="text-sm text-[#B42318] mt-1">
+          <p className="text-sm text-destructive mt-1">
             Reason: {request.statusReason}
           </p>
         )}
@@ -347,7 +347,7 @@ export default function DocumentDetailPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => void loadDetail()}
-                className="min-h-[44px] h-11 shrink-0 bg-white text-[#1B1F27]"
+                className="min-h-[44px] h-11 shrink-0 bg-card text-ink"
               >
                 <RefreshCw className="h-4 w-4 mr-1.5" />
                 Refresh
@@ -358,8 +358,8 @@ export default function DocumentDetailPage() {
       )}
 
       {!isCancelled && (
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4">
-          <h2 className="text-lg font-semibold text-[#1B1F27]">
+        <div className="bg-card rounded-lg border border-subtle p-6 space-y-4">
+          <h2 className="text-lg font-semibold text-ink">
             Upload document
           </h2>
           {uploadError && (
@@ -387,7 +387,7 @@ export default function DocumentDetailPage() {
             <Button
               type="submit"
               disabled={uploading}
-              className="min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+              className="min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
             >
               <Upload className="h-4 w-4 mr-1.5" />
               {uploading ? "Uploading..." : "Upload file"}
@@ -397,12 +397,12 @@ export default function DocumentDetailPage() {
       )}
 
       {isReceived && (
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-6">
-          <h2 className="text-lg font-semibold text-[#1B1F27]">
+        <div className="bg-card rounded-lg border border-subtle p-6 space-y-6">
+          <h2 className="text-lg font-semibold text-ink">
             Review submission
           </h2>
 
-          <div className="space-y-3 border-b border-[#E2E5EA] pb-5">
+          <div className="space-y-3 border-b border-subtle pb-5">
             <div className="space-y-1.5 max-w-xs">
               <Label htmlFor="approve-expires-on">
                 Expires on (optional)
@@ -429,7 +429,7 @@ export default function DocumentDetailPage() {
           <form onSubmit={handleReject} noValidate className="space-y-3">
             <div className="space-y-1.5">
               <Label htmlFor="reject-reason">
-                Rejection reason <span className="text-[#B42318]">*</span>
+                Rejection reason <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="reject-reason"
@@ -453,8 +453,8 @@ export default function DocumentDetailPage() {
       )}
 
       {!isCancelled && (
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4">
-          <h2 className="text-lg font-semibold text-[#1B1F27]">Settings</h2>
+        <div className="bg-card rounded-lg border border-subtle p-6 space-y-4">
+          <h2 className="text-lg font-semibold text-ink">Settings</h2>
           <form
             onSubmit={handleUpdateDueDate}
             noValidate
@@ -482,13 +482,13 @@ export default function DocumentDetailPage() {
           </form>
 
           {isOwner && (
-            <div className="pt-2 border-t border-[#E2E5EA]">
+            <div className="pt-2 border-t border-subtle">
               <Button
                 type="button"
                 variant="outline"
                 disabled={actionPending}
                 onClick={() => void handleCancel()}
-                className="min-h-[44px] h-11 text-[#B42318] border-[#B42318]/40 hover:bg-rose-50"
+                className="min-h-[44px] h-11 text-destructive border-[#B42318]/40 hover:bg-rose-50"
               >
                 Cancel request
               </Button>
@@ -497,16 +497,16 @@ export default function DocumentDetailPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-lg border border-[#E2E5EA] overflow-hidden">
-        <div className="px-6 py-4 border-b border-[#E2E5EA]">
-          <h2 className="text-lg font-semibold text-[#1B1F27]">Versions</h2>
+      <div className="bg-card rounded-lg border border-subtle overflow-hidden">
+        <div className="px-6 py-4 border-b border-subtle">
+          <h2 className="text-lg font-semibold text-ink">Versions</h2>
         </div>
         {versions.length === 0 ? (
-          <p className="px-6 py-4 text-sm text-[#5B6472]">
+          <p className="px-6 py-4 text-sm text-ink-muted">
             No files uploaded yet.
           </p>
         ) : (
-          <div className="divide-y divide-[#E2E5EA]">
+          <div className="divide-y divide-subtle">
             {versions.map((v) => {
               const isCurrent = v.id === request.currentDocumentId;
               const isPurged = Boolean(v.purgedAt);
@@ -520,21 +520,21 @@ export default function DocumentDetailPage() {
                 >
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-medium text-[#1B1F27]">
+                      <span className="text-sm font-medium text-ink">
                         v{v.versionNo} · {v.originalFilename}
                       </span>
                       {isCurrent && (
-                        <span className="text-xs font-medium text-[#1E7A46]">
+                        <span className="text-xs font-medium text-[#1E7A46] dark:text-emerald-400">
                           (Current)
                         </span>
                       )}
                       {isPurged && (
-                        <span className="text-xs font-medium text-[#5B6472]">
+                        <span className="text-xs font-medium text-ink-muted">
                           (Purged)
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-[#5B6472]">
+                    <p className="text-xs text-ink-muted">
                       {v.contentType} · {v.sizeBytes} bytes
                       {uploadedDate && /^\d{4}-\d{2}-\d{2}$/.test(uploadedDate)
                         ? ` · Uploaded ${formatDate(uploadedDate)}`
@@ -565,7 +565,7 @@ export default function DocumentDetailPage() {
                         size="sm"
                         disabled={actionPending}
                         onClick={() => void handlePurge(v.id)}
-                        className="min-h-[44px] h-11 text-[#B42318]"
+                        className="min-h-[44px] h-11 text-destructive"
                       >
                         <Trash2 className="h-4 w-4 mr-1.5" />
                         Purge

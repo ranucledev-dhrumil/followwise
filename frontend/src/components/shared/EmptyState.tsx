@@ -18,16 +18,16 @@ interface EmptyStateProps {
 
 export function EmptyState({ icon, message, action }: EmptyStateProps) {
   return (
-    <div className="bg-white rounded-lg border border-[#E2E5EA] p-8 text-center space-y-4">
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#F6F7F9] text-[#5B6472]">
+    <div className="bg-card rounded-lg border border-subtle p-8 text-center space-y-4">
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface text-ink-muted">
         {icon}
       </div>
-      <p className="text-sm text-[#5B6472] max-w-sm mx-auto">{message}</p>
+      <p className="text-sm text-ink-muted max-w-sm mx-auto">{message}</p>
       {action &&
         (action.href ? (
           <Link
             href={action.href}
-            className="inline-flex items-center justify-center rounded-md bg-[#2F4BC0] hover:bg-[#253ca0] text-white text-sm font-medium px-4 min-h-[44px] h-11"
+            className="inline-flex items-center justify-center rounded-md bg-primary hover:bg-indigo-hover text-primary-foreground text-sm font-medium px-4 min-h-[44px] h-11 transition-colors"
           >
             {action.label}
           </Link>
@@ -35,7 +35,7 @@ export function EmptyState({ icon, message, action }: EmptyStateProps) {
           <Button
             type="button"
             onClick={action.onClick}
-            className="min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+            className="min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
           >
             {action.label}
           </Button>

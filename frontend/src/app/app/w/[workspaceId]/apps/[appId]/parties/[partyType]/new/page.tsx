@@ -128,17 +128,17 @@ export default function NewPartyPage() {
       <div>
         <Link
           href={listHref}
-          className="inline-flex items-center text-sm text-[#5B6472] hover:text-[#2F4BC0] mb-2"
+          className="inline-flex items-center text-sm text-ink-muted hover:text-primary mb-2"
         >
           <ArrowLeft className="h-4 w-4 mr-1" />
           Back to {partyTypeForm.label}
         </Link>
-        <h1 className="text-2xl font-semibold text-[#1B1F27] tracking-tight">
+        <h1 className="text-2xl font-semibold text-ink tracking-tight">
           New {partyTypeForm.label}
         </h1>
       </div>
 
-      <div className="bg-white rounded-lg border border-[#E2E5EA] p-6">
+      <div className="bg-card rounded-lg border border-subtle p-6">
         <DynamicPartyForm
           partyTypeForm={partyTypeForm}
           mode="create"

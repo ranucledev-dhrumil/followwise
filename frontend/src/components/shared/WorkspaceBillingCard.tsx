@@ -94,30 +94,30 @@ export function WorkspaceBillingCard({
   return (
     <section
       aria-labelledby="workspace-billing-heading"
-      className="rounded-lg border border-[#E2E5EA] bg-white p-6 space-y-4"
+      className="rounded-lg border border-subtle bg-card p-6 space-y-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2.5">
             <h2
               id="workspace-billing-heading"
-              className="text-base font-semibold text-[#1B1F27]"
+              className="text-base font-semibold text-ink"
             >
               Plan &amp; Billing
             </h2>
             {isPro ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46] dark:text-emerald-400 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 Pro
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#F6F7F9] border border-[#E2E5EA] px-2.5 py-0.5 text-xs font-medium text-[#5B6472]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-surface border border-subtle px-2.5 py-0.5 text-xs font-medium text-ink-muted">
                 <Layers className="h-3.5 w-3.5" />
                 Free
               </span>
             )}
           </div>
-          <p className="text-sm text-[#5B6472]">
+          <p className="text-sm text-ink-muted">
             Apps used: {billing.activeAppsCount} / {billing.maxActiveApps}
             {" · "}
             Billing status: {billing.billingStatus}
@@ -130,7 +130,7 @@ export function WorkspaceBillingCard({
               type="button"
               disabled={pending}
               onClick={() => void handleUpgrade()}
-              className="min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+              className="min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
             >
               <Sparkles className="h-4 w-4 mr-1.5" />
               {pending ? "Redirecting..." : "Upgrade to Pro"}
@@ -152,7 +152,7 @@ export function WorkspaceBillingCard({
       </div>
 
       {actionError && (
-        <p role="alert" className="text-sm text-[#B42318]">
+        <p role="alert" className="text-sm text-destructive">
           {actionError}
         </p>
       )}

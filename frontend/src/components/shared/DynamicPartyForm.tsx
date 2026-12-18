@@ -284,15 +284,15 @@ export function DynamicPartyForm({
                   checked={Boolean(val)}
                   disabled={disabled}
                   onChange={(e) => handleChange(id, e.target.checked)}
-                  className="h-4 w-4 rounded border-[#E2E5EA] text-[#2F4BC0]"
+                  className="h-4 w-4 rounded border-subtle text-primary"
                 />
-                <Label htmlFor={inputId} className="text-sm font-medium text-[#1B1F27]">
+                <Label htmlFor={inputId} className="text-sm font-medium text-ink">
                   {label}
-                  {field.required && <span className="text-[#B42318] ml-1">*</span>}
+                  {field.required && <span className="text-destructive ml-1">*</span>}
                 </Label>
               </div>
               {errMsg && (
-                <p className="text-xs text-[#B42318]" role="alert">
+                <p className="text-xs text-destructive" role="alert">
                   {errMsg}
                 </p>
               )}
@@ -304,9 +304,9 @@ export function DynamicPartyForm({
           const activeOptions = (field.options ?? []).filter((opt) => !opt.archived);
           return (
             <div key={id} className="space-y-1.5">
-              <Label htmlFor={inputId} className="text-sm font-medium text-[#1B1F27]">
+              <Label htmlFor={inputId} className="text-sm font-medium text-ink">
                 {label}
-                {field.required && <span className="text-[#B42318] ml-1">*</span>}
+                {field.required && <span className="text-destructive ml-1">*</span>}
               </Label>
               <select
                 id={inputId}
@@ -314,7 +314,7 @@ export function DynamicPartyForm({
                 disabled={disabled}
                 aria-invalid={Boolean(errMsg)}
                 onChange={(e) => handleChange(id, e.target.value)}
-                className="w-full min-h-[44px] h-11 rounded-md border border-[#E2E5EA] bg-white px-3 text-sm text-[#1B1F27] disabled:bg-[#F6F7F9]"
+                className="w-full min-h-[44px] h-11 rounded-md border border-subtle bg-card px-3 text-sm text-ink disabled:bg-surface"
               >
                 <option value="">Select {label.toLowerCase()}...</option>
                 {activeOptions.map((opt) => (
@@ -324,7 +324,7 @@ export function DynamicPartyForm({
                 ))}
               </select>
               {errMsg && (
-                <p className="text-xs text-[#B42318]" role="alert">
+                <p className="text-xs text-destructive" role="alert">
                   {errMsg}
                 </p>
               )}
@@ -336,9 +336,9 @@ export function DynamicPartyForm({
           const options = refOptions[id] ?? [];
           return (
             <div key={id} className="space-y-1.5">
-              <Label htmlFor={inputId} className="text-sm font-medium text-[#1B1F27]">
+              <Label htmlFor={inputId} className="text-sm font-medium text-ink">
                 {label}
-                {field.required && <span className="text-[#B42318] ml-1">*</span>}
+                {field.required && <span className="text-destructive ml-1">*</span>}
               </Label>
               <select
                 id={inputId}
@@ -346,7 +346,7 @@ export function DynamicPartyForm({
                 disabled={disabled}
                 aria-invalid={Boolean(errMsg)}
                 onChange={(e) => handleChange(id, e.target.value)}
-                className="w-full min-h-[44px] h-11 rounded-md border border-[#E2E5EA] bg-white px-3 text-sm text-[#1B1F27] disabled:bg-[#F6F7F9]"
+                className="w-full min-h-[44px] h-11 rounded-md border border-subtle bg-card px-3 text-sm text-ink disabled:bg-surface"
               >
                 <option value="">Select {label.toLowerCase()}...</option>
                 {options.map((opt) => (
@@ -356,7 +356,7 @@ export function DynamicPartyForm({
                 ))}
               </select>
               {errMsg && (
-                <p className="text-xs text-[#B42318]" role="alert">
+                <p className="text-xs text-destructive" role="alert">
                   {errMsg}
                 </p>
               )}
@@ -377,9 +377,9 @@ export function DynamicPartyForm({
 
         return (
           <div key={id} className="space-y-1.5">
-            <Label htmlFor={inputId} className="text-sm font-medium text-[#1B1F27]">
+            <Label htmlFor={inputId} className="text-sm font-medium text-ink">
               {label}
-              {field.required && <span className="text-[#B42318] ml-1">*</span>}
+              {field.required && <span className="text-destructive ml-1">*</span>}
             </Label>
             <Input
               id={inputId}
@@ -394,7 +394,7 @@ export function DynamicPartyForm({
               className="min-h-[44px] h-11"
             />
             {errMsg && (
-              <p className="text-xs text-[#B42318]" role="alert">
+              <p className="text-xs text-destructive" role="alert">
                 {errMsg}
               </p>
             )}
@@ -406,7 +406,7 @@ export function DynamicPartyForm({
         <Button
           type="submit"
           disabled={submitting}
-          className="min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+          className="min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
         >
           {submitting ? "Saving..." : buttonText}
         </Button>

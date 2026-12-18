@@ -105,34 +105,34 @@ export function PartyPortalSection({
   return (
     <section
       aria-label="Portal access"
-      className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4"
+      className="bg-card rounded-lg border border-subtle p-6 space-y-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold text-[#1B1F27]">
+            <h2 className="text-lg font-semibold text-ink">
               Portal access
             </h2>
             {!loading && status && (
               status.linked ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46] dark:text-emerald-400 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300">
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Linked
                 </span>
               ) : status.pendingInvite ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-medium text-[#9A6200]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-medium text-[#9A6200] dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-300">
                   <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                   Pending invite
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#F6F7F9] border border-[#E2E5EA] px-2.5 py-0.5 text-xs font-medium text-[#5B6472]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-surface border border-subtle px-2.5 py-0.5 text-xs font-medium text-ink-muted">
                   <ShieldOff className="h-3.5 w-3.5" aria-hidden="true" />
                   Not invited
                 </span>
               )
             )}
           </div>
-          <p className="text-sm text-[#5B6472]">
+          <p className="text-sm text-ink-muted">
             {status?.linked
               ? "This person can sign in to view their own balance and upload requested documents."
               : status?.pendingInvite
@@ -151,7 +151,7 @@ export function PartyPortalSection({
       )}
 
       {actionMessage && (
-        <p role="status" className="text-sm text-[#1E7A46]">
+        <p role="status" className="text-sm text-[#1E7A46] dark:text-emerald-400">
           {actionMessage}
         </p>
       )}
@@ -166,7 +166,7 @@ export function PartyPortalSection({
               <div className="flex-1">
                 <Label
                   htmlFor="portal-invite-email"
-                  className="block text-sm font-medium text-[#1B1F27] mb-1"
+                  className="block text-sm font-medium text-ink mb-1"
                 >
                   Invite email (optional)
                 </Label>
@@ -183,7 +183,7 @@ export function PartyPortalSection({
               <Button
                 type="submit"
                 disabled={pending}
-                className="min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+                className="min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
               >
                 <Mail className="h-4 w-4 mr-1.5" />
                 {pending
@@ -203,13 +203,13 @@ export function PartyPortalSection({
                   variant="outline"
                   disabled={pending}
                   onClick={() => setConfirmRevoke(true)}
-                  className="min-h-[44px] h-11 text-[#B42318] border-[#FECDCA] hover:bg-[#FEF3F2]"
+                  className="min-h-[44px] h-11 text-destructive border-destructive/30 hover:bg-destructive/10"
                 >
                   Revoke portal access
                 </Button>
               ) : (
-                <div className="flex flex-wrap items-center gap-3 rounded-md border border-[#FECDCA] bg-[#FEF3F2] p-3">
-                  <span className="text-sm text-[#1B1F27]">
+                <div className="flex flex-wrap items-center gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-3">
+                  <span className="text-sm text-ink">
                     Revoke portal access for this person?
                   </span>
                   <Button

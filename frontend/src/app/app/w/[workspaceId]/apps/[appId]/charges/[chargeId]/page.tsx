@@ -205,13 +205,13 @@ export default function ChargeDetailPage() {
       <div>
         <Link
           href={`/app/w/${workspaceId}/apps/${appId}/charges`}
-          className="inline-flex items-center text-sm text-[#5B6472] hover:text-[#2F4BC0] mb-2"
+          className="inline-flex items-center text-sm text-ink-muted hover:text-primary mb-2"
         >
           <ArrowLeft className="h-4 w-4 mr-1" />
           Back to Charges
         </Link>
         <div className="flex items-center gap-3 flex-wrap">
-          <h1 className="text-2xl font-semibold text-[#1B1F27] tracking-tight">
+          <h1 className="text-2xl font-semibold text-ink tracking-tight">
             {charge.label}
           </h1>
           <ChargeStatusBadge status={charge.status} />
@@ -219,33 +219,33 @@ export default function ChargeDetailPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-4">
-          <p className="text-xs font-medium text-[#5B6472] uppercase">Amount</p>
-          <p className="text-xl font-semibold text-[#1B1F27] tabular-nums mt-1">
+        <div className="bg-card rounded-lg border border-subtle p-4">
+          <p className="text-xs font-medium text-ink-muted uppercase">Amount</p>
+          <p className="text-xl font-semibold text-ink tabular-nums mt-1">
             {formatMoney(charge.amountCents, charge.currency)}
           </p>
         </div>
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-4">
-          <p className="text-xs font-medium text-[#5B6472] uppercase">
+        <div className="bg-card rounded-lg border border-subtle p-4">
+          <p className="text-xs font-medium text-ink-muted uppercase">
             Outstanding
           </p>
-          <p className="text-xl font-semibold text-[#1B1F27] tabular-nums mt-1">
+          <p className="text-xl font-semibold text-ink tabular-nums mt-1">
             {formatMoney(charge.outstandingCents, charge.currency)}
           </p>
         </div>
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-4">
-          <p className="text-xs font-medium text-[#5B6472] uppercase">
+        <div className="bg-card rounded-lg border border-subtle p-4">
+          <p className="text-xs font-medium text-ink-muted uppercase">
             Due date
           </p>
-          <p className="text-xl font-semibold text-[#1B1F27] tabular-nums mt-1">
+          <p className="text-xl font-semibold text-ink tabular-nums mt-1">
             {charge.dueDate ? formatDate(charge.dueDate) : "—"}
           </p>
         </div>
       </div>
 
       {canRecordPayment && (
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4">
-          <h2 className="text-lg font-semibold text-[#1B1F27]">
+        <div className="bg-card rounded-lg border border-subtle p-6 space-y-4">
+          <h2 className="text-lg font-semibold text-ink">
             Record Payment
           </h2>
           {payError && (
@@ -257,7 +257,7 @@ export default function ChargeDetailPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label htmlFor="payment-amount">
-                  Amount <span className="text-[#B42318]">*</span>
+                  Amount <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="payment-amount"
@@ -275,7 +275,7 @@ export default function ChargeDetailPage() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="payment-date">
-                  Paid on <span className="text-[#B42318]">*</span>
+                  Paid on <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="payment-date"
@@ -307,7 +307,7 @@ export default function ChargeDetailPage() {
             <Button
               type="submit"
               disabled={paySubmitting}
-              className="min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+              className="min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
             >
               {paySubmitting ? "Recording..." : "Record payment"}
             </Button>
@@ -315,17 +315,17 @@ export default function ChargeDetailPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-lg border border-[#E2E5EA] overflow-hidden">
-        <div className="px-6 py-4 border-b border-[#E2E5EA]">
-          <h2 className="text-lg font-semibold text-[#1B1F27]">
+      <div className="bg-card rounded-lg border border-subtle overflow-hidden">
+        <div className="px-6 py-4 border-b border-subtle">
+          <h2 className="text-lg font-semibold text-ink">
             Ledger entries
           </h2>
         </div>
 
         {entries.length === 0 ? (
-          <p className="px-6 py-4 text-sm text-[#5B6472]">No entries yet.</p>
+          <p className="px-6 py-4 text-sm text-ink-muted">No entries yet.</p>
         ) : (
-          <div className="divide-y divide-[#E2E5EA]">
+          <div className="divide-y divide-subtle">
             {entries.map((entry) => {
               const isReversed = reversedIds.has(entry.id);
               const canReverse =
@@ -339,16 +339,16 @@ export default function ChargeDetailPage() {
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-[#1B1F27]">
+                        <span className="text-sm font-medium text-ink">
                           {entry.entryType}
                         </span>
                         {isReversed && (
-                          <span className="text-xs text-[#5B6472]">
+                          <span className="text-xs text-ink-muted">
                             (Reversed)
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-[#5B6472]">
+                      <p className="text-xs text-ink-muted">
                         {dateStr ? formatDate(dateStr) : "—"}
                         {entry.note ? ` · ${entry.note}` : ""}
                         {entry.reversesEntryId
@@ -358,7 +358,7 @@ export default function ChargeDetailPage() {
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <span className="text-sm font-semibold text-[#1B1F27] tabular-nums">
+                      <span className="text-sm font-semibold text-ink tabular-nums">
                         {formatMoney(entry.amountCents, entry.currency)}
                       </span>
                       {canReverse && reversingEntryId !== entry.id && (
@@ -384,7 +384,7 @@ export default function ChargeDetailPage() {
                   {reversingEntryId === entry.id && (
                     <form
                       onSubmit={(e) => void handleReverseSubmit(e, entry.id)}
-                      className="bg-[#F6F7F9] p-4 rounded-md border border-[#E2E5EA] space-y-3"
+                      className="bg-surface p-4 rounded-md border border-subtle space-y-3"
                     >
                       {reverseError && (
                         <Alert variant="destructive" role="alert">
@@ -394,7 +394,7 @@ export default function ChargeDetailPage() {
                       <div className="space-y-1.5">
                         <Label htmlFor={`reverse-reason-${entry.id}`}>
                           Reason for reversal{" "}
-                          <span className="text-[#B42318]">*</span>
+                          <span className="text-destructive">*</span>
                         </Label>
                         <Input
                           id={`reverse-reason-${entry.id}`}
@@ -406,7 +406,7 @@ export default function ChargeDetailPage() {
                             setReverseReason(e.target.value);
                           }}
                           placeholder="Explain why this entry is being reversed"
-                          className="min-h-[44px] h-11 bg-white"
+                          className="min-h-[44px] h-11 bg-card"
                         />
                       </div>
                       <div className="flex items-center gap-2">

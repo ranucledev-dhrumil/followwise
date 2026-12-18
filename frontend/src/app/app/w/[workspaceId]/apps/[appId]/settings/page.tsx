@@ -19,6 +19,7 @@ import {
   type AppDetail,
 } from "@/lib/api";
 import { ErrorState } from "@/components/shared/ErrorState";
+import { APP_ICON_OPTIONS, AppIcon } from "@/components/shared/AppIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -142,6 +143,7 @@ export default function AppSettingsPage() {
   const [notFound, setNotFound] = useState(false);
 
   const [ledgerMode, setLedgerMode] = useState<LedgerMode>("charges");
+  const [appIcon, setAppIcon] = useState<string>("folder");
 
   const [fieldPartyType, setFieldPartyType] = useState("");
   const [fieldLabel, setFieldLabel] = useState("");
@@ -168,6 +170,8 @@ export default function AppSettingsPage() {
   const syncFormStateFromApp = useCallback((loaded: AppDetail) => {
     const def = (loaded.definition ?? {}) as Record<string, unknown>;
     setLedgerMode(resolveLedgerMode(def));
+    const rawIcon = typeof def.icon === "string" && def.icon ? def.icon : loaded.appIcon;
+    setAppIcon(rawIcon || "folder");
     const partyTypes = readPartyTypes(def);
     if (partyTypes.length > 0) {
       setFieldPartyType((prev) =>
@@ -286,6 +290,17 @@ export default function AppSettingsPage() {
       { ...def, ledgerMode },
       `Set ledgerMode to ${ledgerMode}`,
       "Ledger mode updated"
+    );
+  };
+
+  const handleSaveAppIcon = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!app) return;
+    const def = (app.definition ?? {}) as Record<string, unknown>;
+    await persistDefinition(
+      { ...def, icon: appIcon },
+      `Set icon to ${appIcon}`,
+      "App icon updated"
     );
   };
 
@@ -505,8 +520,8 @@ export default function AppSettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-[#1B1F27]">App Settings</h1>
-        <p className="mt-1 text-sm text-[#5B6472]">
+        <h1 className="text-2xl font-semibold text-ink">App Settings</h1>
+        <p className="mt-1 text-sm text-ink-muted">
           {app.name} · Version {app.currentVersion}
         </p>
       </div>
@@ -523,7 +538,7 @@ export default function AppSettingsPage() {
 
       {saveSuccess && (
         <Alert>
-          <CheckCircle2 className="h-4 w-4 text-[#1E7A46]" />
+          <CheckCircle2 className="h-4 w-4 text-[#1E7A46] dark:text-emerald-400" />
           <AlertDescription>{saveSuccess}</AlertDescription>
         </Alert>
       )}
@@ -549,21 +564,21 @@ export default function AppSettingsPage() {
       )}
 
       {!isOwner ? (
-        <div className="space-y-4 rounded-lg border border-[#E2E5EA] bg-[#FFFFFF] p-6">
+        <div className="space-y-4 rounded-lg border border-subtle bg-card p-6">
           <div>
-            <h2 className="text-base font-semibold text-[#1B1F27]">
+            <h2 className="text-base font-semibold text-ink">
               Configuration Summary
             </h2>
-            <p className="mt-1 text-sm text-[#5B6472]">
+            <p className="mt-1 text-sm text-ink-muted">
               Ledger / Financial Mode:{" "}
-              <span className="font-medium text-[#1B1F27]">
+              <span className="font-medium text-ink">
                 {resolveLedgerMode(definition)}
               </span>
             </p>
           </div>
           <div>
-            <h3 className="text-sm font-medium text-[#1B1F27]">People Types</h3>
-            <ul className="mt-1 list-disc pl-5 text-sm text-[#5B6472]">
+            <h3 className="text-sm font-medium text-ink">People Types</h3>
+            <ul className="mt-1 list-disc pl-5 text-sm text-ink-muted">
               {partyTypes.map((pt) => (
                 <li key={pt.id}>
                   {pt.label} ({(pt.fields ?? []).length} fields)
@@ -572,15 +587,15 @@ export default function AppSettingsPage() {
             </ul>
           </div>
           <div>
-            <h3 className="text-sm font-medium text-[#1B1F27]">
+            <h3 className="text-sm font-medium text-ink">
               Document Checklists
             </h3>
             {checklists.length === 0 ? (
-              <p className="mt-1 text-sm text-[#5B6472]">
+              <p className="mt-1 text-sm text-ink-muted">
                 No document checklists configured.
               </p>
             ) : (
-              <ul className="mt-1 list-disc pl-5 text-sm text-[#5B6472]">
+              <ul className="mt-1 list-disc pl-5 text-sm text-ink-muted">
                 {checklists.map((cl) => (
                   <li key={cl.id}>
                     {cl.label} ({(cl.items ?? []).length} items)
@@ -593,14 +608,55 @@ export default function AppSettingsPage() {
       ) : (
         <div className="space-y-6">
           <form
-            onSubmit={handleSaveLedgerMode}
-            className="space-y-4 rounded-lg border border-[#E2E5EA] bg-[#FFFFFF] p-6"
+            onSubmit={handleSaveAppIcon}
+            className="space-y-4 rounded-lg border border-subtle bg-card p-6"
           >
             <div>
-              <h2 className="text-base font-semibold text-[#1B1F27]">
+              <h2 className="text-base font-semibold text-ink">App Icon</h2>
+              <p className="mt-1 text-sm text-ink-muted">
+                Choose the icon shown in the sidebar, app list, and portal.
+              </p>
+            </div>
+            <div
+              role="group"
+              aria-label="App icon"
+              className="grid grid-cols-5 sm:grid-cols-10 gap-2 max-w-xl"
+            >
+              {APP_ICON_OPTIONS.map((opt) => {
+                const active = appIcon === opt.key;
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    aria-label={opt.label}
+                    aria-pressed={active}
+                    title={opt.label}
+                    onClick={() => setAppIcon(opt.key)}
+                    className={`flex h-10 w-full items-center justify-center rounded-md border transition-colors ${
+                      active
+                        ? "border-primary bg-indigo-soft text-primary ring-2 ring-primary/20"
+                        : "border-subtle bg-background text-ink-muted hover:text-ink hover:border-primary/50"
+                    }`}
+                  >
+                    <AppIcon icon={opt.key} className="h-4 w-4" />
+                  </button>
+                );
+              })}
+            </div>
+            <Button type="submit" disabled={saving}>
+              Save app icon
+            </Button>
+          </form>
+
+          <form
+            onSubmit={handleSaveLedgerMode}
+            className="space-y-4 rounded-lg border border-subtle bg-card p-6"
+          >
+            <div>
+              <h2 className="text-base font-semibold text-ink">
                 Ledger / Financial Mode
               </h2>
-              <p className="mt-1 text-sm text-[#5B6472]">
+              <p className="mt-1 text-sm text-ink-muted">
                 Choose how financial tracking appears across navigation, person
                 details, and the portal.
               </p>
@@ -611,7 +667,7 @@ export default function AppSettingsPage() {
                 id="ledger-mode-select"
                 value={ledgerMode}
                 onChange={(e) => setLedgerMode(e.target.value as LedgerMode)}
-                className="flex h-10 w-full max-w-md rounded-md border border-[#E2E5EA] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1B1F27]"
+                className="flex h-10 w-full max-w-md rounded-md border border-subtle bg-card px-3 py-2 text-sm text-ink"
               >
                 <option value="charges">Charges &amp; Invoices (charges)</option>
                 <option value="payroll">
@@ -629,13 +685,13 @@ export default function AppSettingsPage() {
 
           <form
             onSubmit={handleAddField}
-            className="space-y-4 rounded-lg border border-[#E2E5EA] bg-[#FFFFFF] p-6"
+            className="space-y-4 rounded-lg border border-subtle bg-card p-6"
           >
             <div>
-              <h2 className="text-base font-semibold text-[#1B1F27]">
+              <h2 className="text-base font-semibold text-ink">
                 Add People Field
               </h2>
-              <p className="mt-1 text-sm text-[#5B6472]">
+              <p className="mt-1 text-sm text-ink-muted">
                 Add a new custom field to an existing people type. Existing
                 fields cannot be removed or renamed.
               </p>
@@ -647,7 +703,7 @@ export default function AppSettingsPage() {
                   id="field-party-type"
                   value={fieldPartyType}
                   onChange={(e) => setFieldPartyType(e.target.value)}
-                  className="flex h-10 w-full rounded-md border border-[#E2E5EA] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1B1F27]"
+                  className="flex h-10 w-full rounded-md border border-subtle bg-card px-3 py-2 text-sm text-ink"
                 >
                   {partyTypes.map((pt) => (
                     <option key={pt.id} value={pt.id}>
@@ -662,7 +718,7 @@ export default function AppSettingsPage() {
                   id="field-type-select"
                   value={fieldType}
                   onChange={(e) => setFieldType(e.target.value as FieldType)}
-                  className="flex h-10 w-full rounded-md border border-[#E2E5EA] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1B1F27]"
+                  className="flex h-10 w-full rounded-md border border-subtle bg-card px-3 py-2 text-sm text-ink"
                 >
                   <option value="text">Text</option>
                   <option value="email">Email</option>
@@ -683,17 +739,17 @@ export default function AppSettingsPage() {
                 placeholder="e.g. Emergency Contact"
               />
               {generatedFieldId && (
-                <p className="text-xs text-[#5B6472]">
+                <p className="text-xs text-ink-muted">
                   Generated ID: <code>{generatedFieldId}</code>
                 </p>
               )}
             </div>
-            <label className="flex items-center gap-2 text-sm text-[#1B1F27]">
+            <label className="flex items-center gap-2 text-sm text-ink">
               <input
                 type="checkbox"
                 checked={fieldRequired}
                 onChange={(e) => setFieldRequired(e.target.checked)}
-                className="h-4 w-4 rounded border-[#E2E5EA]"
+                className="h-4 w-4 rounded border-subtle"
               />
               Required field
             </label>
@@ -704,13 +760,13 @@ export default function AppSettingsPage() {
 
           <form
             onSubmit={handleAddDocumentItem}
-            className="space-y-4 rounded-lg border border-[#E2E5EA] bg-[#FFFFFF] p-6"
+            className="space-y-4 rounded-lg border border-subtle bg-card p-6"
           >
             <div>
-              <h2 className="text-base font-semibold text-[#1B1F27]">
+              <h2 className="text-base font-semibold text-ink">
                 Add Document Checklist / Item
               </h2>
-              <p className="mt-1 text-sm text-[#5B6472]">
+              <p className="mt-1 text-sm text-ink-muted">
                 Add a required or optional document item to an existing
                 checklist or create a new checklist.
               </p>
@@ -722,7 +778,7 @@ export default function AppSettingsPage() {
                   id="doc-checklist-select"
                   value={selectedChecklistId}
                   onChange={(e) => setSelectedChecklistId(e.target.value)}
-                  className="flex h-10 w-full rounded-md border border-[#E2E5EA] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1B1F27]"
+                  className="flex h-10 w-full rounded-md border border-subtle bg-card px-3 py-2 text-sm text-ink"
                 >
                   {checklists.map((cl) => (
                     <option key={cl.id} value={cl.id}>
@@ -739,7 +795,7 @@ export default function AppSettingsPage() {
                     id="doc-party-type"
                     value={docPartyType}
                     onChange={(e) => setDocPartyType(e.target.value)}
-                    className="flex h-10 w-full rounded-md border border-[#E2E5EA] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1B1F27]"
+                    className="flex h-10 w-full rounded-md border border-subtle bg-card px-3 py-2 text-sm text-ink"
                   >
                     {partyTypes.map((pt) => (
                       <option key={pt.id} value={pt.id}>
@@ -770,12 +826,12 @@ export default function AppSettingsPage() {
                 placeholder="e.g. Signed Tax Form"
               />
             </div>
-            <label className="flex items-center gap-2 text-sm text-[#1B1F27]">
+            <label className="flex items-center gap-2 text-sm text-ink">
               <input
                 type="checkbox"
                 checked={docItemRequired}
                 onChange={(e) => setDocItemRequired(e.target.checked)}
-                className="h-4 w-4 rounded border-[#E2E5EA]"
+                className="h-4 w-4 rounded border-subtle"
               />
               Required document
             </label>
@@ -786,14 +842,14 @@ export default function AppSettingsPage() {
 
           <form
             onSubmit={handleAiPreview}
-            className="space-y-4 rounded-lg border border-[#E2E5EA] bg-[#FFFFFF] p-6"
+            className="space-y-4 rounded-lg border border-subtle bg-card p-6"
           >
             <div>
-              <h2 className="flex items-center gap-2 text-base font-semibold text-[#1B1F27]">
-                <Sparkles className="h-4 w-4 text-[#2F4BC0]" />
+              <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
+                <Sparkles className="h-4 w-4 text-primary" />
                 Refine with AI
               </h2>
-              <p className="mt-1 text-sm text-[#5B6472]">
+              <p className="mt-1 text-sm text-ink-muted">
                 Describe how you want to extend this app. Existing fields and
                 blocks are preserved.
               </p>
@@ -806,7 +862,7 @@ export default function AppSettingsPage() {
                 value={aiInstruction}
                 onChange={(e) => setAiInstruction(e.target.value)}
                 placeholder="e.g. Add a payroll ledger mode and an Emergency Contact phone field"
-                className="w-full rounded-md border border-[#E2E5EA] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1B1F27]"
+                className="w-full rounded-md border border-subtle bg-card px-3 py-2 text-sm text-ink"
               />
             </div>
             {aiError && (
@@ -829,27 +885,27 @@ export default function AppSettingsPage() {
             </Button>
 
             {aiPreview && (
-              <div className="space-y-3 rounded-md border border-[#E2E5EA] bg-[#F6F7F9] p-4">
-                <h3 className="text-sm font-semibold text-[#1B1F27]">
+              <div className="space-y-3 rounded-md border border-subtle bg-surface p-4">
+                <h3 className="text-sm font-semibold text-ink">
                   Proposed App Definition Preview
                 </h3>
-                <p className="text-sm text-[#5B6472]">
+                <p className="text-sm text-ink-muted">
                   Ledger mode:{" "}
-                  <span className="font-medium text-[#1B1F27]">
+                  <span className="font-medium text-ink">
                     {resolveLedgerMode(aiPreview.definition)}
                   </span>
                 </p>
-                <p className="text-sm text-[#5B6472]">
+                <p className="text-sm text-ink-muted">
                   People types:{" "}
-                  <span className="font-medium text-[#1B1F27]">
+                  <span className="font-medium text-ink">
                     {readBlockLabels(aiPreview.definition, "partyTypes").join(
                       ", "
                     ) || "None"}
                   </span>
                 </p>
-                <p className="text-sm text-[#5B6472]">
+                <p className="text-sm text-ink-muted">
                   Document checklists:{" "}
-                  <span className="font-medium text-[#1B1F27]">
+                  <span className="font-medium text-ink">
                     {readBlockLabels(
                       aiPreview.definition,
                       "documentChecklists"

@@ -151,16 +151,16 @@ export default function PeopleListPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-[#1B1F27] tracking-tight">
+          <h1 className="text-2xl font-semibold text-ink tracking-tight">
             {label}
           </h1>
-          <p className="text-sm text-[#5B6472]">
+          <p className="text-sm text-ink-muted">
             {data.total} {data.total === 1 ? "entry" : "entries"}
           </p>
         </div>
         <Link
           href={newHref}
-          className="inline-flex items-center justify-center rounded-md bg-[#2F4BC0] hover:bg-[#253ca0] text-white text-sm font-medium px-4 min-h-[44px] h-11"
+          className="inline-flex items-center justify-center rounded-md bg-primary hover:bg-indigo-hover text-primary-foreground text-sm font-medium px-4 min-h-[44px] h-11"
         >
           <Plus className="h-4 w-4 mr-1.5" />
           Add {label}
@@ -169,10 +169,10 @@ export default function PeopleListPage() {
 
       <form
         onSubmit={handleSearchSubmit}
-        className="flex flex-col sm:flex-row sm:items-center gap-3 bg-white p-4 rounded-lg border border-[#E2E5EA]"
+        className="flex flex-col sm:flex-row sm:items-center gap-3 bg-card p-4 rounded-lg border border-subtle"
       >
         <div className="relative flex-1">
-          <Search className="h-4 w-4 text-[#5B6472] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="h-4 w-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <Input
             type="search"
             aria-label={`Search ${label}`}
@@ -189,7 +189,7 @@ export default function PeopleListPage() {
         >
           Search
         </Button>
-        <label className="inline-flex items-center gap-2 text-sm text-[#1B1F27] min-h-[44px] px-2 cursor-pointer">
+        <label className="inline-flex items-center gap-2 text-sm text-ink min-h-[44px] px-2 cursor-pointer">
           <input
             type="checkbox"
             checked={archived}
@@ -197,7 +197,7 @@ export default function PeopleListPage() {
               setPage(0);
               setArchived(e.target.checked);
             }}
-            className="h-4 w-4 rounded border-[#E2E5EA] text-[#2F4BC0]"
+            className="h-4 w-4 rounded border-subtle text-primary"
           />
           Include archived
         </label>
@@ -212,28 +212,28 @@ export default function PeopleListPage() {
       ) : (
         <>
           {/* Desktop table */}
-          <div className="hidden md:block bg-white rounded-lg border border-[#E2E5EA] overflow-hidden">
+          <div className="hidden md:block bg-card rounded-lg border border-subtle overflow-hidden">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#F6F7F9] border-b border-[#E2E5EA]">
+                <tr className="bg-surface border-b border-subtle">
                   {columns.map((colId) => (
                     <th
                       key={colId}
-                      className="px-4 py-3 text-xs font-semibold text-[#5B6472] uppercase tracking-wider"
+                      className="px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wider"
                     >
                       {fieldsById.get(colId)?.label ?? colId}
                     </th>
                   ))}
-                  <th className="px-4 py-3 text-xs font-semibold text-[#5B6472] uppercase tracking-wider">
+                  <th className="px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wider">
                     Status
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E5EA]">
+              <tbody className="divide-y divide-subtle">
                 {data.items.map((party) => {
                   const detailHref = `/app/w/${workspaceId}/apps/${appId}/parties/${partyType}/${party.id}`;
                   return (
-                    <tr key={party.id} className="hover:bg-[#F6F7F9]/60">
+                    <tr key={party.id} className="hover:bg-surface/60">
                       {columns.map((colId, idx) => {
                         const field = fieldsById.get(colId);
                         const formatted = formatPartyFieldValue(
@@ -244,12 +244,12 @@ export default function PeopleListPage() {
                         return (
                           <td
                             key={colId}
-                            className="px-4 py-3 text-sm text-[#1B1F27] tabular-nums"
+                            className="px-4 py-3 text-sm text-ink tabular-nums"
                           >
                             {idx === 0 ? (
                               <Link
                                 href={detailHref}
-                                className="font-medium text-[#2F4BC0] hover:underline"
+                                className="font-medium text-primary hover:underline"
                               >
                                 {formatted === "—" ? party.displayName : formatted}
                               </Link>
@@ -261,12 +261,12 @@ export default function PeopleListPage() {
                       })}
                       <td className="px-4 py-3 text-sm">
                         {party.archived ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#F6F7F9] border border-[#E2E5EA] px-2.5 py-0.5 text-xs font-medium text-[#5B6472]">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-surface border border-subtle px-2.5 py-0.5 text-xs font-medium text-ink-muted">
                             <Archive className="h-3.5 w-3.5" />
                             Archived
                           </span>
                         ) : (
-                          <span className="text-xs font-medium text-[#1E7A46]">
+                          <span className="text-xs font-medium text-[#1E7A46] dark:text-emerald-400">
                             Active
                           </span>
                         )}
@@ -286,26 +286,26 @@ export default function PeopleListPage() {
                 <Link
                   key={party.id}
                   href={detailHref}
-                  className="block bg-white rounded-lg border border-[#E2E5EA] p-4 space-y-2"
+                  className="block bg-card rounded-lg border border-subtle p-4 space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-[#2F4BC0]">
+                    <span className="font-medium text-primary">
                       {party.displayName}
                     </span>
                     {party.archived && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#F6F7F9] border border-[#E2E5EA] px-2 py-0.5 text-xs text-[#5B6472]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-surface border border-subtle px-2 py-0.5 text-xs text-ink-muted">
                         <Archive className="h-3 w-3" />
                         Archived
                       </span>
                     )}
                   </div>
-                  <div className="space-y-1 text-sm text-[#5B6472]">
+                  <div className="space-y-1 text-sm text-ink-muted">
                     {columns.slice(1).map((colId) => {
                       const field = fieldsById.get(colId);
                       return (
                         <div key={colId} className="flex justify-between gap-2">
                           <span>{field?.label ?? colId}</span>
-                          <span className="text-[#1B1F27] tabular-nums">
+                          <span className="text-ink tabular-nums">
                             {formatPartyFieldValue(
                               party.data?.[colId],
                               field,
@@ -332,7 +332,7 @@ export default function PeopleListPage() {
               >
                 Previous
               </Button>
-              <span className="text-sm text-[#5B6472]">
+              <span className="text-sm text-ink-muted">
                 Page {page + 1} of {totalPages}
               </span>
               <Button

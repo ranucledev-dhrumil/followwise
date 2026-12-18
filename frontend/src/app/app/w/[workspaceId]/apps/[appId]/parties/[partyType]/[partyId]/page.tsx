@@ -241,22 +241,22 @@ export default function PartyDetailPage() {
         <div className="space-y-1">
           <Link
             href={listHref}
-            className="inline-flex items-center text-sm text-[#5B6472] hover:text-[#2F4BC0] mb-1"
+            className="inline-flex items-center text-sm text-ink-muted hover:text-primary mb-1"
           >
             <ArrowLeft className="h-4 w-4 mr-1" />
             Back to {partyTypeForm.label}
           </Link>
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl font-semibold text-[#1B1F27] tracking-tight">
+            <h1 className="text-2xl font-semibold text-ink tracking-tight">
               {party.displayName}
             </h1>
             {party.archived ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#F6F7F9] border border-[#E2E5EA] px-2.5 py-0.5 text-xs font-medium text-[#5B6472]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-surface border border-subtle px-2.5 py-0.5 text-xs font-medium text-ink-muted">
                 <Archive className="h-3.5 w-3.5" />
                 Archived
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46] dark:text-emerald-400 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 Active
               </span>
@@ -312,7 +312,7 @@ export default function PartyDetailPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => void handleRefreshAfterConflict()}
-                className="min-h-[44px] h-11 shrink-0 bg-white text-[#1B1F27]"
+                className="min-h-[44px] h-11 shrink-0 bg-card text-ink"
               >
                 <RefreshCw className="h-4 w-4 mr-1.5" />
                 Refresh
@@ -323,9 +323,9 @@ export default function PartyDetailPage() {
       )}
 
       {editing ? (
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4">
+        <div className="bg-card rounded-lg border border-subtle p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-[#1B1F27]">Edit details</h2>
+            <h2 className="text-lg font-semibold text-ink">Edit details</h2>
             <Button
               type="button"
               variant="ghost"
@@ -353,7 +353,7 @@ export default function PartyDetailPage() {
                   variant="outline"
                   size="sm"
                   onClick={() => void handleRefreshAfterConflict()}
-                  className="min-h-[44px] h-11 shrink-0 bg-white text-[#1B1F27]"
+                  className="min-h-[44px] h-11 shrink-0 bg-card text-ink"
                 >
                   <RefreshCw className="h-4 w-4 mr-1.5" />
                   Refresh
@@ -375,7 +375,7 @@ export default function PartyDetailPage() {
           />
         </div>
       ) : (
-        <div className="bg-white rounded-lg border border-[#E2E5EA] divide-y divide-[#E2E5EA]">
+        <div className="bg-card rounded-lg border border-subtle divide-y divide-subtle">
           {allFields.map((field) => {
             const id = field.id ?? "";
             const val = party.data?.[id];
@@ -385,15 +385,15 @@ export default function PartyDetailPage() {
                 key={id}
                 className="px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1"
               >
-                <dt className="text-sm font-medium text-[#5B6472]">
+                <dt className="text-sm font-medium text-ink-muted">
                   {field.label || id}
                   {isArchivedField && (
-                    <span className="ml-2 text-xs font-normal text-[#5B6472]">
+                    <span className="ml-2 text-xs font-normal text-ink-muted">
                       (Read-only)
                     </span>
                   )}
                 </dt>
-                <dd className="text-sm text-[#1B1F27] tabular-nums">
+                <dd className="text-sm text-ink tabular-nums">
                   {formatPartyFieldValue(val, field, forms.currency)}
                 </dd>
               </div>
@@ -420,23 +420,23 @@ export default function PartyDetailPage() {
         checklists={forms.checklists}
       />
 
-      <section className="bg-white rounded-lg border border-[#E2E5EA] p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <section className="bg-card rounded-lg border border-subtle p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold text-[#1B1F27]">Reminders</h2>
+            <h2 className="text-lg font-semibold text-ink">Reminders</h2>
             {party.remindersPaused ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#F6F7F9] border border-[#E2E5EA] px-2.5 py-0.5 text-xs font-medium text-[#5B6472]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-surface border border-subtle px-2.5 py-0.5 text-xs font-medium text-ink-muted">
                 <BellOff className="h-3.5 w-3.5" />
                 Paused
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46] dark:text-emerald-400 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300">
                 <Bell className="h-3.5 w-3.5" />
                 Active
               </span>
             )}
           </div>
-          <p className="text-sm text-[#5B6472]">
+          <p className="text-sm text-ink-muted">
             {party.remindersPaused
               ? "Reminders are paused for this person."
               : "Reminders will be sent according to app rules."}

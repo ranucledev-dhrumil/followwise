@@ -117,7 +117,7 @@ export function PartyDocumentsSection({
   if (error || !requests) {
     return (
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-[#1B1F27]">Documents</h2>
+        <h2 className="text-lg font-semibold text-ink">Documents</h2>
         <ErrorState
           message={error || "Something went wrong. Please try again."}
           onRetry={handleRetry}
@@ -128,10 +128,10 @@ export function PartyDocumentsSection({
 
   return (
     <section className="space-y-4 pt-2">
-      <h2 className="text-lg font-semibold text-[#1B1F27]">Documents</h2>
+      <h2 className="text-lg font-semibold text-ink">Documents</h2>
 
       {matchingChecklists.length > 0 && (
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-4 space-y-3">
+        <div className="bg-card rounded-lg border border-subtle p-4 space-y-3">
           {assignError && (
             <Alert variant="destructive" role="alert">
               <AlertDescription>{assignError}</AlertDescription>
@@ -144,7 +144,7 @@ export function PartyDocumentsSection({
             <div className="flex-1 space-y-1.5">
               <label
                 htmlFor="assign-checklist-select"
-                className="text-sm font-medium text-[#1B1F27]"
+                className="text-sm font-medium text-ink"
               >
                 Assign checklist
               </label>
@@ -154,7 +154,7 @@ export function PartyDocumentsSection({
                 value={selectedChecklist || matchingChecklists[0]?.id || ""}
                 disabled={assigning}
                 onChange={(e) => setSelectedChecklist(e.target.value)}
-                className="w-full min-h-[44px] h-11 rounded-md border border-[#E2E5EA] bg-white px-3 text-sm text-[#1B1F27]"
+                className="w-full min-h-[44px] h-11 rounded-md border border-subtle bg-card px-3 text-sm text-ink"
               >
                 {matchingChecklists.map((cl) => (
                   <option key={cl.id} value={cl.id ?? ""}>
@@ -166,14 +166,14 @@ export function PartyDocumentsSection({
             <Button
               type="submit"
               disabled={assigning}
-              className="min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+              className="min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
             >
               {assigning ? "Assigning..." : "Assign"}
             </Button>
           </form>
 
           {assignResult && (
-            <p className="text-sm text-[#5B6472]" role="status">
+            <p className="text-sm text-ink-muted" role="status">
               Assigned: {assignResult.created.length} created ·{" "}
               {assignResult.skippedExisting} already assigned
             </p>
@@ -187,7 +187,7 @@ export function PartyDocumentsSection({
           message="No document requests assigned yet."
         />
       ) : (
-        <div className="bg-white rounded-lg border border-[#E2E5EA] divide-y divide-[#E2E5EA]">
+        <div className="bg-card rounded-lg border border-subtle divide-y divide-subtle">
           {requests.map((req) => (
             <div
               key={req.id}
@@ -196,11 +196,11 @@ export function PartyDocumentsSection({
               <div className="space-y-0.5">
                 <Link
                   href={`/app/w/${workspaceId}/apps/${appId}/documents/${req.id}`}
-                  className="text-sm font-medium text-[#2F4BC0] hover:underline"
+                  className="text-sm font-medium text-primary hover:underline"
                 >
                   {req.label}
                 </Link>
-                <p className="text-xs text-[#5B6472]">
+                <p className="text-xs text-ink-muted">
                   {req.dueDate ? `Due ${formatDate(req.dueDate)}` : "No due date"}
                 </p>
               </div>

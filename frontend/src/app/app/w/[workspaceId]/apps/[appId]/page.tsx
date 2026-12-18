@@ -60,11 +60,11 @@ class WidgetErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-5">
-          <h2 className="text-sm font-semibold text-[#1B1F27]">
+        <div className="bg-card rounded-xl border border-subtle p-5">
+          <h2 className="text-sm font-semibold text-ink">
             {this.props.label}
           </h2>
-          <p className="text-sm text-[#5B6472] mt-2">Widget unavailable</p>
+          <p className="text-sm text-ink-muted mt-2">Widget unavailable</p>
         </div>
       );
     }
@@ -75,9 +75,9 @@ class WidgetErrorBoundary extends Component<
 function WidgetCard({ widget }: { widget: WidgetResult }) {
   if (widget.status === "UNAVAILABLE") {
     return (
-      <div className="bg-white rounded-lg border border-[#E2E5EA] p-5">
-        <h2 className="text-sm font-semibold text-[#1B1F27]">{widget.label}</h2>
-        <p className="text-sm text-[#5B6472] mt-2">
+      <div className="bg-card rounded-xl border border-subtle p-5">
+        <h2 className="text-sm font-semibold text-ink">{widget.label}</h2>
+        <p className="text-sm text-ink-muted mt-2">
           Unavailable: {widget.reason || "No data available"}
         </p>
       </div>
@@ -91,9 +91,9 @@ function WidgetCard({ widget }: { widget: WidgetResult }) {
     case "count_overdue_docs": {
       const count = Number(data.count ?? 0);
       return (
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-5">
-          <h2 className="text-sm font-medium text-[#5B6472]">{widget.label}</h2>
-          <p className="text-3xl font-bold text-[#1B1F27] mt-2">{count}</p>
+        <div className="bg-card rounded-xl border border-subtle p-5">
+          <h2 className="text-sm font-medium text-ink-muted">{widget.label}</h2>
+          <p className="text-3xl font-semibold text-ink tabular-nums mt-2">{count}</p>
         </div>
       );
     }
@@ -104,9 +104,9 @@ function WidgetCard({ widget }: { widget: WidgetResult }) {
       const cents = Number(data.cents ?? 0);
       const currency = String(data.currency ?? "USD");
       return (
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-5">
-          <h2 className="text-sm font-medium text-[#5B6472]">{widget.label}</h2>
-          <p className="text-3xl font-bold text-[#1B1F27] mt-2">
+        <div className="bg-card rounded-xl border border-subtle p-5">
+          <h2 className="text-sm font-medium text-ink-muted">{widget.label}</h2>
+          <p className="text-3xl font-semibold text-ink tabular-nums mt-2">
             {formatMoney(cents, currency)}
           </p>
         </div>
@@ -119,28 +119,28 @@ function WidgetCard({ widget }: { widget: WidgetResult }) {
         : [];
       const totalCount = Number(data.totalCount ?? items.length);
       return (
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-5 space-y-3 md:col-span-2">
+        <div className="bg-card rounded-xl border border-subtle p-5 space-y-3 md:col-span-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[#1B1F27]">
+            <h2 className="text-sm font-semibold text-ink">
               {widget.label}
             </h2>
-            <span className="text-xs text-[#5B6472]">
+            <span className="text-xs text-ink-muted">
               Showing {items.length} of {totalCount}
             </span>
           </div>
           {items.length === 0 ? (
-            <p className="text-sm text-[#5B6472]">No items.</p>
+            <p className="text-sm text-ink-muted">No items.</p>
           ) : (
-            <ul className="divide-y divide-[#E2E5EA]">
+            <ul className="divide-y divide-subtle">
               {items.map((item, idx) => (
                 <li
                   key={String(item.partyId ?? idx)}
-                  className="py-2 flex items-center justify-between gap-4 text-sm"
+                  className="py-2.5 flex items-center justify-between gap-4 text-sm tabular-nums"
                 >
-                  <span className="font-medium text-[#1B1F27]">
+                  <span className="font-medium text-ink">
                     {String(item.displayName ?? "")}
                   </span>
-                  <span className="text-[#5B6472]">
+                  <span className="text-ink-muted">
                     {formatMoney(Number(item.overdueCents ?? 0), "USD")} ·{" "}
                     {item.oldestDueDate
                       ? formatDate(String(item.oldestDueDate))
@@ -161,28 +161,28 @@ function WidgetCard({ widget }: { widget: WidgetResult }) {
         : [];
       const totalCount = Number(data.totalCount ?? items.length);
       return (
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-5 space-y-3 md:col-span-2">
+        <div className="bg-card rounded-xl border border-subtle p-5 space-y-3 md:col-span-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[#1B1F27]">
+            <h2 className="text-sm font-semibold text-ink">
               {widget.label}
             </h2>
-            <span className="text-xs text-[#5B6472]">
+            <span className="text-xs text-ink-muted">
               Showing {items.length} of {totalCount}
             </span>
           </div>
           {items.length === 0 ? (
-            <p className="text-sm text-[#5B6472]">No items.</p>
+            <p className="text-sm text-ink-muted">No items.</p>
           ) : (
-            <ul className="divide-y divide-[#E2E5EA]">
+            <ul className="divide-y divide-subtle">
               {items.map((item, idx) => (
                 <li
                   key={String(item.partyId ?? idx)}
-                  className="py-2 flex items-center justify-between gap-4 text-sm"
+                  className="py-2.5 flex items-center justify-between gap-4 text-sm tabular-nums"
                 >
-                  <span className="font-medium text-[#1B1F27]">
+                  <span className="font-medium text-ink">
                     {String(item.displayName ?? "")}
                   </span>
-                  <span className="text-[#5B6472]">
+                  <span className="text-ink-muted">
                     {item.date ? formatDate(String(item.date)) : "—"} ·{" "}
                     {Number(item.daysLeft ?? 0)} days left
                   </span>
@@ -200,28 +200,28 @@ function WidgetCard({ widget }: { widget: WidgetResult }) {
         : [];
       const totalCount = Number(data.totalCount ?? items.length);
       return (
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-5 space-y-3 md:col-span-2">
+        <div className="bg-card rounded-xl border border-subtle p-5 space-y-3 md:col-span-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[#1B1F27]">
+            <h2 className="text-sm font-semibold text-ink">
               {widget.label}
             </h2>
-            <span className="text-xs text-[#5B6472]">
+            <span className="text-xs text-ink-muted">
               Showing {items.length} of {totalCount}
             </span>
           </div>
           {items.length === 0 ? (
-            <p className="text-sm text-[#5B6472]">No items.</p>
+            <p className="text-sm text-ink-muted">No items.</p>
           ) : (
-            <ul className="divide-y divide-[#E2E5EA]">
+            <ul className="divide-y divide-subtle">
               {items.map((item, idx) => (
                 <li
                   key={String(item.partyId ?? idx)}
-                  className="py-2 flex items-center justify-between gap-4 text-sm"
+                  className="py-2.5 flex items-center justify-between gap-4 text-sm tabular-nums"
                 >
-                  <span className="font-medium text-[#1B1F27]">
+                  <span className="font-medium text-ink">
                     {String(item.displayName ?? "")}
                   </span>
-                  <span className="text-[#5B6472]">
+                  <span className="text-ink-muted">
                     {Number(item.missingCount ?? 0)} missing ·{" "}
                     {item.oldestDueDate
                       ? formatDate(String(item.oldestDueDate))
@@ -241,28 +241,28 @@ function WidgetCard({ widget }: { widget: WidgetResult }) {
         : [];
       const totalCount = Number(data.totalCount ?? items.length);
       return (
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-5 space-y-3 md:col-span-2">
+        <div className="bg-card rounded-xl border border-subtle p-5 space-y-3 md:col-span-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[#1B1F27]">
+            <h2 className="text-sm font-semibold text-ink">
               {widget.label}
             </h2>
-            <span className="text-xs text-[#5B6472]">
+            <span className="text-xs text-ink-muted">
               Showing {items.length} of {totalCount}
             </span>
           </div>
           {items.length === 0 ? (
-            <p className="text-sm text-[#5B6472]">No items.</p>
+            <p className="text-sm text-ink-muted">No items.</p>
           ) : (
-            <ul className="divide-y divide-[#E2E5EA]">
+            <ul className="divide-y divide-subtle">
               {items.map((item, idx) => (
                 <li
                   key={String(item.requestId ?? idx)}
-                  className="py-2 flex items-center justify-between gap-4 text-sm"
+                  className="py-2.5 flex items-center justify-between gap-4 text-sm tabular-nums"
                 >
-                  <span className="font-medium text-[#1B1F27]">
+                  <span className="font-medium text-ink">
                     {String(item.displayName ?? "")} — {String(item.label ?? "")}
                   </span>
-                  <span className="text-[#5B6472]">
+                  <span className="text-ink-muted">
                     {item.expiresOn ? formatDate(String(item.expiresOn)) : "—"} ·{" "}
                     {Number(item.daysLeft ?? 0)} days left
                   </span>
@@ -281,28 +281,28 @@ function WidgetCard({ widget }: { widget: WidgetResult }) {
       const totalCount = Number(data.totalCount ?? items.length);
       const overallPct = Number(data.overallPct ?? 0);
       return (
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-5 space-y-3 md:col-span-2">
+        <div className="bg-card rounded-xl border border-subtle p-5 space-y-3 md:col-span-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[#1B1F27]">
+            <h2 className="text-sm font-semibold text-ink">
               {widget.label} ({overallPct}%)
             </h2>
-            <span className="text-xs text-[#5B6472]">
+            <span className="text-xs text-ink-muted">
               Showing {items.length} of {totalCount}
             </span>
           </div>
           {items.length === 0 ? (
-            <p className="text-sm text-[#5B6472]">No items.</p>
+            <p className="text-sm text-ink-muted">No items.</p>
           ) : (
-            <ul className="divide-y divide-[#E2E5EA]">
+            <ul className="divide-y divide-subtle">
               {items.map((item, idx) => (
                 <li
                   key={String(item.partyId ?? idx)}
-                  className="py-2 flex items-center justify-between gap-4 text-sm"
+                  className="py-2.5 flex items-center justify-between gap-4 text-sm tabular-nums"
                 >
-                  <span className="font-medium text-[#1B1F27]">
+                  <span className="font-medium text-ink">
                     {String(item.displayName ?? "")}
                   </span>
-                  <span className="text-[#5B6472]">
+                  <span className="text-ink-muted">
                     {Number(item.pct ?? 0)}% ({Number(item.approvedCount ?? 0)} of{" "}
                     {Number(item.requiredCount ?? 0)})
                   </span>
@@ -316,11 +316,11 @@ function WidgetCard({ widget }: { widget: WidgetResult }) {
 
     default:
       return (
-        <div className="bg-white rounded-lg border border-[#E2E5EA] p-5">
-          <h2 className="text-sm font-semibold text-[#1B1F27]">
+        <div className="bg-card rounded-xl border border-subtle p-5">
+          <h2 className="text-sm font-semibold text-ink">
             {widget.label}
           </h2>
-          <p className="text-sm text-[#5B6472] mt-2">Widget unavailable</p>
+          <p className="text-sm text-ink-muted mt-2">Widget unavailable</p>
         </div>
       );
   }
@@ -411,21 +411,21 @@ export default function AppDashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#1B1F27] tracking-tight">
+          <h1 className="text-2xl font-bold text-ink tracking-tight">
             Dashboard
           </h1>
-          <p className="text-xs text-[#5B6472] mt-1">
+          <p className="text-xs text-ink-muted mt-1">
             Updated: {formatGeneratedAt(dashboard.generatedAt)}
           </p>
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-[#5B6472]">
+        <label className="flex items-center gap-2 text-sm text-ink-muted">
           <span>Month</span>
           <select
             aria-label="Month selector"
             value={dashboard.month}
             onChange={(e) => handleMonthChange(e.target.value)}
-            className="h-10 rounded-md border border-[#E2E5EA] bg-white px-3 text-sm text-[#1B1F27]"
+            className="h-10 rounded-md border border-subtle bg-card px-3 text-sm text-ink"
           >
             {monthOptions.map((m) => (
               <option key={m} value={m}>

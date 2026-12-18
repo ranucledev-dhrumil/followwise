@@ -2,6 +2,7 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import PortalHomePage from "../../portal/page";
+import { ThemeProvider } from "@/components/shared/ThemeProvider";
 import * as api from "@/lib/api";
 
 const mockPush = vi.fn();
@@ -46,5 +47,38 @@ describe("PortalHomePage", () => {
       expect(logoutSpy).toHaveBeenCalledTimes(1);
       expect(mockPush).toHaveBeenCalledWith("/login");
     });
+  });
+
+  it("portalShowsAppIconAndThemeToggle", async () => {
+    window.localStorage.clear();
+    document.documentElement.classList.remove("dark");
+
+    vi.spyOn(api, "listPortalParties").mockResolvedValue([
+      {
+        partyId: "p1",
+        workspaceId: "w1",
+        appId: "a1",
+        appName: "Oak Street Rentals",
+        appIcon: "building",
+        partyType: "tenant",
+        displayName: "Alice Tenant",
+        currency: "USD",
+      },
+    ]);
+
+    render(
+      <ThemeProvider>
+        <PortalHomePage />
+      </ThemeProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Alice Tenant")).toBeInTheDocument();
+    });
+
+    const toggleBtn = screen.getByRole("button", { name: "Switch to dark mode" });
+    fireEvent.click(toggleBtn);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(window.localStorage.getItem("fw_theme")).toBe("dark");
   });
 });

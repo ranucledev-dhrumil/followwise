@@ -40,7 +40,7 @@ export function ChargeStatusBadge({ status }: { status: string }) {
   const norm = status.toUpperCase();
   if (norm === "PAID") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46]">
+      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-[#1E7A46] dark:text-emerald-400 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300">
         <CheckCircle2 className="h-3.5 w-3.5" />
         Paid
       </span>
@@ -48,7 +48,7 @@ export function ChargeStatusBadge({ status }: { status: string }) {
   }
   if (norm === "OVERDUE") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-xs font-medium text-[#B42318]">
+      <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-xs font-medium text-destructive dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-300">
         <AlertCircle className="h-3.5 w-3.5" />
         Overdue
       </span>
@@ -56,14 +56,14 @@ export function ChargeStatusBadge({ status }: { status: string }) {
   }
   if (norm === "REVERSED") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-[#F6F7F9] border border-[#E2E5EA] px-2.5 py-0.5 text-xs font-medium text-[#5B6472]">
+      <span className="inline-flex items-center gap-1 rounded-full bg-surface border border-subtle px-2.5 py-0.5 text-xs font-medium text-ink-muted">
         <RotateCcw className="h-3.5 w-3.5" />
         Reversed
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-xs font-medium text-[#2F4BC0]">
+    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 text-xs font-medium text-primary dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:text-indigo-300">
       <Clock className="h-3.5 w-3.5" />
       Open
     </span>
@@ -171,10 +171,10 @@ export default function ChargesListPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-[#1B1F27] tracking-tight">
+          <h1 className="text-2xl font-semibold text-ink tracking-tight">
             Charges
           </h1>
-          <p className="text-sm text-[#5B6472]">
+          <p className="text-sm text-ink-muted">
             {data.total} {data.total === 1 ? "charge" : "charges"}
           </p>
         </div>
@@ -194,7 +194,7 @@ export default function ChargesListPage() {
               type="button"
               disabled={generating}
               onClick={() => void handleGenerate(false)}
-              className="min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+              className="min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
             >
               <Play className="h-4 w-4 mr-1.5" />
               {generating ? "Generating..." : "Generate charges"}
@@ -211,15 +211,15 @@ export default function ChargesListPage() {
 
       {genResult && (
         <div
-          className="bg-white rounded-lg border border-[#E2E5EA] p-4 space-y-1"
+          className="bg-card rounded-lg border border-subtle p-4 space-y-1"
           role="status"
         >
-          <p className="text-sm font-medium text-[#1B1F27]">
+          <p className="text-sm font-medium text-ink">
             {genResult.dryRun
               ? "Dry run preview complete"
               : "Charge generation complete"}
           </p>
-          <p className="text-sm text-[#5B6472]">
+          <p className="text-sm text-ink-muted">
             Created: {genResult.created} · Skipped existing:{" "}
             {genResult.skippedExisting} · Skipped invalid:{" "}
             {genResult.skippedInvalid} · Skipped locked:{" "}
@@ -228,10 +228,10 @@ export default function ChargesListPage() {
         </div>
       )}
 
-      <div className="bg-white p-4 rounded-lg border border-[#E2E5EA] flex items-center gap-3">
+      <div className="bg-card p-4 rounded-lg border border-subtle flex items-center gap-3">
         <label
           htmlFor="charge-status-filter"
-          className="text-sm font-medium text-[#1B1F27]"
+          className="text-sm font-medium text-ink"
         >
           Status
         </label>
@@ -243,7 +243,7 @@ export default function ChargesListPage() {
             setPage(0);
             setStatus(e.target.value);
           }}
-          className="min-h-[44px] h-11 rounded-md border border-[#E2E5EA] bg-white px-3 text-sm text-[#1B1F27]"
+          className="min-h-[44px] h-11 rounded-md border border-subtle bg-card px-3 text-sm text-ink"
         >
           {STATUS_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -260,45 +260,45 @@ export default function ChargesListPage() {
         />
       ) : (
         <>
-          <div className="hidden md:block bg-white rounded-lg border border-[#E2E5EA] overflow-hidden">
+          <div className="hidden md:block bg-card rounded-lg border border-subtle overflow-hidden">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#F6F7F9] border-b border-[#E2E5EA]">
-                  <th className="px-4 py-3 text-xs font-semibold text-[#5B6472] uppercase tracking-wider">
+                <tr className="bg-surface border-b border-subtle">
+                  <th className="px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wider">
                     Charge
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold text-[#5B6472] uppercase tracking-wider">
+                  <th className="px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wider">
                     Due date
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold text-[#5B6472] uppercase tracking-wider">
+                  <th className="px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wider">
                     Amount
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold text-[#5B6472] uppercase tracking-wider">
+                  <th className="px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wider">
                     Outstanding
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold text-[#5B6472] uppercase tracking-wider">
+                  <th className="px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wider">
                     Status
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E5EA]">
+              <tbody className="divide-y divide-subtle">
                 {data.items.map((charge) => (
-                  <tr key={charge.id} className="hover:bg-[#F6F7F9]/60">
+                  <tr key={charge.id} className="hover:bg-surface/60">
                     <td className="px-4 py-3 text-sm">
                       <Link
                         href={`/app/w/${workspaceId}/apps/${appId}/charges/${charge.id}`}
-                        className="font-medium text-[#2F4BC0] hover:underline"
+                        className="font-medium text-primary hover:underline"
                       >
                         {charge.label}
                       </Link>
                     </td>
-                    <td className="px-4 py-3 text-sm text-[#1B1F27] tabular-nums">
+                    <td className="px-4 py-3 text-sm text-ink tabular-nums">
                       {charge.dueDate ? formatDate(charge.dueDate) : "—"}
                     </td>
-                    <td className="px-4 py-3 text-sm text-[#1B1F27] tabular-nums">
+                    <td className="px-4 py-3 text-sm text-ink tabular-nums">
                       {formatMoney(charge.amountCents, charge.currency)}
                     </td>
-                    <td className="px-4 py-3 text-sm text-[#1B1F27] tabular-nums">
+                    <td className="px-4 py-3 text-sm text-ink tabular-nums">
                       {formatMoney(charge.outstandingCents, charge.currency)}
                     </td>
                     <td className="px-4 py-3 text-sm">
@@ -315,19 +315,19 @@ export default function ChargesListPage() {
               <Link
                 key={charge.id}
                 href={`/app/w/${workspaceId}/apps/${appId}/charges/${charge.id}`}
-                className="block bg-white rounded-lg border border-[#E2E5EA] p-4 space-y-2"
+                className="block bg-card rounded-lg border border-subtle p-4 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium text-[#2F4BC0]">
+                  <span className="font-medium text-primary">
                     {charge.label}
                   </span>
                   <ChargeStatusBadge status={charge.status} />
                 </div>
-                <div className="flex justify-between text-sm text-[#5B6472]">
+                <div className="flex justify-between text-sm text-ink-muted">
                   <span>
                     Due {charge.dueDate ? formatDate(charge.dueDate) : "—"}
                   </span>
-                  <span className="text-[#1B1F27] tabular-nums">
+                  <span className="text-ink tabular-nums">
                     {formatMoney(charge.outstandingCents, charge.currency)} /{" "}
                     {formatMoney(charge.amountCents, charge.currency)}
                   </span>
@@ -347,7 +347,7 @@ export default function ChargesListPage() {
               >
                 Previous
               </Button>
-              <span className="text-sm text-[#5B6472]">
+              <span className="text-sm text-ink-muted">
                 Page {page + 1} of {totalPages}
               </span>
               <Button
