@@ -10,6 +10,7 @@ public record AppResponse(
         UUID workspaceId,
         String name,
         String templateKey,
+        String appIcon,
         int currentVersion,
         Instant createdAt,
         Instant updatedAt,

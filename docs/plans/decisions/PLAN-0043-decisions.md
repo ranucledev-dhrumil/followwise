@@ -1,0 +1,5 @@
+# PLAN-0043 Decisions
+
+| ID | Decision | Rationale |
+|---|---|---|
+| D-132 | App icons (`appIcon`), Modern Indigo accent, and Dark Mode: add optional `icon` (`"building"` \| `"file-text"` \| `"graduation-cap"` \| `"users"` \| `"briefcase"` \| `"wallet"` \| `"calendar"` \| `"sparkles"` \| `"folder"` \| `"shield"`) to `app-definition-v1.schema.json`, allow `icon` edits in `TransitionValidator`, accept optional `icon` in `POST /api/workspaces/{wid}/apps` (injecting into the created definition) and `POST /api/workspaces/{wid}/apps/custom`, instruct `AiHttpSupport` to pick a fitting `icon`, and expose `appIcon` on `AppSummaryResponse`, `AppResponse`, `FormsResponse`, and `PortalPartyItem` (defaulting by `templateKey` when omitted). Also updates `docs/DESIGN.md` to adopt Modern Indigo (`#4F46E5` light / `#6366F1` dark), full Light/Dark mode (OS preference default + `localStorage` toggle), and a collapsible desktop sidebar. | Lets every app display a domain-appropriate icon in the top-left header, app list, and portal with zero DB migration, while elevating the UI to a modern Sentry/Linear-inspired light+dark system. |

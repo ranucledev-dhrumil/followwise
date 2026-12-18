@@ -3188,6 +3188,9 @@
       "AppResponse" : {
         "type" : "object",
         "properties" : {
+          "appIcon" : {
+            "type" : "string"
+          },
           "archivedAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -3229,6 +3232,9 @@
       "AppSummaryResponse" : {
         "type" : "object",
         "properties" : {
+          "appIcon" : {
+            "type" : "string"
+          },
           "archivedAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -3949,6 +3955,9 @@
       "FormsResponse" : {
         "type" : "object",
         "properties" : {
+          "appIcon" : {
+            "type" : "string"
+          },
           "appName" : {
             "type" : "string"
           },
@@ -4542,6 +4551,9 @@
       "PortalPartyItem" : {
         "type" : "object",
         "properties" : {
+          "appIcon" : {
+            "type" : "string"
+          },
           "appId" : {
             "type" : "string",
             "format" : "uuid"

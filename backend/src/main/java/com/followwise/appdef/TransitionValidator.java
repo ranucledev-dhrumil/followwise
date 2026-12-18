@@ -11,6 +11,10 @@ import java.util.*;
 public class TransitionValidator {
 
     private static final int MAX_ERRORS = 20;
+    private static final Set<String> ALLOWED_ICONS = Set.of(
+            "building", "file-text", "graduation-cap", "users", "briefcase",
+            "wallet", "calendar", "sparkles", "folder", "shield"
+    );
     private final JsonMapper jsonMapper;
 
     public TransitionValidator() {
@@ -41,6 +45,7 @@ public class TransitionValidator {
 
         validateCurrency(oldDef, newDef, errors);
         validateLedgerMode(newDef, errors);
+        validateIcon(newDef, errors);
         validateTimezone(newDef, errors);
         validatePartyTypes(oldDef, newDef, errors);
         validateRecordTypes(oldDef, newDef, errors);
@@ -70,6 +75,15 @@ public class TransitionValidator {
             String mode = newDef.get("ledgerMode").asText("");
             if (!"charges".equals(mode) && !"payroll".equals(mode) && !"hidden".equals(mode)) {
                 errors.add(new ValidationError("/ledgerMode", "value not allowed"));
+            }
+        }
+    }
+
+    private void validateIcon(JsonNode newDef, List<ValidationError> errors) {
+        if (newDef.has("icon") && !newDef.get("icon").isNull()) {
+            String icon = newDef.get("icon").asText("");
+            if (!ALLOWED_ICONS.contains(icon)) {
+                errors.add(new ValidationError("/icon", "value not allowed"));
             }
         }
     }

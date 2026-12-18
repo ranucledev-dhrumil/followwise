@@ -1051,4 +1051,77 @@ class AppApiTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.definitionVersion").value(1))
                 .andExpect(jsonPath("$.widgets", hasSize(5)));
     }
+
+    @Test
+    void createAppWithCustomIconExposesAppIconInResponsesAndForms() throws Exception {
+        // 1. Invalid icon on create -> 422
+        mockMvc.perform(post("/api/workspaces/" + workspace1Id + "/apps")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"templateKey\":\"rental-property-manager\",\"name\":\"Bad Icon\",\"icon\":\"rocket\"}"))
+                .andExpect(status().isUnprocessableEntity());
+
+        // 2. Custom icon on create -> exposed in create, list, get, forms
+        String createdRes = mockMvc.perform(post("/api/workspaces/" + workspace1Id + "/apps")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"templateKey\":\"rental-property-manager\",\"name\":\"Wallet Rentals\",\"icon\":\"wallet\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.appIcon").value("wallet"))
+                .andExpect(jsonPath("$.definition.icon").value("wallet"))
+                .andReturn().getResponse().getContentAsString();
+
+        var createdNode = appPayloadParser.getJsonMapper().readTree(createdRes);
+        String appId = createdNode.get("id").asText();
+
+        mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps")
+                        .header("Authorization", "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id=='" + appId + "')].appIcon", hasItem("wallet")));
+
+        mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps/" + appId)
+                        .header("Authorization", "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.appIcon").value("wallet"));
+
+        mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps/" + appId + "/forms")
+                        .header("Authorization", "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.appIcon").value("wallet"));
+
+        // 3. Omitted icon falls back to templateKey default
+        String tutorRes = mockMvc.perform(post("/api/workspaces/" + workspace1Id + "/apps")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"templateKey\":\"tutor-class-manager\",\"name\":\"Default Icon Studio\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.appIcon").value("graduation-cap"))
+                .andReturn().getResponse().getContentAsString();
+
+        String tutorAppId = appPayloadParser.getJsonMapper().readTree(tutorRes).get("id").asText();
+
+        mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps")
+                        .header("Authorization", "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id=='" + tutorAppId + "')].appIcon", hasItem("graduation-cap")));
+
+        mockMvc.perform(get("/api/workspaces/" + workspace1Id + "/apps/" + tutorAppId + "/forms")
+                        .header("Authorization", "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.appIcon").value("graduation-cap"));
+
+        // 4. Updating icon via PUT .../definition updates appIcon
+        var updatedDef = (tools.jackson.databind.node.ObjectNode) createdNode.get("definition").deepCopy();
+        updatedDef.put("icon", "sparkles");
+        String putBody = appPayloadParser.getJsonMapper().writeValueAsString(
+                java.util.Map.of("expectedVersion", 1, "definition", updatedDef)
+        );
+        mockMvc.perform(put("/api/workspaces/" + workspace1Id + "/apps/" + appId + "/definition")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(putBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.appIcon").value("sparkles"))
+                .andExpect(jsonPath("$.definition.icon").value("sparkles"));
+    }
 }

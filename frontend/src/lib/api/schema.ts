@@ -1155,6 +1155,7 @@ export interface components {
             updatedAt?: string;
         };
         AppResponse: {
+            appIcon?: string;
             /** Format: date-time */
             archivedAt?: string;
             /** Format: date-time */
@@ -1173,6 +1174,7 @@ export interface components {
             workspaceId?: string;
         };
         AppSummaryResponse: {
+            appIcon?: string;
             /** Format: date-time */
             archivedAt?: string;
             /** Format: date-time */
@@ -1477,6 +1479,7 @@ export interface components {
             email?: string;
         };
         FormsResponse: {
+            appIcon?: string;
             appName?: string;
             chargeSchedules?: components["schemas"]["ChargeScheduleForm"][];
             checklists?: components["schemas"]["ChecklistForm"][];
@@ -1704,6 +1707,7 @@ export interface components {
             inviteId?: string;
         };
         PortalPartyItem: {
+            appIcon?: string;
             /** Format: uuid */
             appId?: string;
             appName?: string;

@@ -12,7 +12,8 @@ public record FormsResponse(
         List<RecordTypeForm> recordTypes,
         List<ChecklistForm> checklists,
         List<ChargeScheduleForm> chargeSchedules,
-        String ledgerMode
+        String ledgerMode,
+        String appIcon
 ) {
     public record PartyTypeForm(
             String id,

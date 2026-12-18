@@ -19,6 +19,8 @@ public class PortalStore {
             UUID workspaceId,
             UUID appId,
             String appName,
+            String templateKey,
+            String appIcon,
             String partyType,
             String displayName,
             Instant partyArchivedAt,
@@ -36,10 +38,12 @@ public class PortalStore {
     public List<PortalPartyRow> findPortalPartiesByUserId(UUID userId) {
         return jdbcClient.sql("""
                 SELECT p.id AS party_id, p.workspace_id, p.app_id, a.name AS app_name,
+                       a.template_key, v.definition->>'icon' AS app_icon,
                        p.party_type, p.display_name, p.archived_at AS party_archived_at,
                        a.archived_at AS app_archived_at
                 FROM parties p
                 JOIN apps a ON a.id = p.app_id AND a.workspace_id = p.workspace_id
+                LEFT JOIN app_definition_versions v ON v.app_id = a.id AND v.version = a.current_version
                 WHERE p.portal_user_id = :uid
                   AND p.archived_at IS NULL
                   AND a.archived_at IS NULL
@@ -51,6 +55,8 @@ public class PortalStore {
                         rs.getObject("workspace_id", UUID.class),
                         rs.getObject("app_id", UUID.class),
                         rs.getString("app_name"),
+                        rs.getString("template_key"),
+                        rs.getString("app_icon"),
                         rs.getString("party_type"),
                         rs.getString("display_name"),
                         toInstant(rs.getTimestamp("party_archived_at")),
@@ -62,10 +68,12 @@ public class PortalStore {
     public Optional<PortalPartyRow> findPortalPartyByIdAndUserId(UUID partyId, UUID userId) {
         return jdbcClient.sql("""
                 SELECT p.id AS party_id, p.workspace_id, p.app_id, a.name AS app_name,
+                       a.template_key, v.definition->>'icon' AS app_icon,
                        p.party_type, p.display_name, p.archived_at AS party_archived_at,
                        a.archived_at AS app_archived_at
                 FROM parties p
                 JOIN apps a ON a.id = p.app_id AND a.workspace_id = p.workspace_id
+                LEFT JOIN app_definition_versions v ON v.app_id = a.id AND v.version = a.current_version
                 WHERE p.id = :pid
                   AND p.portal_user_id = :uid
                 """)
@@ -76,6 +84,8 @@ public class PortalStore {
                         rs.getObject("workspace_id", UUID.class),
                         rs.getObject("app_id", UUID.class),
                         rs.getString("app_name"),
+                        rs.getString("template_key"),
+                        rs.getString("app_icon"),
                         rs.getString("party_type"),
                         rs.getString("display_name"),
                         toInstant(rs.getTimestamp("party_archived_at")),
