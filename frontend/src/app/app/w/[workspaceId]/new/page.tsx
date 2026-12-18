@@ -199,7 +199,7 @@ export default function NewAppPage() {
         <ErrorState title="Not found" message="Not found." />
         <Link
           href="/app"
-          className="inline-flex items-center text-sm font-medium text-[#2F4BC0] hover:underline"
+          className="inline-flex items-center text-sm font-medium text-primary hover:underline"
         >
           Back to workspaces
         </Link>
@@ -224,7 +224,7 @@ export default function NewAppPage() {
         />
         <Link
           href={`/app/w/${workspaceId}`}
-          className="inline-flex items-center text-sm font-medium text-[#2F4BC0] hover:underline"
+          className="inline-flex items-center text-sm font-medium text-primary hover:underline"
         >
           Back to apps
         </Link>
@@ -399,7 +399,7 @@ export default function NewAppPage() {
                   <div>
                     <Link
                       href={`/app/w/${workspaceId}`}
-                      className="font-medium underline text-[#2F4BC0]"
+                      className="font-medium underline text-primary"
                     >
                       Upgrade to Pro on workspace billing
                     </Link>

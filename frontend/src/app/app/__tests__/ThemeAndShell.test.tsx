@@ -1,4 +1,6 @@
 import React from "react";
+import fs from "node:fs";
+import path from "node:path";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
@@ -98,5 +100,50 @@ describe("ThemeAndShell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
     expect(window.localStorage.getItem("fw_sidebar_collapsed")).toBe("false");
     expect(consoleErrorSpy).not.toHaveBeenCalled();
+  });
+
+  it("noHardcodedLightOnlySurfacesInAppAndComponents", () => {
+    const rootDir = path.resolve(__dirname, "../../..");
+    const dirsToScan = [
+      path.join(rootDir, "app"),
+      path.join(rootDir, "components"),
+    ];
+    const forbidden = [
+      "bg-white",
+      "bg-[#F6F7F9]",
+      "text-[#1B1F27]",
+      "text-[#5B6472]",
+      "border-[#E2E5EA]",
+      "bg-[#E2E5EA]",
+    ];
+
+    const collectTsx = (dir: string): string[] => {
+      const entries = fs.readdirSync(dir, { withFileTypes: true });
+      const results: string[] = [];
+      for (const entry of entries) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          if (entry.name === "__tests__") continue;
+          results.push(...collectTsx(full));
+        } else if (entry.isFile() && entry.name.endsWith(".tsx")) {
+          results.push(full);
+        }
+      }
+      return results;
+    };
+
+    const violations: string[] = [];
+    for (const dir of dirsToScan) {
+      for (const file of collectTsx(dir)) {
+        const content = fs.readFileSync(file, "utf8");
+        for (const token of forbidden) {
+          if (content.includes(token)) {
+            violations.push(`${path.relative(rootDir, file)}: ${token}`);
+          }
+        }
+      }
+    }
+
+    expect(violations).toEqual([]);
   });
 });

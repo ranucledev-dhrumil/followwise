@@ -57,10 +57,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F6F7F9]">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-surface">
         <div className="text-center space-y-3">
-          <Loader2 className="h-8 w-8 text-[#2F4BC0] animate-spin mx-auto" />
-          <p className="text-sm font-medium text-[#1B1F27]">Loading FollowWise...</p>
+          <Loader2 className="h-8 w-8 text-primary animate-spin mx-auto" />
+          <p className="text-sm font-medium text-ink">Loading FollowWise...</p>
         </div>
       </div>
     );

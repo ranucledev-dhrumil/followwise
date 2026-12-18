@@ -185,7 +185,7 @@ export function AiInterviewPanel({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4">
+      <div className="bg-card rounded-lg border border-subtle p-6 space-y-4">
         <div className="space-y-2">
           <Label htmlFor="ai-business-description">
             Describe your business
@@ -197,7 +197,7 @@ export function AiInterviewPanel({
             value={businessDescription}
             onChange={(e) => setBusinessDescription(e.target.value)}
             placeholder="e.g. I run a piano tutoring studio with 30 students, monthly tuition, and enrollment waivers."
-            className="w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-sm text-[#1B1F27] focus:outline-none focus:ring-2 focus:ring-[#2F4BC0]/30"
+            className="w-full rounded-md border border-subtle bg-card px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ring/30"
           />
         </div>
 
@@ -223,7 +223,7 @@ export function AiInterviewPanel({
           type="button"
           disabled={generating || creating}
           onClick={() => void runInterview(false)}
-          className="min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+          className="min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
         >
           <Sparkles className="h-4 w-4 mr-1.5" />
           {generating ? "Generating preview..." : "Generate preview"}
@@ -244,61 +244,61 @@ export function AiInterviewPanel({
 
           <section
             aria-label="Proposed app structure"
-            className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4"
+            className="bg-card rounded-lg border border-subtle p-6 space-y-4"
           >
-            <h2 className="text-base font-semibold text-[#1B1F27]">
+            <h2 className="text-base font-semibold text-ink">
               Proposed app structure
             </h2>
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
               <div>
-                <dt className="font-medium text-[#5B6472]">People types</dt>
-                <dd className="text-[#1B1F27]">
+                <dt className="font-medium text-ink-muted">People types</dt>
+                <dd className="text-ink">
                   {partyTypes.length > 0 ? partyTypes.join(", ") : "None"}
                 </dd>
               </div>
               <div>
-                <dt className="font-medium text-[#5B6472]">Record types</dt>
-                <dd className="text-[#1B1F27]">
+                <dt className="font-medium text-ink-muted">Record types</dt>
+                <dd className="text-ink">
                   {recordTypes.length > 0 ? recordTypes.join(", ") : "None"}
                 </dd>
               </div>
               <div>
-                <dt className="font-medium text-[#5B6472]">Charge schedules</dt>
-                <dd className="text-[#1B1F27]">
+                <dt className="font-medium text-ink-muted">Charge schedules</dt>
+                <dd className="text-ink">
                   {chargeSchedules.length > 0
                     ? chargeSchedules.join(", ")
                     : "None"}
                 </dd>
               </div>
               <div>
-                <dt className="font-medium text-[#5B6472]">
+                <dt className="font-medium text-ink-muted">
                   Document checklists
                 </dt>
-                <dd className="text-[#1B1F27]">
+                <dd className="text-ink">
                   {documentChecklists.length > 0
                     ? documentChecklists.join(", ")
                     : "None"}
                 </dd>
               </div>
               <div>
-                <dt className="font-medium text-[#5B6472]">Reminder rules</dt>
-                <dd className="text-[#1B1F27]">
+                <dt className="font-medium text-ink-muted">Reminder rules</dt>
+                <dd className="text-ink">
                   {reminderRules.length > 0 ? reminderRules.join(", ") : "None"}
                 </dd>
               </div>
               <div>
-                <dt className="font-medium text-[#5B6472]">
+                <dt className="font-medium text-ink-muted">
                   Dashboard widgets
                 </dt>
-                <dd className="text-[#1B1F27]">
+                <dd className="text-ink">
                   {widgets.length > 0 ? widgets.join(", ") : "None"}
                 </dd>
               </div>
             </dl>
 
             {preview.followUpQuestions.length > 0 && (
-              <div className="pt-4 border-t border-[#E2E5EA] space-y-3">
-                <h3 className="text-sm font-semibold text-[#1B1F27]">
+              <div className="pt-4 border-t border-subtle space-y-3">
+                <h3 className="text-sm font-semibold text-ink">
                   Optional follow-up questions
                 </h3>
                 {preview.followUpQuestions.map((question, idx) => (
@@ -330,7 +330,7 @@ export function AiInterviewPanel({
 
           <form
             onSubmit={(e) => void handleCreateFromPreview(e)}
-            className="bg-white rounded-lg border border-[#E2E5EA] p-6 space-y-4"
+            className="bg-card rounded-lg border border-subtle p-6 space-y-4"
           >
             <div className="space-y-2">
               <Label htmlFor="ai-app-name">App name</Label>
@@ -381,7 +381,7 @@ export function AiInterviewPanel({
                 id="ai-app-timezone"
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}
-                className="w-full h-11 rounded-md border border-[#E2E5EA] bg-white px-3 text-sm text-[#1B1F27]"
+                className="w-full h-11 rounded-md border border-subtle bg-card px-3 text-sm text-ink"
               >
                 {timezoneOptions.map((tz) => (
                   <option key={tz} value={tz}>
@@ -400,7 +400,7 @@ export function AiInterviewPanel({
                     <div>
                       <Link
                         href={`/app/w/${workspaceId}`}
-                        className="font-medium underline text-[#2F4BC0]"
+                        className="font-medium underline text-primary"
                       >
                         Upgrade to Pro on workspace billing
                       </Link>
@@ -413,7 +413,7 @@ export function AiInterviewPanel({
             <Button
               type="submit"
               disabled={creating || generating}
-              className="min-h-[44px] h-11 bg-[#2F4BC0] hover:bg-[#253ca0] text-white"
+              className="min-h-[44px] h-11 bg-primary hover:bg-indigo-hover text-primary-foreground"
             >
               {creating ? "Creating..." : "Create app from preview"}
             </Button>

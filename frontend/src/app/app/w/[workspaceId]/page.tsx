@@ -148,7 +148,7 @@ export default function WorkspaceAppsPage() {
         <ErrorState title="Not found" message="Not found." />
         <Link
           href="/app"
-          className="inline-flex items-center text-sm font-medium text-[#2F4BC0] hover:underline"
+          className="inline-flex items-center text-sm font-medium text-primary hover:underline"
         >
           Back to workspaces
         </Link>
@@ -267,13 +267,13 @@ export default function WorkspaceAppsPage() {
       {isOwner && (
         <section
           aria-label="Workspace data and deletion"
-          className="bg-white rounded-lg border border-[#E2E5EA] p-5 space-y-4"
+          className="bg-card rounded-lg border border-subtle p-5 space-y-4"
         >
           <div className="space-y-1">
-            <h2 className="text-base font-semibold text-[#1B1F27]">
+            <h2 className="text-base font-semibold text-ink">
               Workspace data &amp; deletion
             </h2>
-            <p className="text-sm text-[#5B6472]">
+            <p className="text-sm text-ink-muted">
               Export your workspace records as JSON or permanently delete this
               workspace and all its files.
             </p>
@@ -313,12 +313,12 @@ export default function WorkspaceAppsPage() {
               onSubmit={(e) => void handleDeleteWorkspace(e)}
               className="rounded-md border border-[#FECDCA] bg-[#FEF3F2] p-4 space-y-3"
             >
-              <p className="text-sm text-[#1B1F27]">
+              <p className="text-sm text-ink">
                 This permanently deletes <strong>{workspaceName}</strong>, all
                 apps, ledger entries, and uploaded documents. Type{" "}
                 <strong>{workspaceName}</strong> to confirm.
               </p>
-              <label className="block text-sm font-medium text-[#1B1F27]">
+              <label className="block text-sm font-medium text-ink">
                 <span className="sr-only">Confirm workspace name</span>
                 <input
                   type="text"
@@ -326,14 +326,14 @@ export default function WorkspaceAppsPage() {
                   onChange={(e) => setDeleteInput(e.target.value)}
                   placeholder={workspaceName}
                   aria-label="Confirm workspace name"
-                  className="w-full max-w-sm h-11 rounded-md border border-[#E2E5EA] bg-white px-3 text-sm text-[#1B1F27]"
+                  className="w-full max-w-sm h-11 rounded-md border border-subtle bg-card px-3 text-sm text-ink"
                 />
               </label>
               <div className="flex flex-wrap items-center gap-3">
                 <Button
                   type="submit"
                   disabled={deleting || deleteInput !== workspaceName}
-                  className="min-h-[44px] h-11 bg-[#B42318] hover:bg-[#912018] text-white"
+                  className="min-h-[44px] h-11 bg-destructive hover:bg-destructive/90 text-destructive-foreground"
                 >
                   {deleting ? "Deleting..." : "Confirm delete workspace"}
                 </Button>

@@ -174,7 +174,7 @@ function PortalAcceptContent() {
                 checked={termsAccepted}
                 onChange={(e) => setTermsAccepted(e.target.checked)}
                 disabled={submitting}
-                className="mt-1 h-4 w-4 rounded border-subtle text-primary focus:ring-[#2F4BC0]"
+                className="mt-1 h-4 w-4 rounded border-subtle text-primary focus:ring-ring"
               />
               <Label
                 htmlFor="portal-terms"

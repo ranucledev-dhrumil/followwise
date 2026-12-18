@@ -74,7 +74,7 @@ function VerifyEmailContent() {
 
       {status === "success" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-center text-[#1E7A46] mb-2">
+          <div className="flex items-center justify-center text-[#1E7A46] dark:text-emerald-400 mb-2">
             <CheckCircle2 className="h-10 w-10 mr-2" />
             <span className="text-lg font-medium">Email verified successfully!</span>
           </div>
@@ -119,7 +119,7 @@ export default function VerifyEmailPage() {
   return (
     <Suspense
       fallback={
-        <div className="text-center py-6 text-sm text-[#5B6472]">
+        <div className="text-center py-6 text-sm text-ink-muted">
           Loading verification...
         </div>
       }

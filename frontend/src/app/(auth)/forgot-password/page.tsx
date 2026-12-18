@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
 
       {submitted ? (
         <div className="space-y-4 text-center">
-          <div className="flex items-center justify-center text-[#1E7A46] mb-2">
+          <div className="flex items-center justify-center text-[#1E7A46] dark:text-emerald-400 mb-2">
             <CheckCircle2 className="h-10 w-10 mr-2" />
             <span className="text-lg font-medium">Check your email</span>
           </div>

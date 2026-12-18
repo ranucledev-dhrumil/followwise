@@ -413,7 +413,7 @@ export default function ChargeDetailPage() {
                         <Button
                           type="submit"
                           disabled={reverseSubmitting}
-                          className="min-h-[44px] h-11 bg-[#B42318] hover:bg-[#911c13] text-white"
+                          className="min-h-[44px] h-11 bg-destructive hover:bg-destructive/90 text-destructive-foreground"
                         >
                           {reverseSubmitting
                             ? "Reversing..."
