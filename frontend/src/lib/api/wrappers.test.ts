@@ -7,6 +7,7 @@ import {
   listApps,
   createApp,
   getApp,
+  updateAppDefinition,
   getForms,
   getDashboard,
   listParties,
@@ -1191,6 +1192,48 @@ describe("typed API wrappers", () => {
     );
     expect(
       new Headers(spy.mock.calls[1]?.[1]?.headers).get("Content-Type")
+    ).toBe("application/json");
+  });
+
+  it("updateAppDefinitionCallsExpectedEndpoint", async () => {
+    const spy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            id: "app 1",
+            workspaceId: "ws 1",
+            name: "Tracker",
+            templateKey: "custom",
+            currentVersion: 2,
+            createdAt: "2026-12-18T00:00:00Z",
+            updatedAt: "2026-12-18T00:00:00Z",
+            definition: { schemaVersion: 1, name: "Tracker", ledgerMode: "hidden", partyTypes: [] },
+          }),
+          { status: 200 }
+        )
+      );
+
+    const updated = await updateAppDefinition("ws 1", "app 1", {
+      expectedVersion: 1,
+      definition: { schemaVersion: 1, name: "Tracker", ledgerMode: "hidden", partyTypes: [] },
+      note: "Hide ledger",
+    });
+    expect(updated.currentVersion).toBe(2);
+    expect(spy).toHaveBeenNthCalledWith(
+      1,
+      "/api/workspaces/ws%201/apps/app%201/definition",
+      expect.objectContaining({
+        method: "PUT",
+        body: JSON.stringify({
+          expectedVersion: 1,
+          definition: { schemaVersion: 1, name: "Tracker", ledgerMode: "hidden", partyTypes: [] },
+          note: "Hide ledger",
+        }),
+      })
+    );
+    expect(
+      new Headers(spy.mock.calls[0]?.[1]?.headers).get("Content-Type")
     ).toBe("application/json");
   });
 });

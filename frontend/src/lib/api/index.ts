@@ -5,9 +5,11 @@ export {
   listApps,
   createApp,
   getApp,
+  updateAppDefinition,
   type AppSummary,
   type AppDetail,
   type CreateAppBody,
+  type UpdateAppDefinitionBody,
 } from "./apps";
 export { getForms, type FormsResponse, type PartyTypeForm } from "./forms";
 export {

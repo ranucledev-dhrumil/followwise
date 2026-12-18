@@ -47,11 +47,32 @@ export async function createApp(
   );
 }
 
+export interface UpdateAppDefinitionBody {
+  expectedVersion: number;
+  definition: Record<string, unknown>;
+  note?: string;
+}
+
 export async function getApp(
   workspaceId: string,
   appId: string
 ): Promise<AppDetail> {
   return requestJson<AppDetail>(
     `/api/workspaces/${encodeURIComponent(workspaceId)}/apps/${encodeURIComponent(appId)}`
+  );
+}
+
+export async function updateAppDefinition(
+  workspaceId: string,
+  appId: string,
+  body: UpdateAppDefinitionBody
+): Promise<AppDetail> {
+  return requestJson<AppDetail>(
+    `/api/workspaces/${encodeURIComponent(workspaceId)}/apps/${encodeURIComponent(appId)}/definition`,
+    {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }
   );
 }
